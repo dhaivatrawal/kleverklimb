@@ -488,11 +488,17 @@ class CompetitorAnalysis(Base):
 
 def _normalise_db_url(url: str) -> str:
     """
-    Some hosts (Supabase/Render/Heroku) hand out a 'postgres://' URL, but
-    SQLAlchemy expects 'postgresql://'. Normalise so either form works.
+    Normalise Postgres URLs so they work regardless of how the host formats them:
+      * Some hosts (Supabase/Render/Heroku) hand out a bare 'postgres://' scheme,
+        but SQLAlchemy expects 'postgresql://'.
+      * SQLAlchemy 2.1+ defaults the plain 'postgresql://' scheme to the psycopg
+        (v3) driver. We ship psycopg2-binary, so pin the driver explicitly with
+        'postgresql+psycopg2://' to avoid a 'No module named psycopg' error.
     """
     if url.startswith("postgres://"):
-        return "postgresql://" + url[len("postgres://"):]
+        url = "postgresql://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        url = "postgresql+psycopg2://" + url[len("postgresql://"):]
     return url
 
 
