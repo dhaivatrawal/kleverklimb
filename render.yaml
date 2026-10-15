@@ -1,10 +1,10 @@
-# Render Blueprint for the KleverKlimb backend.
-# You can either use this file (New + → Blueprint → point at this repo) or
-# create the Web Service manually and copy these settings.
+# Render Blueprint for KleverKlimb — backend (Web Service) + frontend (Static Site).
+# Use via Render → New + → Blueprint → point at this repo, OR create each
+# service manually in the dashboard and copy these settings.
 #
-# IMPORTANT: pick the Starter ($7/mo) instance in the dashboard for an
-# always-on service (no cold starts). "plan: starter" below requests that.
+# Database is Supabase Postgres (free, set DATABASE_URL in the dashboard).
 services:
+  # ---- Backend: FastAPI (long-running Python process) ----
   - type: web
     name: kleverklimb-api
     runtime: python
@@ -25,6 +25,24 @@ services:
       - key: JWT_EXPIRE_MINUTES
         value: "10080"
       - key: DATABASE_URL
-        sync: false           # set to your managed Postgres URL in dashboard
+        sync: false           # set to your Supabase Postgres URL in dashboard
       - key: CORS_ORIGINS
-        sync: false           # set to your Vercel frontend URL in dashboard
+        sync: false           # set to the static site URL below, in dashboard
+
+  # ---- Frontend: React build served as a static site (free, never sleeps) ----
+  - type: web
+    name: kleverklimb-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    # SPA routing: send all paths to index.html so React Router works.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # Build-time: where the frontend finds the API. Set to the backend URL
+      # above + /api, e.g. https://kleverklimb-api.onrender.com/api
+      - key: VITE_API_BASE
+        sync: false

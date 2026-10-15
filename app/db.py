@@ -486,7 +486,27 @@ class CompetitorAnalysis(Base):
 
 # --- Engine + session setup ---
 
-engine = create_engine(settings.DATABASE_URL, echo=False)
+def _normalise_db_url(url: str) -> str:
+    """
+    Some hosts (Supabase/Render/Heroku) hand out a 'postgres://' URL, but
+    SQLAlchemy expects 'postgresql://'. Normalise so either form works.
+    """
+    if url.startswith("postgres://"):
+        return "postgresql://" + url[len("postgres://"):]
+    return url
+
+
+_DB_URL = _normalise_db_url(settings.DATABASE_URL)
+
+# For SQLite we need check_same_thread=False (background tasks use threads).
+# For Postgres, pool_pre_ping avoids stale-connection errors on free tiers.
+if _DB_URL.startswith("sqlite"):
+    engine = create_engine(
+        _DB_URL, echo=False, connect_args={"check_same_thread": False}
+    )
+else:
+    engine = create_engine(_DB_URL, echo=False, pool_pre_ping=True)
+
 SessionLocal = sessionmaker(bind=engine)
 
 
