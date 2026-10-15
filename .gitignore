@@ -1,0 +1,42 @@
+# ---- Secrets (NEVER commit) ----
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# ---- Python ----
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Database (local SQLite; use managed Postgres in prod) ----
+*.db
+*.sqlite
+*.sqlite3
+kleverklimb.db
+
+# ---- Local data / uploads (regenerated at runtime) ----
+data/evidence/
+data/training/
+
+# ---- Node / frontend ----
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+dist/
+*.log
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+
+# ---- Unrelated vendored project (its own repo) ----
+OmniRoute/

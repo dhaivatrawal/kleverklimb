@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-10-10T00:41:17.742948",
+  "ground_truth": {
+    "benefit_led_title+etsy": 0.15,
+    "size_guide_in_top_bullets+ebay": 0.08,
+    "gift_messaging+etsy": 0.06,
+    "gift_messaging+notonthehighstreet": 0.1
+  },
+  "n_rows": 150,
+  "n_pooled": 25,
+  "n_comparisons": 28,
+  "own_data_only": {
+    "mae": 0.1049,
+    "correct_sign_rate": 0.4643
+  },
+  "pooled_adjusted": {
+    "mae": 0.0866,
+    "correct_sign_rate": 0.5357
+  },
+  "improvement_in_mae": 0.0183,
+  "fdr_by_volume_band": {
+    "high": {
+      "own_fdr": 0.5,
+      "adj_fdr": 0.5,
+      "n": 4
+    },
+    "medium": {
+      "own_fdr": 0.5263157894736842,
+      "adj_fdr": 0.3684210526315789,
+      "n": 19
+    },
+    "low": {
+      "own_fdr": 0.6,
+      "adj_fdr": 0.8,
+      "n": 5
+    }
+  }
+}

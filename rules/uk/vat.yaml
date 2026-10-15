@@ -1,0 +1,72 @@
+# UK VAT rule library — DRAFT entries.
+#
+# IMPORTANT: These are placeholder rules for development. Every entry is
+# review_status: draft and MUST be reviewed and approved by a qualified
+# accountant or solicitor before being shown to users as guidance. The UI
+# must display the review status. Nothing here is tax advice.
+#
+# The evaluator (app/vat_rules.py) is a PURE function over inputs
+# (establishment_status, annual_uk_sales_gbp, sells_via_marketplace) → list of
+# applicable rule entries. No LLM is involved.
+
+rules:
+  - rule_id: vat_uk_established
+    jurisdiction: UK
+    title: UK-established seller — VAT registration threshold applies
+    conditions:
+      establishment_status: uk_established
+    requirement_type: registration
+    requirement_detail: >
+      UK-established businesses must register for VAT once taxable turnover
+      exceeds the current registration threshold (commonly cited as £90,000 for
+      the 2024/25 year — VERIFY the current figure with HMRC), or voluntarily
+      below it. Monitor rolling 12-month turnover.
+    threshold_gbp: 90000
+    severity: high
+    legal_reference: "VAT Act 1994; HMRC VAT registration guidance"
+    source_url: https://www.gov.uk/vat-registration/when-to-register
+    review_status: draft
+    reviewed_by: null
+    reviewed_at: null
+    version: 1
+
+  - rule_id: vat_overseas_no_establishment
+    jurisdiction: UK
+    title: Overseas seller with no UK establishment — no threshold
+    conditions:
+      establishment_status: overseas_no_uk_establishment
+    requirement_type: registration
+    requirement_detail: >
+      Businesses with no UK establishment that make taxable supplies in the UK
+      generally have NO registration threshold and may be required to register
+      from the first taxable sale. Marketplace rules may also apply (see
+      deemed-supplier rule). VERIFY current position with HMRC/an accountant.
+    threshold_gbp: 0
+    severity: high
+    legal_reference: "HMRC VAT: non-established taxable persons (NETP) guidance"
+    source_url: https://www.gov.uk/guidance/vat-registration-for-overseas-sellers
+    review_status: draft
+    reviewed_by: null
+    reviewed_at: null
+    version: 1
+
+  - rule_id: vat_marketplace_deemed_supplier
+    jurisdiction: UK
+    title: Online marketplace deemed-supplier situations
+    conditions:
+      sells_via_marketplace: true
+    requirement_type: information
+    requirement_detail: >
+      For certain sales facilitated by an online marketplace (e.g. goods located
+      outside the UK at point of sale, or overseas sellers), the marketplace may
+      be treated as the deemed supplier and account for VAT instead of the
+      seller. Your own VAT obligations differ in these cases. VERIFY which
+      situations apply with HMRC/an accountant.
+    threshold_gbp: null
+    severity: advisory
+    legal_reference: "HMRC VAT and overseas goods sold via online marketplaces"
+    source_url: https://www.gov.uk/guidance/vat-and-overseas-goods-sold-to-customers-in-the-uk-using-online-marketplaces
+    review_status: draft
+    reviewed_by: null
+    reviewed_at: null
+    version: 1

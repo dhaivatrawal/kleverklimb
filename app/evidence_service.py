@@ -1,0 +1,530 @@
+"""
+Evidence vault and claim-verification service.
+
+Orchestrates: file upload → field extraction (LLM) → seller confirmation →
+claim extraction (LLM) → candidate selection (pure) → LLM fit check →
+status resolution (pure) → publish-gate check (pure).
+
+Only this module (and api/main.py) may call into claim_logic and evidence prompts.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+from datetime import date
+
+from app.ai_clients import ask, default_provider
+from app.claim_logic import (
+    blocks_publish,
+    claim_status_from_candidates,
+    expiry_status,
+    is_risk_type,
+    select_candidates,
+)
+from app.db import EvidenceDocument, Listing, ListingClaim, get_session
+from app.prompts import evidence as ev_prompts
+
+EVIDENCE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "evidence")
+
+
+def _ensure_dirs() -> None:
+    os.makedirs(EVIDENCE_DIR, exist_ok=True)
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _parse_json(raw: str, fallback):
+    if not raw:
+        return fallback
+    fenced = re.search(r"```(?:json)?\s*([\[{].*[\]}])\s*```", raw, flags=re.DOTALL)
+    candidate = fenced.group(1) if fenced else raw
+    if not fenced:
+        m = re.search(r"[\[{].*[\]}]", candidate, flags=re.DOTALL)
+        if m:
+            candidate = m.group(0)
+    try:
+        return json.loads(candidate)
+    except Exception:
+        return fallback
+
+
+# ---------------------------------------------------------------------------
+# Evidence vault (A2)
+# ---------------------------------------------------------------------------
+
+def upload_evidence(
+    workspace_id: int,
+    listing_id: int,
+    file_bytes: bytes,
+    filename: str,
+) -> dict:
+    """Store the file and create an unconfirmed evidence_documents row."""
+    _ensure_dirs()
+    fhash = _sha256(file_bytes)
+    ext = os.path.splitext(filename)[1] or ".bin"
+    rel_path = os.path.join(fhash[:2], fhash + ext)
+    abs_path = os.path.join(EVIDENCE_DIR, rel_path)
+    os.makedirs(os.path.dirname(abs_path), exist_ok=True)
+    if not os.path.exists(abs_path):
+        with open(abs_path, "wb") as f:
+            f.write(file_bytes)
+
+    session = get_session()
+    doc = EvidenceDocument(
+        workspace_id=workspace_id,
+        listing_id=listing_id,
+        file_path=rel_path,
+        file_hash=fhash,
+        confirmed=0,
+    )
+    session.add(doc)
+    session.commit()
+    out = _doc_dict(doc)
+    session.close()
+    return out
+
+
+def extract_fields(doc_id: int) -> dict:
+    """
+    Use evidence_extract_v1 to pull structured fields from the stored file.
+    Updates extracted_json and prompt_version; leaves confirmed=0.
+    Returns the updated doc dict.
+    """
+    session = get_session()
+    doc = session.get(EvidenceDocument, doc_id)
+    if doc is None:
+        session.close()
+        raise ValueError(f"Evidence document {doc_id} not found")
+
+    abs_path = os.path.join(EVIDENCE_DIR, doc.file_path)
+    raw_text = _read_file_text(abs_path)
+    prompt = ev_prompts.build_evidence_extract(raw_text, os.path.basename(doc.file_path))
+
+    try:
+        raw = ask(default_provider(), prompt)
+        fields = _parse_json(raw, {})
+    except Exception as exc:  # noqa: BLE001
+        session.close()
+        return {"error": str(exc)}
+
+    import copy
+    doc.extracted_json = copy.deepcopy(fields) or {}
+    doc.prompt_version = ev_prompts.EVIDENCE_EXTRACT_VERSION
+    session.commit()
+    out = _doc_dict(doc)
+    session.close()
+    return out
+
+
+def confirm_document(doc_id: int, fields: dict) -> dict:
+    """
+    Seller confirms the extracted fields (editing them first). Sets confirmed=1.
+    Validates expiry.
+    """
+    session = get_session()
+    doc = session.get(EvidenceDocument, doc_id)
+    if doc is None:
+        session.close()
+        raise ValueError(f"Evidence document {doc_id} not found")
+
+    doc.doc_type = fields.get("doc_type") or doc.doc_type
+    doc.standard = fields.get("standard") or doc.standard
+    doc.issuer = fields.get("issuer") or doc.issuer
+    doc.issued_on = _parse_date(fields.get("issued_on"))
+    doc.expires_on = _parse_date(fields.get("expires_on"))
+    doc.scope = fields.get("scope") or doc.scope
+    doc.claim_types_supported = fields.get("claim_types_supported") or doc.claim_types_supported
+    doc.confirmed = 1
+    session.commit()
+    out = _doc_dict(doc)
+    session.close()
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Claim extraction and matching (A3)
+# ---------------------------------------------------------------------------
+
+def extract_claims(listing_id: int) -> list[dict]:
+    """
+    Extract atomic claims from the listing using claim_extract_v1.
+    Clears old claims for the same (listing_id, listing_version) and inserts new ones.
+    """
+    session = get_session()
+    listing = session.get(Listing, listing_id)
+    if listing is None:
+        session.close()
+        raise ValueError(f"Listing {listing_id} not found")
+
+    version = listing.listing_version or 1
+    bullets = listing.bullets or []
+    if isinstance(bullets, list):
+        bullets_text = bullets
+    else:
+        bullets_text = [bullets]
+
+    from app.prompts.evidence import build_claim_extract, CLAIM_EXTRACT_VERSION
+    prompt = build_claim_extract(listing.title or "", bullets_text, listing.description or "")
+
+    try:
+        raw = ask(default_provider(), prompt)
+        rows = _parse_json(raw, [])
+    except Exception as exc:  # noqa: BLE001
+        session.close()
+        return [{"error": str(exc)}]
+
+    if not isinstance(rows, list):
+        rows = []
+
+    # Remove old claims for this version.
+    from sqlalchemy import delete as sql_delete
+    session.execute(
+        sql_delete(ListingClaim).where(
+            ListingClaim.listing_id == listing_id,
+            ListingClaim.listing_version == version,
+        )
+    )
+
+    saved = []
+    for r in rows:
+        if not isinstance(r, dict) or not r.get("text") or not r.get("claim_type"):
+            continue
+        claim = ListingClaim(
+            listing_id=listing_id,
+            listing_version=version,
+            section=r.get("section", "description"),
+            text=str(r["text"]).strip(),
+            claim_type=str(r["claim_type"]).strip(),
+            risk=1 if r.get("risk") else 0,
+            status="unsupported",
+        )
+        session.add(claim)
+        session.flush()
+        saved.append(_claim_dict(claim))
+    session.commit()
+    session.close()
+    return saved
+
+
+def match_claims(listing_id: int) -> list[dict]:
+    """
+    For each unsupported/unmatched claim:
+    1. Pure candidate selection from confirmed, unexpired evidence.
+    2. LLM fit check per candidate.
+    3. Pure status resolution.
+    Updates status, evidence_id, match_reason in DB.
+    """
+    session = get_session()
+    listing = session.get(Listing, listing_id)
+    if listing is None:
+        session.close()
+        raise ValueError(f"Listing {listing_id} not found")
+
+    version = listing.listing_version or 1
+    claims = (
+        session.query(ListingClaim)
+        .filter(
+            ListingClaim.listing_id == listing_id,
+            ListingClaim.listing_version == version,
+        )
+        .all()
+    )
+    evidence_docs_raw = (
+        session.query(EvidenceDocument)
+        .filter(
+            EvidenceDocument.listing_id == listing_id,
+            EvidenceDocument.workspace_id == listing.workspace_id,  # workspace isolation
+        )
+        .all()
+    )
+
+    # Build dict list for pure functions.
+    def _doc_for_pure(d: EvidenceDocument) -> dict:
+        from datetime import date as dt_date
+        expires = None
+        if d.expires_on:
+            expires = d.expires_on if isinstance(d.expires_on, dt_date) else None
+        return {
+            "id": d.id,
+            "confirmed": bool(d.confirmed),
+            "expires_on": expires,
+            "claim_types_supported": d.claim_types_supported or [],
+            "scope": d.scope or "",
+            "standard": d.standard or "",
+            "doc_type": d.doc_type or "",
+        }
+
+    docs_pure = [_doc_for_pure(d) for d in evidence_docs_raw]
+
+    results = []
+    for claim in claims:
+        candidates = select_candidates(claim.claim_type, docs_pure)
+        match_results = []
+        best_candidate_id = None
+        best_reason = None
+
+        for cand in candidates:
+            from app.prompts.evidence import build_claim_match, CLAIM_MATCH_VERSION
+            prompt = build_claim_match(
+                claim.text, claim.claim_type,
+                cand["scope"], cand["standard"], cand["doc_type"],
+            )
+            try:
+                raw = ask(default_provider(), prompt)
+                parsed = _parse_json(raw, {})
+                supports = str(parsed.get("supports", "no")).lower()
+                reason = parsed.get("reason", "")
+            except Exception:
+                supports = "no"
+                reason = "Error during fit check."
+
+            match_results.append(supports)
+            if supports in ("yes", "partial") and best_candidate_id is None:
+                best_candidate_id = cand["id"]
+                best_reason = reason
+
+        status = claim_status_from_candidates(candidates, match_results)
+        claim.status = status
+        claim.evidence_id = best_candidate_id
+        claim.match_reason = best_reason
+        results.append(_claim_dict(claim))
+
+    session.commit()
+    session.close()
+    return results
+
+
+def rewrite_claim(claim_id: int) -> dict:
+    """Generate a safe rewrite for an unsupported claim. Stores rewritten_text."""
+    session = get_session()
+    claim = session.get(ListingClaim, claim_id)
+    if claim is None:
+        session.close()
+        raise ValueError(f"Claim {claim_id} not found")
+
+    from app.prompts.evidence import build_claim_rewrite
+    prompt = build_claim_rewrite(claim.text, claim.claim_type, claim.section)
+    try:
+        rewritten = ask(default_provider(), prompt).strip()
+    except Exception as exc:
+        session.close()
+        return {"error": str(exc)}
+
+    claim.rewritten_text = rewritten
+    session.commit()
+    out = _claim_dict(claim)
+    session.close()
+    return out
+
+
+def accept_rewrite(claim_id: int) -> dict:
+    """
+    Accept the rewritten_text for a claim: apply it to the listing section,
+    mark status needs_confirmation (safe rewrite, no evidence — not yet supported).
+    """
+    session = get_session()
+    claim = session.get(ListingClaim, claim_id)
+    if claim is None:
+        session.close()
+        raise ValueError(f"Claim {claim_id} not found")
+    if not claim.rewritten_text:
+        session.close()
+        raise ValueError("No rewritten text available for this claim")
+
+    listing = session.get(Listing, claim.listing_id)
+    if listing:
+        _apply_rewrite_to_section(listing, claim.section, claim.text, claim.rewritten_text)
+        listing.listing_version = (listing.listing_version or 1) + 1
+    claim.text = claim.rewritten_text
+    claim.status = "needs_confirmation"
+    claim.rewritten_text = None
+    session.commit()
+    out = _claim_dict(claim)
+    session.close()
+    return out
+
+
+def blocking_claims(listing_id: int) -> list[dict]:
+    """Pure gate check: return all claims that block publishing. No LLM."""
+    session = get_session()
+    listing = session.get(Listing, listing_id)
+    if listing is None:
+        session.close()
+        return []
+    version = listing.listing_version or 1
+    claims = (
+        session.query(ListingClaim)
+        .filter(
+            ListingClaim.listing_id == listing_id,
+            ListingClaim.listing_version == version,
+        )
+        .all()
+    )
+    blocked = [
+        _claim_dict(c) for c in claims
+        if blocks_publish(c.claim_type, c.status)
+    ]
+    session.close()
+    return blocked
+
+
+def claims_summary(listing_id: int) -> dict:
+    """Summary counts for the Evidence tab header bar."""
+    session = get_session()
+    listing = session.get(Listing, listing_id)
+    version = (listing.listing_version or 1) if listing else 1
+    claims = (
+        session.query(ListingClaim)
+        .filter(
+            ListingClaim.listing_id == listing_id,
+            ListingClaim.listing_version == version,
+        )
+        .all()
+    )
+    session.close()
+    total = len(claims)
+    supported = sum(1 for c in claims if c.status == "supported")
+    blocking = sum(1 for c in claims if blocks_publish(c.claim_type, c.status))
+    return {
+        "total": total,
+        "supported": supported,
+        "needs_confirmation": sum(1 for c in claims if c.status == "needs_confirmation"),
+        "unsupported": sum(1 for c in claims if c.status == "unsupported"),
+        "blocking": blocking,
+    }
+
+
+def delete_evidence(doc_id: int, workspace_id: int) -> dict:
+    """
+    Delete an evidence document. Requires workspace_id to prevent one workspace
+    deleting another's documents. Also removes the physical file.
+    """
+    session = get_session()
+    doc = session.get(EvidenceDocument, doc_id)
+    if doc is None:
+        session.close()
+        raise ValueError(f"Evidence document {doc_id} not found")
+    if doc.workspace_id != workspace_id:
+        session.close()
+        raise ValueError("You can only delete documents from your own workspace")
+
+    # Remove physical file if it exists.
+    abs_path = os.path.join(EVIDENCE_DIR, doc.file_path)
+    try:
+        if os.path.exists(abs_path):
+            os.remove(abs_path)
+    except Exception:
+        pass  # Don't block deletion if file is missing
+
+    session.delete(doc)
+    session.commit()
+    session.close()
+    return {"deleted": True, "id": doc_id}
+
+
+def list_evidence(workspace_id: int, listing_id: int) -> list[dict]:
+    session = get_session()
+    docs = (
+        session.query(EvidenceDocument)
+        .filter(
+            EvidenceDocument.workspace_id == workspace_id,
+            EvidenceDocument.listing_id == listing_id,
+        )
+        .all()
+    )
+    out = [_doc_dict(d) for d in docs]
+    session.close()
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Internal helpers
+# ---------------------------------------------------------------------------
+
+def _read_file_text(path: str) -> str:
+    if not os.path.exists(path):
+        return ""
+    try:
+        if path.lower().endswith(".pdf"):
+            try:
+                import pymupdf as fitz  # newer API
+            except ImportError:
+                import fitz  # legacy fitz
+            doc = fitz.open(path)
+            return "\n".join(page.get_text() for page in doc)
+    except ImportError:
+        pass
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except Exception:
+        return ""
+
+
+def _parse_date(val) -> date | None:
+    if val is None:
+        return None
+    if isinstance(val, date):
+        return val
+    try:
+        from datetime import datetime
+        return datetime.strptime(str(val)[:10], "%Y-%m-%d").date()
+    except Exception:
+        return None
+
+
+def _apply_rewrite_to_section(listing, section: str, original: str, replacement: str):
+    """Replace original text in the listing section with the rewrite."""
+    if section == "title":
+        listing.title = (listing.title or "").replace(original, replacement, 1)
+    elif section == "description":
+        listing.description = (listing.description or "").replace(original, replacement, 1)
+    elif section == "bullets":
+        listing.bullets = [
+            b.replace(original, replacement, 1) if original in b else b
+            for b in (listing.bullets or [])
+        ]
+
+
+def _doc_dict(d: EvidenceDocument) -> dict:
+    today = date.today()
+    exp = d.expires_on if isinstance(d.expires_on, date) else _parse_date(d.expires_on)
+    return {
+        "id": d.id,
+        "workspace_id": d.workspace_id,
+        "listing_id": d.listing_id,
+        "file_path": d.file_path,
+        "file_hash": d.file_hash,
+        "doc_type": d.doc_type,
+        "standard": d.standard,
+        "issuer": d.issuer,
+        "issued_on": str(d.issued_on) if d.issued_on else None,
+        "expires_on": str(exp) if exp else None,
+        "scope": d.scope,
+        "claim_types_supported": d.claim_types_supported or [],
+        "confirmed": bool(d.confirmed),
+        "extracted_json": d.extracted_json or {},
+        "prompt_version": d.prompt_version,
+        "expiry_status": expiry_status(exp, today),
+    }
+
+
+def _claim_dict(c: ListingClaim) -> dict:
+    return {
+        "id": c.id,
+        "listing_id": c.listing_id,
+        "listing_version": c.listing_version,
+        "section": c.section,
+        "text": c.text,
+        "claim_type": c.claim_type,
+        "risk": bool(c.risk),
+        "status": c.status,
+        "evidence_id": c.evidence_id,
+        "match_reason": c.match_reason,
+        "rewritten_text": c.rewritten_text,
+        "blocks_publish": blocks_publish(c.claim_type, c.status),
+    }

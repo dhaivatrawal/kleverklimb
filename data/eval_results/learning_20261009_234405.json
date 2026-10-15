@@ -1,0 +1,13 @@
+{
+  "generated_at": "2026-10-09T23:44:05.996977",
+  "ground_truth": {
+    "benefit_led_title+etsy": 0.15,
+    "size_guide_in_top_bullets+ebay": 0.08,
+    "gift_messaging+etsy": 0.06,
+    "gift_messaging+notonthehighstreet": 0.1
+  },
+  "n_rows": 0,
+  "n_pooled": 0,
+  "error": "No comparable rows (no planted-effect features found in attribution results)",
+  "n": 0
+}

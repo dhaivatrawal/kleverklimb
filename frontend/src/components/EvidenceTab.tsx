@@ -1,0 +1,421 @@
+/**
+ * Evidence tab — A6.
+ * Upload cert/report → AI extracts fields → confirm → extract claims → match → publish gating.
+ */
+import { useEffect, useRef, useState } from "react";
+import { api } from "../api/client";
+import type { ClaimsSummary, EvidenceDocument, ListingClaim } from "../types";
+
+const CLAIM_TYPE_LABELS: Record<string, string> = {
+  certification: "Certification",
+  safety: "Safety",
+  age_suitability: "Age suitability",
+  material: "Material",
+  environmental: "Environmental",
+  health_or_cosmetic_effect: "Health / cosmetic",
+  performance: "Performance",
+  comparative: "Comparative",
+};
+
+const STATUS_COLOUR: Record<string, React.CSSProperties> = {
+  supported: { background: "#edf7e2", color: "#4d8f28" },
+  needs_confirmation: { background: "#fbf1de", color: "#7a5a12" },
+  unsupported: { background: "#fdeeec", color: "#c0392b" },
+};
+
+const RISK_LABEL = (risk: boolean, status: string) =>
+  risk && status !== "supported" ? " ⚠ blocks publish" : "";
+
+export default function EvidenceTab({
+  workspaceId,
+  listingId,
+}: {
+  workspaceId: number;
+  listingId: number;
+}) {
+  const [summary, setSummary] = useState<ClaimsSummary | null>(null);
+  const [claims, setClaims] = useState<ListingClaim[]>([]);
+  const [evidence, setEvidence] = useState<EvidenceDocument[]>([]);
+  const [extractingClaims, setExtractingClaims] = useState(false);
+  const [matchingClaims, setMatchingClaims] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [extractingDocId, setExtractingDocId] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  async function refresh() {
+    const [s, e] = await Promise.all([
+      api.getClaimsSummary(listingId).catch(() => null),
+      api.listEvidence(workspaceId, listingId).catch(() => [] as EvidenceDocument[]),
+    ]);
+    if (s) setSummary(s as ClaimsSummary);
+    setEvidence(e as EvidenceDocument[]);
+  }
+
+  useEffect(() => {
+    refresh();
+    return () => { if (pollRef.current) clearInterval(pollRef.current); };
+  }, [workspaceId, listingId]);
+
+  // Poll a specific document until its fields are populated (after async extract)
+  function startPolling(docId: number) {
+    setExtractingDocId(docId);
+    if (pollRef.current) clearInterval(pollRef.current);
+    pollRef.current = setInterval(async () => {
+      try {
+        const doc = await api.getEvidenceDoc(docId);
+        if (doc.extracted_json && Object.keys(doc.extracted_json).length > 0) {
+          clearInterval(pollRef.current!);
+          setExtractingDocId(null);
+          // Auto-confirm using extracted fields
+          await api.confirmEvidence(docId);
+          await refresh();
+          setMsg("✓ Fields extracted and document confirmed — it now counts as evidence.");
+        }
+      } catch {
+        clearInterval(pollRef.current!);
+        setExtractingDocId(null);
+      }
+    }, 3000); // poll every 3 seconds
+  }
+
+  async function handleExtractDoc(docId: number) {
+    setMsg("Extracting fields with AI… this takes 10–30 seconds. The page will update automatically.");
+    try {
+      await api.extractEvidenceFields(docId);
+      startPolling(docId);
+    } catch (e) {
+      setMsg(String(e));
+    }
+  }
+
+  async function handleConfirmDoc(docId: number) {
+    setBusy(true);
+    try {
+      await api.confirmEvidence(docId);
+      await refresh();
+      setMsg("✓ Document confirmed — it now counts as evidence.");
+    } catch (e) {
+      setMsg(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function extractClaims() {
+    setExtractingClaims(true);
+    setMsg(null);
+    try {
+      const rows = await api.extractClaims(listingId);
+      if (Array.isArray(rows)) setClaims(rows as ListingClaim[]);
+      await refresh();
+      setMsg(`✓ ${Array.isArray(rows) ? rows.length : 0} claims extracted from listing.`);
+    } catch (e) {
+      setMsg(String(e));
+    } finally {
+      setExtractingClaims(false);
+    }
+  }
+
+  async function matchClaims() {
+    setMatchingClaims(true);
+    setMsg("Matching claims against evidence… this may take 30–60 seconds for many claims.");
+    try {
+      const rows = await api.matchClaims(listingId);
+      if (Array.isArray(rows)) setClaims(rows as ListingClaim[]);
+      await refresh();
+      setMsg("✓ Claims matched against evidence.");
+    } catch (e) {
+      setMsg(String(e));
+    } finally {
+      setMatchingClaims(false);
+    }
+  }
+
+  async function upload(file: File) {
+    setUploading(true);
+    setMsg(null);
+    try {
+      const doc = await api.uploadEvidence(workspaceId, listingId, file);
+      await refresh();
+      setMsg(`✓ "${file.name}" uploaded. Click "Extract fields" on the document below to auto-fill its details.`);
+    } catch (e) {
+      setMsg(String(e));
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function deleteDoc(docId: number) {
+    if (!window.confirm("Delete this document? This cannot be undone.")) return;
+    setBusy(true);
+    try {
+      await api.deleteEvidence(workspaceId, docId);
+      await refresh();
+      setMsg("Document deleted.");
+    } catch (e) {
+      setMsg(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function rewriteClaim(claimId: number) {
+    setBusy(true);
+    try {
+      const c = await api.rewriteClaim(claimId);
+      setClaims((prev) => prev.map((x) => (x.id === claimId ? (c as ListingClaim) : x)));
+      setMsg("Suggested rewrite ready — click Accept to apply it.");
+    } catch (e) {
+      setMsg(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function acceptRewrite(claimId: number) {
+    setBusy(true);
+    try {
+      const c = await api.acceptRewrite(claimId);
+      setClaims((prev) => prev.map((x) => (x.id === claimId ? (c as ListingClaim) : x)));
+      await refresh();
+      setMsg("✓ Safe rewrite applied to listing.");
+    } catch (e) {
+      setMsg(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const blockingCount = summary?.blocking ?? 0;
+
+  return (
+    <div>
+      {/* How it works banner */}
+      <div style={{ background: "#f2f5ee", border: "1px solid var(--line)", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 13 }}>
+        <strong>How evidence verification works:</strong>
+        <ol style={{ margin: "6px 0 0", paddingLeft: 20, lineHeight: 1.7 }}>
+          <li><strong>Upload</strong> a certificate, test report, or declaration of conformity (PDF or image)</li>
+          <li><strong>Extract fields</strong> — AI reads the document and fills in standard, expiry, scope etc.</li>
+          <li><strong>Confirm</strong> — you review and confirm the fields. Only confirmed documents count as evidence.</li>
+          <li><strong>Extract claims</strong> — AI scans your listing for verifiable claims (certifications, safety statements, etc.)</li>
+          <li><strong>Match</strong> — the system checks each claim against your confirmed evidence</li>
+          <li><strong>Publish</strong> — risk claims without evidence block publishing until fixed</li>
+        </ol>
+      </div>
+
+      {/* Summary bar */}
+      {summary && (
+        <div className="card" style={{ marginBottom: 14, padding: "12px 18px" }}>
+          <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center" }}>
+            <strong>{summary.total} claims total</strong>
+            <span style={{ ...STATUS_COLOUR.supported, padding: "3px 10px", borderRadius: 999, fontSize: 13 }}>
+              {summary.supported} supported
+            </span>
+            <span style={{ ...STATUS_COLOUR.needs_confirmation, padding: "3px 10px", borderRadius: 999, fontSize: 13 }}>
+              {summary.needs_confirmation} need confirmation
+            </span>
+            <span style={{ ...STATUS_COLOUR.unsupported, padding: "3px 10px", borderRadius: 999, fontSize: 13 }}>
+              {summary.unsupported} unsupported
+            </span>
+            {blockingCount > 0 && (
+              <span style={{ background: "#fdeeec", color: "#c0392b", fontWeight: 700, padding: "3px 12px", borderRadius: 999, fontSize: 13 }}>
+                ⚠ {blockingCount} block publishing
+              </span>
+            )}
+            {blockingCount === 0 && summary.total > 0 && (
+              <span style={{ background: "#edf7e2", color: "#4d8f28", fontWeight: 700, padding: "3px 12px", borderRadius: 999, fontSize: 13 }}>
+                ✓ No publish blockers
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Action buttons */}
+      <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
+        <button onClick={extractClaims} disabled={extractingClaims} className="secondary">
+          {extractingClaims ? "Extracting claims…" : "1. Extract claims from listing"}
+        </button>
+        <button onClick={matchClaims} disabled={matchingClaims || !claims.length} className="secondary">
+          {matchingClaims ? "Matching… (this takes ~30 sec)" : "2. Match claims against evidence"}
+        </button>
+      </div>
+
+      {msg && (
+        <div style={{ padding: "10px 14px", background: msg.startsWith("✓") ? "#edf7e2" : "#fbf1de", border: `1px solid ${msg.startsWith("✓") ? "#bfe3a0" : "#f0dcae"}`, borderRadius: 10, fontSize: 13, marginBottom: 14 }}>
+          {msg}
+        </div>
+      )}
+
+      {/* Claims table */}
+      {claims.length > 0 && (
+        <div style={{ marginBottom: 20 }}>
+          <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+            Claims ({claims.length})
+          </h4>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Section</th>
+                  <th>Claim text</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {claims.map((c) => (
+                  <tr key={c.id}>
+                    <td className="muted" style={{ fontSize: 12 }}>{c.section}</td>
+                    <td style={{ maxWidth: 240, fontSize: 13 }}>
+                      {c.text}
+                      {c.blocks_publish && (
+                        <span style={{ display: "block", fontSize: 11, color: "#c0392b", marginTop: 2 }}>
+                          ⚠ blocks publishing
+                        </span>
+                      )}
+                    </td>
+                    <td className="muted" style={{ fontSize: 12 }}>
+                      {CLAIM_TYPE_LABELS[c.claim_type] ?? c.claim_type}
+                      {c.risk && <span style={{ color: "#c0392b", marginLeft: 4 }}>●</span>}
+                    </td>
+                    <td>
+                      <span style={{ ...STATUS_COLOUR[c.status], padding: "2px 8px", borderRadius: 999, fontSize: 12, fontWeight: 600 }}>
+                        {c.status.replace(/_/g, " ")}
+                      </span>
+                      {c.match_reason && (
+                        <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>{c.match_reason}</div>
+                      )}
+                    </td>
+                    <td>
+                      {c.rewritten_text ? (
+                        <div style={{ fontSize: 12 }}>
+                          <div className="muted" style={{ marginBottom: 4 }}>
+                            Suggested: <em>"{c.rewritten_text.slice(0, 60)}{c.rewritten_text.length > 60 ? "…" : ""}"</em>
+                          </div>
+                          <button className="mini" onClick={() => acceptRewrite(c.id)} disabled={busy}>Accept</button>
+                        </div>
+                      ) : c.status !== "supported" ? (
+                        <button className="ghost mini" onClick={() => rewriteClaim(c.id)} disabled={busy}>
+                          Suggest safe rewrite
+                        </button>
+                      ) : (
+                        <span className="muted" style={{ fontSize: 12 }}>✓</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Evidence documents */}
+      <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+        Uploaded evidence documents
+      </h4>
+
+      {evidence.length === 0 ? (
+        <div style={{ padding: "20px", background: "var(--surface-2)", borderRadius: 12, marginBottom: 16, fontSize: 13, color: "var(--muted)" }}>
+          No documents yet. Upload a certificate, test report, or declaration of conformity below.
+          Once confirmed, these will be used to verify claims in your listing.
+        </div>
+      ) : (
+        <div style={{ display: "grid", gap: 12, marginBottom: 20 }}>
+          {evidence.map((d) => (
+            <div key={d.id} className="section-block">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 8 }}>
+                <div>
+                  <strong>{d.doc_type?.replace(/_/g, " ") ?? "Document"}</strong>
+                  {d.standard && <span className="muted"> · {d.standard}</span>}
+                  {d.issuer && <span className="muted"> · {d.issuer}</span>}
+                  <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
+                    {d.file_path.split("/").pop()}
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                  {d.expiry_status === "expired" && <span className="pill warn">⚠ Expired</span>}
+                  {d.expiry_status === "warn" && <span className="pill warn">Expiring soon</span>}
+                  {d.confirmed ? (
+                    <span className="pill">✓ Confirmed</span>
+                  ) : extractingDocId === d.id ? (
+                    <span className="muted" style={{ fontSize: 13 }}>⏳ Extracting fields…</span>
+                  ) : (
+                    <>
+                      <button className="ghost mini" onClick={() => handleExtractDoc(d.id)}>
+                        Extract fields (AI)
+                      </button>
+                      {d.extracted_json && Object.keys(d.extracted_json).length > 0 && (
+                        <button className="mini" onClick={() => handleConfirmDoc(d.id)} disabled={busy}>
+                          Confirm
+                        </button>
+                      )}
+                    </>
+                  )}
+                  <button
+                    className="ghost mini"
+                    onClick={() => deleteDoc(d.id)}
+                    disabled={busy}
+                    style={{ color: "var(--danger)" }}
+                    title="Delete this document"
+                  >
+                    ✕ Delete
+                  </button>
+                </div>
+              </div>
+
+              {/* Show extracted/confirmed fields */}
+              {(d.confirmed || (d.extracted_json && Object.keys(d.extracted_json).length > 0)) && (
+                <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 12 }}>
+                  {[
+                    ["Standard", d.standard],
+                    ["Issuer", d.issuer],
+                    ["Issued", d.issued_on],
+                    ["Expires", d.expires_on ?? "No expiry"],
+                    ["Scope", d.scope],
+                    ["Supports", (d.claim_types_supported ?? []).join(", ") || "—"],
+                  ].filter(([, v]) => v).map(([label, value]) => (
+                    <div key={label as string}>
+                      <span className="muted">{label}: </span>
+                      <span>{value as string}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Upload area */}
+      <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+        Upload a document
+      </h4>
+      <div
+        className="dropzone"
+        onClick={() => !uploading && fileRef.current?.click()}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && !uploading) upload(f); }}
+        style={{ opacity: uploading ? 0.6 : 1 }}
+      >
+        <div className="up-ico">📎</div>
+        <div style={{ marginTop: 6 }}>
+          {uploading ? "Uploading…" : "Drag & drop PDF or image here"}
+        </div>
+        <div className="muted">Accepts: PDF, JPG, PNG — certificates, test reports, declarations of conformity</div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".pdf,image/*"
+          style={{ display: "none" }}
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ""; }}
+        />
+      </div>
+    </div>
+  );
+}

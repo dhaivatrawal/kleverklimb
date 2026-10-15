@@ -1,0 +1,86 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider, useAuth } from "./AuthContext";
+import { WorkspaceProvider, useWorkspace } from "./WorkspaceContext";
+import AppLayout from "./components/AppLayout";
+import Login from "./pages/Login";
+import Onboarding from "./pages/Onboarding";
+import Dashboard from "./pages/Dashboard";
+import ListingList from "./pages/ListingList";
+import ListingWizard from "./pages/ListingWizard";
+import ListingDetail from "./pages/ListingDetail";
+import CompetitorAnalysis from "./pages/CompetitorAnalysis";
+import RdMetrics from "./pages/RdMetrics";
+import WhatsWorking from "./pages/WhatsWorking";
+import ComplianceRules from "./pages/ComplianceRules";
+
+function Protected({ children }: { children: JSX.Element }) {
+  const { user, loading: authLoading } = useAuth();
+  const { workspace, loading } = useWorkspace();
+  if (authLoading) return <div className="center-screen">Loading…</div>;
+  if (!user) return <Navigate to="/login" replace />;
+  if (loading) return <div className="center-screen">Loading workspace…</div>;
+  if (!workspace) return <Navigate to="/onboarding" replace />;
+  return <AppLayout>{children}</AppLayout>;
+}
+
+// Admin-only (R&D infrastructure).
+function AdminProtected({ children }: { children: JSX.Element }) {
+  const { user, loading: authLoading } = useAuth();
+  const { workspace, loading } = useWorkspace();
+  if (authLoading) return <div className="center-screen">Loading…</div>;
+  if (!user) return <Navigate to="/login" replace />;
+  if (!user.is_admin)
+    return (
+      <AppLayout>
+        <div className="content">
+          <div className="page-title">R&D Metrics</div>
+          <div className="card">
+            <p className="muted" style={{ margin: 0 }}>
+              This area is restricted to R&D administrators. Your account does not
+              have access.
+            </p>
+          </div>
+        </div>
+      </AppLayout>
+    );
+  if (loading) return <div className="center-screen">Loading workspace…</div>;
+  if (!workspace) return <Navigate to="/onboarding" replace />;
+  return <AppLayout>{children}</AppLayout>;
+}
+
+function Root() {
+  const { user, loading } = useAuth();
+  const { workspace } = useWorkspace();
+  if (loading) return <div className="center-screen">Loading…</div>;
+  if (!user) return <Navigate to="/login" replace />;
+  return <Navigate to={workspace ? "/dashboard" : "/onboarding"} replace />;
+}
+
+function OnboardingGate() {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="center-screen">Loading…</div>;
+  if (!user) return <Navigate to="/login" replace />;
+  return <Onboarding />;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <WorkspaceProvider>
+        <Routes>
+          <Route path="/" element={<Root />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/onboarding" element={<OnboardingGate />} />
+          <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
+          <Route path="/listing" element={<Protected><ListingList /></Protected>} />
+          <Route path="/listing/new" element={<Protected><ListingWizard /></Protected>} />
+          <Route path="/listing/:id" element={<Protected><ListingDetail /></Protected>} />
+          <Route path="/analysis" element={<Protected><CompetitorAnalysis /></Protected>} />
+          <Route path="/rdmetrics" element={<AdminProtected><RdMetrics /></AdminProtected>} />
+          <Route path="/whats-working" element={<Protected><WhatsWorking /></Protected>} />
+          <Route path="/compliance-rules" element={<Protected><ComplianceRules /></Protected>} />
+        </Routes>
+      </WorkspaceProvider>
+    </AuthProvider>
+  );
+}

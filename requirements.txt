@@ -1,0 +1,14 @@
+sqlalchemy>=2.0
+python-dotenv>=1.0
+openai>=1.30
+requests>=2.31
+pandas>=2.2
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+PyJWT>=2.8
+bcrypt>=4.1
+# Postgres driver for production (Render/Supabase/Neon). Harmless locally.
+psycopg2-binary>=2.9
+# ASGI multipart support for file uploads under FastAPI.
+python-multipart>=0.0.9

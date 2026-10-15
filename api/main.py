@@ -1,0 +1,983 @@
+"""
+KleverKlimb API — FastAPI app.
+
+Reuses the existing engine in `app/` (AI provider layer, DB models, scoring,
+listing/analysis/performance services). No auth for MVP; all data is
+workspace-scoped so auth can be added later.
+
+Run:  venv/bin/uvicorn api.main:app --reload --port 8000
+"""
+from __future__ import annotations
+
+import os
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+from app import (
+    analysis_service,
+    competitor_service,
+    evidence_service,
+    geo_service,
+    listing_service,
+    performance_service,
+    publisher,
+    rd_service,
+)
+from app import auth
+from app.config import settings
+from app.db import (
+    CompetitorAnalysis,
+    Listing,
+    ListingOutcome,
+    ListingSectionEdit,
+    User,
+    Workspace,
+    WorkspaceCategory,
+    get_session,
+    init_db,
+)
+from app.uk_rules import UK_RULES_TABLE
+from api.schemas import (
+    AnalysisRequest,
+    AuthResponse,
+    CategoryCreate,
+    CompetitorAdd,
+    CompetitorStatus,
+    ConnectRequest,
+    ListingGenerate,
+    LoginRequest,
+    PublishFields,
+    OutcomeCreate,
+    RegisterRequest,
+    SectionEdit,
+    SectionRefine,
+    WorkspaceCreate,
+    WorkspaceOut,
+)
+from fastapi import Depends
+
+app = FastAPI(title="KleverKlimb API", version="0.1.0")
+
+# Frontend runs on a different origin; allow configured origins (CORS_ORIGINS).
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in settings.CORS_ORIGINS.split(",") if o.strip()],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.on_event("startup")
+def _startup():
+    init_db()
+    try:
+        rd_service.seed_demo_rule_proposals()
+    except Exception:
+        pass
+
+
+# --- Meta ------------------------------------------------------------------
+
+PLATFORMS = [
+    {"id": "amazon", "label": "Amazon"},
+    {"id": "etsy", "label": "Etsy"},
+    {"id": "ebay", "label": "eBay"},
+    {"id": "shopify", "label": "Shopify"},
+    {"id": "shein", "label": "Shein"},
+    {"id": "notonthehighstreet", "label": "Notonthehighstreet"},
+    {"id": "onbuy", "label": "OnBuy"},
+    {"id": "tiktok_shop", "label": "TikTok Shop"},
+    {"id": "own_website", "label": "Your own website"},
+    {"id": "other_uk", "label": "Other UK marketplace"},
+]
+
+STYLES = [
+    {"id": "benefit_driven", "label": "Benefit-driven"},
+    {"id": "premium_luxury", "label": "Premium / luxury"},
+    {"id": "friendly_casual", "label": "Friendly / casual"},
+    {"id": "technical", "label": "Technical"},
+    {"id": "storytelling", "label": "Storytelling"},
+]
+
+BUDGETS = [
+    {"id": "budget", "label": "Budget"},
+    {"id": "mid", "label": "Mid-range"},
+    {"id": "premium", "label": "Premium"},
+]
+
+COUNTRIES = [
+    {"id": "uk", "label": "United Kingdom", "enabled": True},
+    {"id": "de", "label": "Germany", "enabled": False},
+    {"id": "fr", "label": "France", "enabled": False},
+    {"id": "es", "label": "Spain", "enabled": False},
+    {"id": "it", "label": "Italy", "enabled": False},
+    {"id": "nl", "label": "Netherlands", "enabled": False},
+    {"id": "ie", "label": "Ireland", "enabled": False},
+]
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
+# --- Auth ------------------------------------------------------------------
+
+def _user_out(u: User) -> dict:
+    return {
+        "id": u.id,
+        "email": u.email,
+        "full_name": u.full_name,
+        "is_admin": bool(u.is_admin),
+    }
+
+
+@app.post("/api/auth/register", response_model=AuthResponse)
+def register(body: RegisterRequest):
+    email = body.email.strip().lower()
+    session = get_session()
+    try:
+        if session.query(User).filter(User.email == email).first():
+            raise HTTPException(409, "An account with that email already exists")
+        user = User(
+            email=email,
+            password_hash=auth.hash_password(body.password),
+            full_name=body.full_name,
+        )
+        session.add(user)
+        session.commit()
+        token = auth.create_token(user.id)
+        return {"access_token": token, "token_type": "bearer", "user": _user_out(user)}
+    finally:
+        session.close()
+
+
+@app.post("/api/auth/login", response_model=AuthResponse)
+def login(body: LoginRequest):
+    email = body.email.strip().lower()
+    session = get_session()
+    try:
+        user = session.query(User).filter(User.email == email).first()
+        if user is None or not auth.verify_password(body.password, user.password_hash):
+            raise HTTPException(401, "Incorrect email or password")
+        token = auth.create_token(user.id)
+        return {"access_token": token, "token_type": "bearer", "user": _user_out(user)}
+    finally:
+        session.close()
+
+
+@app.get("/api/auth/me")
+def me(current=Depends(auth.get_current_user)):
+    return current
+
+
+@app.get("/api/meta/platforms")
+def meta_platforms():
+    return PLATFORMS
+
+
+@app.get("/api/meta/styles")
+def meta_styles():
+    return STYLES
+
+
+@app.get("/api/meta/budgets")
+def meta_budgets():
+    return BUDGETS
+
+
+@app.get("/api/meta/countries")
+def meta_countries():
+    return COUNTRIES
+
+
+@app.get("/api/meta/categories")
+def meta_categories():
+    """Built-in categories (from the UK rules table) available to everyone."""
+    return list(UK_RULES_TABLE.keys())
+
+
+# --- Workspaces ------------------------------------------------------------
+
+def _ws_out(ws: Workspace) -> dict:
+    return WorkspaceOut(
+        id=ws.id,
+        company_name=ws.company_name,
+        platform=ws.platform,
+        country=ws.country,
+        brand_name=ws.brand_name,
+        website=ws.website,
+        usp=ws.usp,
+        communication_style=ws.communication_style,
+        budget_tier=ws.budget_tier,
+        target_audience=ws.target_audience,
+        category=ws.category,
+        keywords=ws.keywords,
+        competitors=ws.competitors,
+        your_unit_price=ws.your_unit_price,
+    ).model_dump()
+
+
+@app.post("/api/workspaces")
+def create_workspace(body: WorkspaceCreate, current=Depends(auth.get_current_user)):
+    session = get_session()
+    ws = Workspace(**body.model_dump(), user_id=current["id"])
+    session.add(ws)
+    session.commit()
+    out = _ws_out(ws)
+    session.close()
+    return out
+
+
+@app.get("/api/workspaces")
+def list_workspaces(current=Depends(auth.get_current_user)):
+    """Only workspaces owned by the current user (plus unclaimed legacy ones)."""
+    session = get_session()
+    rows = (
+        session.query(Workspace)
+        .filter(
+            (Workspace.user_id == current["id"]) | (Workspace.user_id.is_(None))
+        )
+        .order_by(Workspace.created_at.desc())
+        .all()
+    )
+    out = [_ws_out(w) for w in rows]
+    session.close()
+    return out
+
+
+@app.get("/api/workspaces/{workspace_id}")
+def get_workspace(workspace_id: int, current=Depends(auth.get_current_user)):
+    auth.assert_owns_workspace(workspace_id, current["id"])
+    session = get_session()
+    ws = session.get(Workspace, workspace_id)
+    if ws is None:
+        session.close()
+        raise HTTPException(404, "Workspace not found")
+    out = _ws_out(ws)
+    session.close()
+    return out
+
+
+@app.patch("/api/workspaces/{workspace_id}")
+def update_workspace(workspace_id: int, body: dict, current=Depends(auth.get_current_user)):
+    """Partial update of a workspace (e.g. set your_unit_price)."""
+    auth.assert_owns_workspace(workspace_id, current["id"])
+    session = get_session()
+    ws = session.get(Workspace, workspace_id)
+    if ws is None:
+        session.close()
+        raise HTTPException(404, "Workspace not found")
+    allowed = {
+        "your_unit_price", "usp", "keywords", "competitors", "target_audience",
+        "communication_style", "budget_tier",
+    }
+    for k, v in (body or {}).items():
+        if k in allowed:
+            setattr(ws, k, v)
+    session.commit()
+    out = _ws_out(ws)
+    session.close()
+    return out
+
+
+@app.delete("/api/workspaces/{workspace_id}")
+def delete_workspace(workspace_id: int, current=Depends(auth.get_current_user)):
+    """Delete a workspace and all its dependent rows (listings, edits, outcomes,
+    analyses, custom categories). Cleans up children first to avoid orphans."""
+    auth.assert_owns_workspace(workspace_id, current["id"])
+    session = get_session()
+    ws = session.get(Workspace, workspace_id)
+    if ws is None:
+        session.close()
+        raise HTTPException(404, "Workspace not found")
+
+    listing_ids = [
+        row.id
+        for row in session.query(Listing.id).filter(Listing.workspace_id == workspace_id).all()
+    ]
+    if listing_ids:
+        session.query(ListingSectionEdit).filter(
+            ListingSectionEdit.listing_id.in_(listing_ids)
+        ).delete(synchronize_session=False)
+        session.query(ListingOutcome).filter(
+            ListingOutcome.listing_id.in_(listing_ids)
+        ).delete(synchronize_session=False)
+    session.query(Listing).filter(Listing.workspace_id == workspace_id).delete(
+        synchronize_session=False
+    )
+    session.query(CompetitorAnalysis).filter(
+        CompetitorAnalysis.workspace_id == workspace_id
+    ).delete(synchronize_session=False)
+    session.query(WorkspaceCategory).filter(
+        WorkspaceCategory.workspace_id == workspace_id
+    ).delete(synchronize_session=False)
+    session.delete(ws)
+    session.commit()
+    session.close()
+    return {"status": "deleted", "id": workspace_id}
+
+
+@app.post("/api/workspaces/{workspace_id}/categories")
+def add_category(workspace_id: int, body: CategoryCreate, current=Depends(auth.get_current_user)):
+    auth.assert_owns_workspace(workspace_id, current["id"])
+    session = get_session()
+    ws = session.get(Workspace, workspace_id)
+    if ws is None:
+        session.close()
+        raise HTTPException(404, "Workspace not found")
+    cat = WorkspaceCategory(workspace_id=workspace_id, name=body.name)
+    session.add(cat)
+    session.commit()
+    result = {"id": cat.id, "name": cat.name}
+    session.close()
+    return result
+
+
+# --- Listings --------------------------------------------------------------
+
+@app.post("/api/workspaces/{workspace_id}/listings")
+def generate_listing(workspace_id: int, body: ListingGenerate, current=Depends(auth.require_workspace)):
+    try:
+        return listing_service.generate_listing(workspace_id, body.model_dump())
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.get("/api/workspaces/{workspace_id}/listings")
+def list_listings(workspace_id: int, current=Depends(auth.require_workspace)):
+    session = get_session()
+    rows = (
+        session.query(Listing)
+        .filter(Listing.workspace_id == workspace_id)
+        .order_by(Listing.created_at.desc())
+        .all()
+    )
+    out = [
+        {
+            "id": l.id,
+            "product_name": l.product_name,
+            "title": l.title,
+            "bullets": l.bullets,
+            "description": l.description,
+            "keyword_block": l.keyword_block,
+            "compliance_note": l.compliance_note,
+            "created_at": l.created_at.isoformat() if l.created_at else None,
+        }
+        for l in rows
+    ]
+    session.close()
+    return out
+
+
+@app.get("/api/listings/{listing_id}")
+def get_listing(listing_id: int):
+    session = get_session()
+    l = session.get(Listing, listing_id)
+    if l is None:
+        session.close()
+        raise HTTPException(404, "Listing not found")
+    out = {
+        "id": l.id,
+        "workspace_id": l.workspace_id,
+        "product_name": l.product_name,
+        "sku": l.sku,
+        "marketplace": l.marketplace,
+        "title": l.title,
+        "bullets": l.bullets,
+        "description": l.description,
+        "keyword_block": l.keyword_block,
+        "compliance_note": l.compliance_note,
+        "product_type": l.product_type,
+        "barcode": l.barcode,
+        "barcode_type": l.barcode_type,
+        "price_gbp": l.price_gbp,
+        "quantity": l.quantity,
+        "images": l.images,
+        "created_at": l.created_at.isoformat() if l.created_at else None,
+    }
+    session.close()
+    return out
+
+
+@app.patch("/api/listings/{listing_id}/publish-fields")
+def set_publish_fields(listing_id: int, body: PublishFields):
+    session = get_session()
+    l = session.get(Listing, listing_id)
+    if l is None:
+        session.close()
+        raise HTTPException(404, "Listing not found")
+    for k, v in body.model_dump(exclude_none=True).items():
+        setattr(l, k, v)
+    session.commit()
+    session.close()
+    return {"status": "saved"}
+
+
+@app.get("/api/workspaces/{workspace_id}/publish/connection")
+def publish_connection(workspace_id: int, marketplace: str = "amazon", current=Depends(auth.require_workspace)):
+    return publisher.connection_status(workspace_id, marketplace)
+
+
+@app.post("/api/workspaces/{workspace_id}/publish/connect")
+def publish_connect(workspace_id: int, body: ConnectRequest, current=Depends(auth.require_workspace)):
+    try:
+        return publisher.connect(workspace_id, body.marketplace, body.account_label)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.post("/api/workspaces/{workspace_id}/publish/disconnect")
+def publish_disconnect(workspace_id: int, marketplace: str = "amazon", current=Depends(auth.require_workspace)):
+    return publisher.disconnect(workspace_id, marketplace)
+
+
+@app.post("/api/listings/{listing_id}/publish")
+def publish_listing(listing_id: int, marketplace: str = "amazon"):
+    try:
+        return publisher.publish(listing_id, marketplace)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.get("/api/listings/{listing_id}/publish-history")
+def publish_history(listing_id: int):
+    return publisher.publish_history(listing_id)
+
+
+@app.post("/api/listings/{listing_id}/edits")
+def record_edit(listing_id: int, body: SectionEdit):
+    try:
+        listing_service.record_section_edit(
+            listing_id, body.section, body.before, body.after, body.instruction
+        )
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+    return {"status": "recorded"}
+
+
+@app.post("/api/listings/{listing_id}/refine")
+def refine_listing_section(listing_id: int, body: SectionRefine):
+    try:
+        return listing_service.refine_section(
+            listing_id, body.section, body.current_text, body.instruction
+        )
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+# --- Evidence vault & claim verification (Part A) -------------------------
+
+from fastapi import UploadFile, File
+
+
+@app.post("/api/listings/{listing_id}/evidence/upload")
+async def upload_evidence(listing_id: int, workspace_id: int, file: UploadFile = File(...)):
+    data = await file.read()
+    try:
+        return evidence_service.upload_evidence(workspace_id, listing_id, data, file.filename or "upload")
+    except Exception as exc:
+        raise HTTPException(400, str(exc))
+
+
+from fastapi import BackgroundTasks
+
+
+@app.post("/api/evidence/{doc_id}/extract")
+async def extract_evidence_fields(doc_id: int, background_tasks: BackgroundTasks):
+    """Start AI field extraction in background, return immediately."""
+    # Verify the document exists first
+    from app.db import EvidenceDocument
+    session = get_session()
+    doc = session.get(EvidenceDocument, doc_id)
+    session.close()
+    if doc is None:
+        raise HTTPException(404, "Evidence document not found")
+    background_tasks.add_task(evidence_service.extract_fields, doc_id)
+    return {"status": "extracting", "doc_id": doc_id,
+            "message": "Extraction started. Reload the document in a few seconds to see the fields."}
+
+
+@app.delete("/api/evidence/{doc_id}")
+def delete_evidence(doc_id: int, workspace_id: int):
+    try:
+        return evidence_service.delete_evidence(doc_id, workspace_id)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.get("/api/evidence/{doc_id}")
+def get_evidence_doc(doc_id: int):
+    """Get the current state of an evidence document (use to poll after extraction)."""
+    from app.db import EvidenceDocument
+    from app.claim_logic import expiry_status
+    from datetime import date
+    session = get_session()
+    doc = session.get(EvidenceDocument, doc_id)
+    if doc is None:
+        session.close()
+        raise HTTPException(404, "Evidence document not found")
+    from app.evidence_service import _doc_dict
+    out = _doc_dict(doc)
+    session.close()
+    return out
+
+
+@app.post("/api/evidence/{doc_id}/confirm")
+def confirm_evidence(doc_id: int, body: dict = {}):
+    """Confirm an evidence document. Pass edited fields in the body, or empty body to confirm as-is."""
+    try:
+        # If no fields provided, confirm using what was already extracted
+        if not body:
+            from app.db import EvidenceDocument
+            session = get_session()
+            doc = session.get(EvidenceDocument, doc_id)
+            if doc is None:
+                session.close()
+                raise ValueError(f"Document {doc_id} not found")
+            fields = doc.extracted_json or {}
+            session.close()
+        else:
+            fields = body
+        return evidence_service.confirm_document(doc_id, fields)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.get("/api/listings/{listing_id}/evidence")
+def list_evidence(listing_id: int, workspace_id: int):
+    return evidence_service.list_evidence(workspace_id, listing_id)
+
+
+@app.post("/api/listings/{listing_id}/claims/extract")
+def extract_claims(listing_id: int):
+    try:
+        return evidence_service.extract_claims(listing_id)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.post("/api/listings/{listing_id}/claims/match")
+def match_claims(listing_id: int):
+    try:
+        return evidence_service.match_claims(listing_id)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.get("/api/listings/{listing_id}/claims")
+def get_claims(listing_id: int):
+    try:
+        return evidence_service.claims_summary(listing_id)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.post("/api/claims/{claim_id}/rewrite")
+def rewrite_claim(claim_id: int):
+    try:
+        return evidence_service.rewrite_claim(claim_id)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.post("/api/claims/{claim_id}/accept-rewrite")
+def accept_rewrite(claim_id: int):
+    try:
+        return evidence_service.accept_rewrite(claim_id)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.post("/api/listings/{listing_id}/generate-grounded")
+def generate_grounded(listing_id: int, workspace_id: int, body: dict = {}):
+    try:
+        return listing_service.generate_grounded(workspace_id, listing_id, body)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.get("/api/rdmetrics")
+def rdmetrics():
+    """Latest eval results for the R&D metrics page."""
+    import glob
+    results_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "eval_results")
+    os.makedirs(results_dir, exist_ok=True)
+    files = sorted(glob.glob(os.path.join(results_dir, "*.json")), reverse=True)
+    out = {}
+    for f in files[:10]:
+        try:
+            import json as _json
+            with open(f) as fh:
+                out[os.path.basename(f)] = _json.load(fh)
+        except Exception:
+            pass
+    return out
+
+
+# --- R&D infrastructure: training documents + rule proposals ---------------
+
+@app.get("/api/rd/training-documents")
+def rd_list_training_documents(current=Depends(auth.require_admin)):
+    return rd_service.list_training_documents()
+
+
+@app.post("/api/rd/training-documents/upload")
+async def rd_upload_training_document(
+    file: UploadFile = File(...),
+    title: str | None = None,
+    source_type: str | None = None,
+    category: str | None = None,
+    notes: str | None = None,
+    current=Depends(auth.require_admin),
+):
+    data = await file.read()
+    try:
+        return rd_service.upload_training_document(
+            data, file.filename or "upload",
+            title=title, source_type=source_type, category=category, notes=notes,
+        )
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(400, str(exc))
+
+
+@app.patch("/api/rd/training-documents/{doc_id}")
+def rd_update_training_document(doc_id: int, body: dict, current=Depends(auth.require_admin)):
+    try:
+        return rd_service.update_training_document(doc_id, body)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.delete("/api/rd/training-documents/{doc_id}")
+def rd_delete_training_document(doc_id: int, current=Depends(auth.require_admin)):
+    try:
+        return rd_service.delete_training_document(doc_id)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.post("/api/rd/training-documents/{doc_id}/review")
+def rd_review_training_document(doc_id: int, body: dict, current=Depends(auth.require_admin)):
+    try:
+        return rd_service.review_training_document(
+            doc_id,
+            body.get("review_status", ""),
+            body.get("reviewed_by"),
+            body.get("note"),
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.post("/api/rd/train")
+def rd_queue_training(body: dict = {}, current=Depends(auth.require_admin)):
+    """
+    Queue a training run. Does NOT execute training in the web process — it
+    records intent and returns a run id. Real training runs offline in the R&D
+    infrastructure (separate auth, added later).
+    """
+    doc_ids = body.get("doc_ids")
+    return rd_service.queue_training(doc_ids)
+
+
+@app.get("/api/rd/rule-proposals")
+def rd_list_rule_proposals(current=Depends(auth.require_admin)):
+    return rd_service.list_rule_proposals()
+
+
+@app.post("/api/rd/rule-proposals/{proposal_id}/review")
+def rd_review_rule_proposal(proposal_id: int, body: dict, current=Depends(auth.require_admin)):
+    try:
+        return rd_service.review_rule_proposal(
+            proposal_id,
+            body.get("review_status", ""),
+            body.get("reviewed_by"),
+            body.get("note"),
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.post("/api/listings/{listing_id}/outcomes")
+def record_outcome(listing_id: int, body: OutcomeCreate):
+    try:
+        return performance_service.record_outcome(
+            listing_id,
+            units_sold=body.units_sold,
+            views=body.views,
+            conversion_rate=body.conversion_rate,
+            period_label=body.period_label,
+        )
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.get("/api/workspaces/{workspace_id}/performance")
+def performance(workspace_id: int, current=Depends(auth.require_workspace)):
+    return performance_service.analyze_performance(workspace_id)
+
+
+# --- Competitor analysis ---------------------------------------------------
+
+@app.post("/api/workspaces/{workspace_id}/analysis")
+def run_analysis(workspace_id: int, body: AnalysisRequest, current=Depends(auth.require_workspace)):
+    try:
+        return analysis_service.analyze(
+            workspace_id, body.your_text, body.competitor_texts
+        )
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+# --- Competitor discovery & curation --------------------------------------
+
+@app.post("/api/workspaces/{workspace_id}/competitors/discover")
+def discover_competitors(workspace_id: int, listing_id: int | None = None, current=Depends(auth.require_workspace)):
+    try:
+        return competitor_service.discover_competitors(workspace_id, listing_id=listing_id)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.get("/api/workspaces/{workspace_id}/competitors")
+def list_competitors(workspace_id: int, only_kept: bool = False, current=Depends(auth.require_workspace)):
+    return competitor_service.list_competitors(workspace_id, only_kept=only_kept)
+
+
+@app.post("/api/workspaces/{workspace_id}/competitors")
+def add_competitor(workspace_id: int, body: CompetitorAdd, current=Depends(auth.require_workspace)):
+    try:
+        return competitor_service.add_competitor(
+            workspace_id, body.name, body.url, body.note
+        )
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.patch("/api/competitors/{competitor_id}")
+def set_competitor_status(competitor_id: int, body: CompetitorStatus):
+    try:
+        return competitor_service.set_status(competitor_id, body.status)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.get("/api/competitors/{competitor_id}/profile")
+def competitor_profile(competitor_id: int):
+    try:
+        return competitor_service.competitor_profile(competitor_id)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+# --- GEO / AI-visibility measurement ---------------------------------------
+
+@app.post("/api/workspaces/{workspace_id}/geo/run")
+def geo_run(workspace_id: int, listing_id: int | None = None, current=Depends(auth.require_workspace)):
+    try:
+        return geo_service.run_measurement(workspace_id, listing_id)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.get("/api/workspaces/{workspace_id}/geo/history")
+def geo_history(workspace_id: int, listing_id: int | None = None, current=Depends(auth.require_workspace)):
+    return geo_service.history(workspace_id, listing_id)
+
+
+@app.post("/api/competitors/{competitor_id}/refetch")
+def refetch_competitor(competitor_id: int):
+    try:
+        return competitor_service.refetch(competitor_id)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+# --- Cross-marketplace learning (Part B) -----------------------------------
+
+from app import learning_service as _learning
+
+
+@app.post("/api/listings/{listing_id}/outcomes")
+def record_outcome_v2(listing_id: int, body: dict):
+    """Record a sales outcome — extended version supporting marketplace, dates, source."""
+    from datetime import date as _date
+    def _d(v):
+        if v is None:
+            return None
+        if isinstance(v, _date):
+            return v
+        try:
+            return _date.fromisoformat(str(v)[:10])
+        except Exception:
+            return None
+    try:
+        return _learning.record_outcome(
+            listing_id=listing_id,
+            marketplace=body.get("marketplace"),
+            period_start=_d(body.get("period_start")),
+            period_end=_d(body.get("period_end")),
+            units=int(body.get("units") or body.get("units_sold") or 0),
+            revenue=body.get("revenue"),
+            sessions=body.get("sessions"),
+            source=body.get("source", "manual"),
+            period_label=body.get("period_label"),
+        )
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.post("/api/workspaces/{workspace_id}/outcomes/csv-preview")
+async def csv_preview(workspace_id: int, file: UploadFile = File(...), current=Depends(auth.require_workspace)):
+    """Parse a CSV and return a preview + column-mapping suggestion."""
+    import csv, io
+    data = await file.read()
+    text = data.decode("utf-8", errors="replace")
+    reader = csv.DictReader(io.StringIO(text))
+    rows = [row for row in reader][:200]  # cap preview at 200 rows
+    headers = reader.fieldnames or []
+    return {"headers": headers, "preview": rows[:5], "total_rows": len(rows), "rows": rows}
+
+
+@app.post("/api/workspaces/{workspace_id}/outcomes/csv-import")
+async def csv_import(workspace_id: int, file: UploadFile = File(...),
+                     col_date: str = "date", col_marketplace: str = "marketplace",
+                     col_sku: str = "sku", col_units: str = "units",
+                     col_revenue: str = "revenue", col_sessions: str = "sessions",
+                     current=Depends(auth.require_workspace)):
+    """Import outcomes from CSV with column mapping."""
+    import csv, io
+    from datetime import date as _date
+    from app.db import Listing, get_session as _gs
+
+    data = await file.read()
+    text = data.decode("utf-8", errors="replace")
+    reader = csv.DictReader(io.StringIO(text))
+    rows = list(reader)
+
+    session = _gs()
+    listings = {l.sku: l.id for l in session.query(Listing).filter(
+        Listing.workspace_id == workspace_id, Listing.sku.isnot(None)).all()}
+    session.close()
+
+    imported = []
+    unmatched = []
+    for row in rows:
+        sku = row.get(col_sku, "").strip()
+        listing_id = listings.get(sku)
+        if not listing_id:
+            unmatched.append(row)
+            continue
+        try:
+            d_str = row.get(col_date, "")
+            period_start = _date.fromisoformat(d_str[:10]) if d_str else None
+            _learning.record_outcome(
+                listing_id=listing_id,
+                marketplace=row.get(col_marketplace),
+                period_start=period_start,
+                period_end=period_start,
+                units=int(float(row.get(col_units) or 0)),
+                revenue=float(row.get(col_revenue) or 0),
+                sessions=int(float(row.get(col_sessions))) if row.get(col_sessions) else None,
+                source="csv",
+            )
+            imported.append(sku)
+        except Exception as e:
+            unmatched.append({**row, "_error": str(e)})
+
+    return {"imported": len(imported), "unmatched": len(unmatched), "unmatched_rows": unmatched[:20]}
+
+
+@app.get("/api/workspaces/{workspace_id}/whats-working")
+def whats_working(workspace_id: int, current=Depends(auth.require_workspace)):
+    return _learning.whats_working(workspace_id)
+
+
+@app.get("/api/workspaces/{workspace_id}/patterns")
+def patterns(workspace_id: int, marketplace: str | None = None, current=Depends(auth.require_workspace)):
+    return _learning.pooled_patterns(workspace_id)
+
+
+@app.patch("/api/workspaces/{workspace_id}/pooling-opt-in")
+def pooling_opt_in(workspace_id: int, opt_in: bool, current=Depends(auth.require_workspace)):
+    session = get_session()
+    ws = session.get(Workspace, workspace_id)
+    if ws is None:
+        session.close()
+        raise HTTPException(404, "Workspace not found")
+    ws.pooling_opt_in = 1 if opt_in else 0
+    session.commit()
+    session.close()
+    return {"pooling_opt_in": opt_in}
+
+
+@app.get("/api/listings/{listing_id}/why-this-listing")
+def why_this_listing(listing_id: int):
+    """Patterns that influenced this listing's generation."""
+    session = get_session()
+    listing = session.get(Listing, listing_id)
+    if listing is None:
+        session.close()
+        raise HTTPException(404, "Listing not found")
+    workspace_id = listing.workspace_id
+    marketplace = listing.marketplace
+    session.close()
+    patterns = _learning.top_patterns_for_prompt(workspace_id, marketplace, 5)
+    return {"patterns": patterns, "prompt_version": listing.prompt_version if listing else None}
+
+
+@app.get("/api/listings/{listing_id}/versions")
+def listing_versions(listing_id: int):
+    """Version history with change features."""
+    session = get_session()
+    from app.db import ListingVersion
+    versions = (
+        session.query(ListingVersion)
+        .filter(ListingVersion.listing_id == listing_id)
+        .order_by(ListingVersion.version.asc())
+        .all()
+    )
+    out = [
+        {
+            "id": v.id,
+            "version": v.version,
+            "trigger": v.trigger,
+            "marketplace": v.marketplace,
+            "change_features": v.change_features,
+            "prompt_version": v.prompt_version,
+            "created_at": v.created_at.isoformat() if v.created_at else None,
+        }
+        for v in versions
+    ]
+    session.close()
+    return out
+
+
+# --- Compliance rules (view the table) ------------------------------------
+
+@app.get("/api/compliance/rules")
+def get_compliance_rules():
+    """Return all compliance rules + VAT rules so the UI can display them."""
+    from app.uk_rules import UK_RULES_TABLE, COMPLIANCE_REVIEW_STATUS
+    from app import vat_rules
+
+    rules_out = {}
+    for category, entries in UK_RULES_TABLE.items():
+        rules_out[category] = {
+            "flags": [{"text": text, "url": url} for text, url in entries],
+            "review_status": COMPLIANCE_REVIEW_STATUS.get(category, "draft"),
+        }
+
+    vat_result = vat_rules.evaluate_vat(
+        establishment_status=vat_rules.UK_ESTABLISHED, sells_via_marketplace=True
+    )
+
+    return {
+        "categories": list(UK_RULES_TABLE.keys()),
+        "rules": rules_out,
+        "vat_rules": vat_result.get("applicable", []),
+        "disclaimer": vat_result.get("disclaimer", ""),
+    }

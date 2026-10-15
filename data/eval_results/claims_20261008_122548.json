@@ -1,0 +1,346 @@
+{
+  "generated_at": "2026-10-08T12:25:48.708629",
+  "eval_file": "/Users/user/Desktop/kleverklimb-engine/tests/eval/claims_eval.jsonl",
+  "prompt_versions": {
+    "listing": "listing_v1",
+    "listing_v2": "listing_v2",
+    "refine": "refine_v1",
+    "competitor_discover": "competitor_discover_v1",
+    "competitor_profile": "competitor_profile_v3",
+    "analysis_gaps": "analysis_gaps_v1",
+    "analysis_strategy": "analysis_strategy_v1",
+    "market_table": "market_table_v1",
+    "style_summary": "style_v1",
+    "geo_queries": "geo_queries_v1",
+    "geo_recommend": "geo_recommend_v1",
+    "evidence_extract": "evidence_extract_v1",
+    "claim_extract": "claim_extract_v1",
+    "claim_match": "claim_match_v1",
+    "claim_rewrite": "claim_rewrite_v1"
+  },
+  "n_examples": 33,
+  "n_errors": 0,
+  "overall": {
+    "precision": 0.9697,
+    "recall": 0.9697,
+    "f1": 0.9697,
+    "exact_match_accuracy": 0.9697,
+    "n": 33
+  },
+  "by_type": {
+    "certification": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "n": 10
+    },
+    "safety": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "n": 3
+    },
+    "health_or_cosmetic_effect": {
+      "precision": 0.875,
+      "recall": 0.875,
+      "f1": 0.875,
+      "n": 8
+    },
+    "environmental": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "n": 5
+    },
+    "material": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "n": 2
+    },
+    "age_suitability": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "n": 2
+    },
+    "comparative": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "n": 2
+    },
+    "performance": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "n": 1
+    }
+  },
+  "per_example": [
+    {
+      "id": 1,
+      "claim_type": "certification",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "exact standard match, confirmed, no expiry"
+    },
+    {
+      "id": 2,
+      "claim_type": "certification",
+      "expected_status": "unsupported",
+      "predicted_status": "unsupported",
+      "correct": true,
+      "notes": "wrong standard \u2014 EN 71-3 does not cover EN 71-1 claims"
+    },
+    {
+      "id": 3,
+      "claim_type": "certification",
+      "expected_status": "unsupported",
+      "predicted_status": "unsupported",
+      "correct": true,
+      "notes": "expired evidence \u2014 should be unsupported regardless of LLM yes"
+    },
+    {
+      "id": 4,
+      "claim_type": "safety",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "safety claim, confirmed cosmetic safety report covers it"
+    },
+    {
+      "id": 5,
+      "claim_type": "health_or_cosmetic_effect",
+      "expected_status": "unsupported",
+      "predicted_status": "unsupported",
+      "correct": true,
+      "notes": "health claim with no evidence uploaded at all"
+    },
+    {
+      "id": 6,
+      "claim_type": "health_or_cosmetic_effect",
+      "expected_status": "unsupported",
+      "predicted_status": "unsupported",
+      "correct": true,
+      "notes": "unconfirmed evidence does not count"
+    },
+    {
+      "id": 7,
+      "claim_type": "health_or_cosmetic_effect",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "confirmed clinical study with correct type"
+    },
+    {
+      "id": 8,
+      "claim_type": "environmental",
+      "expected_status": "unsupported",
+      "predicted_status": "unsupported",
+      "correct": true,
+      "notes": "evidence only covers material type, not environmental claims"
+    },
+    {
+      "id": 9,
+      "claim_type": "environmental",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "PAS 2060 is the correct carbon neutrality standard"
+    },
+    {
+      "id": 10,
+      "claim_type": "environmental",
+      "expected_status": "needs_confirmation",
+      "predicted_status": "needs_confirmation",
+      "correct": true,
+      "notes": "partial scope \u2014 office only, not product lifecycle"
+    },
+    {
+      "id": 11,
+      "claim_type": "material",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "non-risk material claim fully supported"
+    },
+    {
+      "id": 12,
+      "claim_type": "material",
+      "expected_status": "unsupported",
+      "predicted_status": "unsupported",
+      "correct": true,
+      "notes": "non-risk, no evidence \u2014 unsupported but does not block publish"
+    },
+    {
+      "id": 13,
+      "claim_type": "age_suitability",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "age suitability backed by toy safety cert"
+    },
+    {
+      "id": 14,
+      "claim_type": "age_suitability",
+      "expected_status": "unsupported",
+      "predicted_status": "unsupported",
+      "correct": true,
+      "notes": "age suitability warning with no evidence \u2014 unsupported, non-blocking"
+    },
+    {
+      "id": 15,
+      "claim_type": "comparative",
+      "expected_status": "needs_confirmation",
+      "predicted_status": "needs_confirmation",
+      "correct": true,
+      "notes": "comparative claim with internal test \u2014 partial support, non-blocking"
+    },
+    {
+      "id": 16,
+      "claim_type": "comparative",
+      "expected_status": "unsupported",
+      "predicted_status": "unsupported",
+      "correct": true,
+      "notes": "comparative claim with no evidence"
+    },
+    {
+      "id": 17,
+      "claim_type": "performance",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "performance claim with test report"
+    },
+    {
+      "id": 18,
+      "claim_type": "certification",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "certification with correct IEC standard"
+    },
+    {
+      "id": 19,
+      "claim_type": "certification",
+      "expected_status": "unsupported",
+      "predicted_status": "unsupported",
+      "correct": true,
+      "notes": "partial scope \u2014 certificate covers different model number"
+    },
+    {
+      "id": 20,
+      "claim_type": "health_or_cosmetic_effect",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "hypoallergenic backed by safety report"
+    },
+    {
+      "id": 21,
+      "claim_type": "health_or_cosmetic_effect",
+      "expected_status": "needs_confirmation",
+      "predicted_status": "unsupported",
+      "correct": false,
+      "notes": "safety cert not explicitly covering health_or_cosmetic_effect \u2014 partial"
+    },
+    {
+      "id": 22,
+      "claim_type": "certification",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "UKCA declaration of conformity present and confirmed"
+    },
+    {
+      "id": 23,
+      "claim_type": "certification",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "RoHS compliance covered by declaration"
+    },
+    {
+      "id": 24,
+      "claim_type": "health_or_cosmetic_effect",
+      "expected_status": "unsupported",
+      "predicted_status": "unsupported",
+      "correct": true,
+      "notes": "health claim requires health_or_cosmetic_effect type in supported, not just performance"
+    },
+    {
+      "id": 25,
+      "claim_type": "certification",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "specification standard match"
+    },
+    {
+      "id": 26,
+      "claim_type": "certification",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "vegan certification present"
+    },
+    {
+      "id": 27,
+      "claim_type": "environmental",
+      "expected_status": "needs_confirmation",
+      "predicted_status": "needs_confirmation",
+      "correct": true,
+      "notes": "partial scope \u2014 only covers outer packaging"
+    },
+    {
+      "id": 28,
+      "claim_type": "health_or_cosmetic_effect",
+      "expected_status": "needs_confirmation",
+      "predicted_status": "needs_confirmation",
+      "correct": true,
+      "notes": "lab conditions vs real-world usage \u2014 partial"
+    },
+    {
+      "id": 29,
+      "claim_type": "safety",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "fire safety standard match for furniture"
+    },
+    {
+      "id": 30,
+      "claim_type": "safety",
+      "expected_status": "unsupported",
+      "predicted_status": "unsupported",
+      "correct": true,
+      "notes": "Simulating LLM disagreement \u2014 EU vs UK standards discrepancy flag"
+    },
+    {
+      "id": 31,
+      "claim_type": "environmental",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "FSC certification covers both environmental and material"
+    },
+    {
+      "id": 32,
+      "claim_type": "health_or_cosmetic_effect",
+      "expected_status": "supported",
+      "predicted_status": "supported",
+      "correct": true,
+      "notes": "sensitive skin claim with safety report"
+    },
+    {
+      "id": 33,
+      "claim_type": "certification",
+      "expected_status": "needs_confirmation",
+      "predicted_status": "needs_confirmation",
+      "correct": true,
+      "notes": "partial scope \u2014 key extracts only"
+    }
+  ]
+}
