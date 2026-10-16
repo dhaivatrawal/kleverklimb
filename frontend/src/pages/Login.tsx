@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
+import BrandPanel from "../components/BrandPanel";
 
 export default function Login() {
   const { login, register } = useAuth();
@@ -36,15 +37,20 @@ export default function Login() {
   }
 
   return (
-    <div className="center-screen">
-      <div className="card" style={{ width: 380, padding: 28 }}>
-        <div className="brand" style={{ fontSize: 24, fontWeight: 800, marginBottom: 4 }}>
-          Klever<span style={{ color: "var(--brand-ink)" }}>Klimb</span>
-        </div>
-        <div className="page-title" style={{ fontSize: 18, marginBottom: 4 }}>
+    <div className="onb-wrap">
+      <BrandPanel
+        tagline={mode === "login" ? "Welcome back to KleverKlimb." : "Join KleverKlimb."}
+        subtitle="The AI listing engine for UK sellers — evidence-backed compliance, competitor intelligence, and learning that improves every listing you write."
+      />
+
+      <main className="onb-main">
+        <div className="onb-mobile-brand">Klever<span>Klimb</span></div>
+
+        <div className="onb-card" style={{ maxWidth: 420 }}>
+        <h2 className="oc-title">
           {mode === "login" ? "Sign in" : "Create your account"}
-        </div>
-        <p className="muted" style={{ fontSize: 13, marginTop: 0, marginBottom: 18 }}>
+        </h2>
+        <p className="oc-sub">
           {mode === "login"
             ? "Welcome back. Sign in to your workspaces."
             : "Set up an account to manage your listings."}
@@ -111,7 +117,8 @@ export default function Login() {
             </>
           )}
         </div>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

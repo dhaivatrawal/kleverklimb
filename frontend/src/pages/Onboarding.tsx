@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import { useWorkspace } from "../WorkspaceContext";
+import BrandPanel from "../components/BrandPanel";
 import type { Meta, Workspace, WorkspaceCreate } from "../types";
 
 const STEPS = ["Company", "Platform & Category", "Brand Identity", "Your audience"];
@@ -149,19 +150,7 @@ export default function Onboarding() {
   return (
     <div className="onb-wrap">
       {/* Left marketing / brand panel */}
-      <aside className="onb-aside">
-        <div className="a-brand">Klever<span>Klimb</span></div>
-        <div className="a-tag">Set up your workspace in under a minute.</div>
-        <div className="a-sub">
-          Your brand context powers everything — AI-written listings, evidence-backed
-          compliance, competitor analysis and cross-marketplace learning.
-        </div>
-        <div className="a-points">
-          <div className="a-point"><span className="a-ic">✓</span><span>Evidence-verified compliance claims</span></div>
-          <div className="a-point"><span className="a-ic">✓</span><span>AI visibility &amp; competitor insight</span></div>
-          <div className="a-point"><span className="a-ic">✓</span><span>Learns what's working across your category</span></div>
-        </div>
-      </aside>
+      <BrandPanel />
 
       {/* Right form column */}
       <main className="onb-main">
