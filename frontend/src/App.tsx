@@ -79,6 +79,9 @@ export default function App() {
           <Route path="/rdmetrics" element={<AdminProtected><RdMetrics /></AdminProtected>} />
           <Route path="/whats-working" element={<Protected><WhatsWorking /></Protected>} />
           <Route path="/compliance-rules" element={<Protected><ComplianceRules /></Protected>} />
+          {/* Any unknown path (e.g. /index.html after a hard refresh) falls back
+              to Root, which routes the user to login / onboarding / dashboard. */}
+          <Route path="*" element={<Root />} />
         </Routes>
       </WorkspaceProvider>
     </AuthProvider>

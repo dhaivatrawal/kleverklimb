@@ -39,6 +39,16 @@ export function setToken(token: string | null) {
   else localStorage.removeItem(TOKEN_KEY);
 }
 
+// When a token expires mid-session, clear it and bounce to the login screen
+// (unless we're already there, to avoid a redirect loop).
+function handleAuthExpired() {
+  setToken(null);
+  localStorage.removeItem("kk_workspace_id");
+  if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+    window.location.assign("/login");
+  }
+}
+
 function authHeaders(): Record<string, string> {
   const t = getToken();
   return t ? { authorization: `Bearer ${t}` } : {};
@@ -54,8 +64,14 @@ async function req<T>(path: string, options?: RequestInit): Promise<T> {
     },
   });
   if (res.status === 401) {
-    // Token invalid/expired — clear it so the app returns to login.
-    setToken(null);
+    // Token invalid/expired. For auth-check endpoints let the caller handle it
+    // (AuthContext shows the login screen); for everything else, actively
+    // bounce the user to login so an expired session never leaves them stuck.
+    if (path.startsWith("/auth/")) {
+      setToken(null);
+    } else {
+      handleAuthExpired();
+    }
     throw new Error("401: Not authenticated");
   }
   if (!res.ok) {
@@ -73,7 +89,7 @@ async function upload<T>(path: string, form: FormData): Promise<T> {
     body: form,
   });
   if (res.status === 401) {
-    setToken(null);
+    handleAuthExpired();
     throw new Error("401: Not authenticated");
   }
   if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);

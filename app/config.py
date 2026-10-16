@@ -33,7 +33,7 @@ class Settings:
     # won't survive a restart in dev — fine locally, set it in prod.
     JWT_SECRET = os.getenv("JWT_SECRET") or os.urandom(32).hex()
     JWT_ALGORITHM = "HS256"
-    JWT_EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", "10080"))  # 7 days
+    JWT_EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", "240"))  # 4 hours; override in env
     # Comma-separated list of allowed CORS origins for the frontend. In prod set
     # this to your deployed frontend URL(s).
     CORS_ORIGINS = os.getenv(
