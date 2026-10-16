@@ -379,6 +379,8 @@ def get_listing(listing_id: int):
     if l is None:
         session.close()
         raise HTTPException(404, "Listing not found")
+    ws = session.get(Workspace, l.workspace_id)
+    ws_category = ws.category if ws else None
     out = {
         "id": l.id,
         "workspace_id": l.workspace_id,
@@ -397,6 +399,9 @@ def get_listing(listing_id: int):
         "quantity": l.quantity,
         "images": l.images,
         "created_at": l.created_at.isoformat() if l.created_at else None,
+        # Solicitor-approved compliance rules for this category, so the box shows
+        # consistently whether the listing was just generated or re-opened later.
+        "approved_compliance_rules": rd_service.approved_rules_for_category(ws_category),
     }
     session.close()
     return out

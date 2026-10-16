@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import { useWorkspace } from "../WorkspaceContext";
-import type { ListingResult, Meta } from "../types";
-import { ListingSections } from "../components/ListingSections";
+import type { Meta } from "../types";
 
 const PLATFORM_ICONS: Record<string, string> = {
   amazon: "🛒",
@@ -50,7 +49,6 @@ export default function ListingWizard() {
     safety_certs: "",
     competitors: "",
   });
-  const [result, setResult] = useState<ListingResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -94,31 +92,19 @@ export default function ListingWizard() {
         ...form,
         marketplace: selectedMarketplace || workspace.platform,
       });
-      setResult(r);
+      // Go straight to the full listing view (tabs: Listing / Evidence + Publish),
+      // instead of the limited inline result. This is the same screen you'd
+      // reach by opening the listing from the list.
+      if (r.id) {
+        nav(`/listing/${r.id}`);
+        return;
+      }
+      setError(r.error || "Generation failed — no listing was created.");
     } catch (e) {
       setError(String(e));
     } finally {
       setLoading(false);
     }
-  }
-
-  if (result) {
-    return (
-      <div className="content">
-        <div className="page-eyebrow">Listing AI</div>
-        <div className="page-head-row">
-          <div className="page-title">Your generated listing</div>
-          <div style={{ display: "flex", gap: 10 }}>
-            <button className="ghost" onClick={() => setResult(null)}>Generate another</button>
-            <button className="dark" onClick={() => nav("/listing")}>Back to listings</button>
-          </div>
-        </div>
-        {result.error && <div className="banner-error"><span className="error">AI error: {result.error}. Partial output shown.</span></div>}
-        <div className="card pad-lg">
-          <ListingSections listing={result} />
-        </div>
-      </div>
-    );
   }
 
   return (
