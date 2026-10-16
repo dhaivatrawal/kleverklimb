@@ -27,6 +27,14 @@ def _approved_rules(category: str | None) -> list[dict]:
         return []
 
 
+def _compliance_block(category: str | None) -> str:
+    """Prompt block of approved compliance rules to steer generation."""
+    try:
+        return listing_prompt.compliance_rules_block(_approved_rules(category))
+    except Exception:
+        return ""
+
+
 def _trigger_claim_extraction(listing_id: int) -> None:
     """Fire-and-forget: extract claims in a background thread after a write."""
     import threading
@@ -79,9 +87,10 @@ def _workspace_context(ws: Workspace) -> str:
     return "\n".join(parts)
 
 
-def build_listing_prompt(ws: Workspace, inputs: dict, style_prefix: str = "") -> str:
+def build_listing_prompt(ws: Workspace, inputs: dict, style_prefix: str = "",
+                         compliance_block: str = "") -> str:
     """Delegates to the versioned prompt in app/prompts/listing.py."""
-    return listing_prompt.build(ws, inputs, style_prefix)
+    return listing_prompt.build(ws, inputs, style_prefix, compliance_block)
 
 
 # --- Defensive JSON parsing ------------------------------------------------
@@ -193,7 +202,8 @@ def generate_grounded(workspace_id: int, listing_id: int, inputs: dict) -> dict:
     evidence_summary = _build_evidence_summary(listing_id)
     prefix = learned_style_prefix(workspace_id)
     from app.prompts.listing import build_v2, VERSION_V2
-    prompt = build_v2(ws, inputs, prefix, evidence_summary)
+    prompt = build_v2(ws, inputs, prefix, evidence_summary,
+                      compliance_block=_compliance_block(ws.category))
 
     error = None
     try:
@@ -264,13 +274,18 @@ def generate_listing(workspace_id: int, inputs: dict) -> dict:
         )
         if patterns:
             patterns_block = learning_service.build_patterns_block(patterns)
-            prompt = build_v3(ws, inputs, prefix, evidence_summary="", patterns_block=patterns_block)
+            prompt = build_v3(
+                ws, inputs, prefix,
+                evidence_summary="",
+                patterns_block=patterns_block,
+                compliance_block=_compliance_block(ws.category),
+            )
             active_version = VERSION_V3
         else:
-            prompt = build_listing_prompt(ws, inputs, prefix)
+            prompt = build_listing_prompt(ws, inputs, prefix, _compliance_block(ws.category))
             active_version = listing_prompt.VERSION
     except Exception:
-        prompt = build_listing_prompt(ws, inputs, prefix)
+        prompt = build_listing_prompt(ws, inputs, prefix, _compliance_block(ws.category))
         active_version = listing_prompt.VERSION
         patterns = []
 

@@ -27,7 +27,7 @@ def workspace_context(ws) -> str:
     return "\n".join(parts)
 
 
-def build(ws, inputs: dict, style_prefix: str = "") -> str:
+def build(ws, inputs: dict, style_prefix: str = "", compliance_block: str = "") -> str:
     fields = [
         f"What makes it special: {inputs.get('whats_special', '')}",
         f"Who it's for: {inputs.get('who_for', '')}",
@@ -45,6 +45,7 @@ def build(ws, inputs: dict, style_prefix: str = "") -> str:
         "conversion-focused product listing for the marketplace below. Use UK "
         "spelling and £ pricing. Do not invent certifications or claims that "
         "were not provided.\n\n"
+        f"{compliance_block}"
         "WORKSPACE CONTEXT:\n"
         f"{workspace_context(ws)}\n\n"
         "PRODUCT INPUTS:\n"
@@ -62,8 +63,31 @@ def build(ws, inputs: dict, style_prefix: str = "") -> str:
     )
 
 
+def compliance_rules_block(rules: list[dict] | None) -> str:
+    """
+    Format solicitor-APPROVED compliance rules into a prompt block. These are
+    the rules the listing must respect (labelling, warnings, suitability). They
+    guide the compliance_note and any required on-listing wording — but they do
+    NOT license unproven claims (evidence rules still apply).
+    """
+    if not rules:
+        return ""
+    lines = []
+    for r in rules:
+        basis = f" [{r.get('legal_basis')}]" if r.get("legal_basis") else ""
+        lines.append(f"- {r.get('rule_text', '').strip()}{basis}")
+    return (
+        "\nAPPROVED UK COMPLIANCE RULES (solicitor-reviewed) — keep these in mind. "
+        "Where relevant to this product, reflect them in the listing wording and "
+        "summarise the applicable ones in compliance_note. Do not contradict them. "
+        "They do not permit any claim that lacks confirmed evidence:\n"
+        + "\n".join(lines)
+        + "\n"
+    )
+
+
 def build_v2(ws, inputs: dict, style_prefix: str = "",
-             evidence_summary: str = "") -> str:
+             evidence_summary: str = "", compliance_block: str = "") -> str:
     """
     listing_v2 — grounded generation. Only state certifications, safety,
     environmental, and health/cosmetic claims that are present in the
@@ -95,7 +119,8 @@ def build_v2(ws, inputs: dict, style_prefix: str = "",
         "CONFIRMED EVIDENCE block below. Do not invent or imply any claim that "
         "does not appear there. For all other content (materials, features, "
         "benefits, style, price positioning) write normally.\n"
-        f"{evidence_block}\n"
+        f"{evidence_block}"
+        f"{compliance_block}\n"
         "WORKSPACE CONTEXT:\n"
         f"{workspace_context(ws)}\n\n"
         "PRODUCT INPUTS:\n"
@@ -136,7 +161,7 @@ def workspace_context(ws) -> str:
     return "\n".join(parts)
 
 
-def build(ws, inputs: dict, style_prefix: str = "") -> str:
+def build(ws, inputs: dict, style_prefix: str = "", compliance_block: str = "") -> str:
     fields = [
         f"What makes it special: {inputs.get('whats_special', '')}",
         f"Who it's for: {inputs.get('who_for', '')}",
@@ -154,6 +179,7 @@ def build(ws, inputs: dict, style_prefix: str = "") -> str:
         "conversion-focused product listing for the marketplace below. Use UK "
         "spelling and £ pricing. Do not invent certifications or claims that "
         "were not provided.\n\n"
+        f"{compliance_block}"
         "WORKSPACE CONTEXT:\n"
         f"{workspace_context(ws)}\n\n"
         "PRODUCT INPUTS:\n"
@@ -173,7 +199,8 @@ def build(ws, inputs: dict, style_prefix: str = "") -> str:
 
 def build_v3(ws, inputs: dict, style_prefix: str = "",
              evidence_summary: str = "",
-             patterns_block: str = "") -> str:
+             patterns_block: str = "",
+             compliance_block: str = "") -> str:
     """
     listing_v3 — grounded + outcome-informed generation.
     Adds a 'What has worked' block derived from cross-marketplace learning,
@@ -207,6 +234,7 @@ def build_v3(ws, inputs: dict, style_prefix: str = "",
         "CRITICAL RULE: Only state certifications, safety, environmental, and health "
         "or cosmetic claims that appear in the CONFIRMED EVIDENCE block.\n"
         f"{evidence_block}"
+        f"{compliance_block}"
         f"{patterns_section}\n"
         "WORKSPACE CONTEXT:\n"
         f"{workspace_context(ws)}\n\n"
