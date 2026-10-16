@@ -92,7 +92,7 @@ export function ScoreGauge({
           flexDirection: "column", alignItems: "center", justifyContent: "center",
         }}
       >
-        <span style={{ fontFamily: "Sora, sans-serif", fontSize: size * 0.26, fontWeight: 800, lineHeight: 1, color: "var(--ink)" }}>
+        <span style={{ fontFamily: "Inter, sans-serif", fontSize: size * 0.26, fontWeight: 800, lineHeight: 1, color: "var(--ink)" }}>
           {Math.round(v)}
         </span>
         {label && <span style={{ fontSize: 11, color: "var(--muted)", marginTop: 2, fontWeight: 600 }}>{label}</span>}
@@ -179,7 +179,7 @@ export function DistributionDonut({
       {(centerValue !== undefined || centerLabel) && (
         <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
           {centerValue !== undefined && (
-            <span style={{ fontFamily: "Sora, sans-serif", fontSize: size * 0.24, fontWeight: 800, lineHeight: 1 }}>{centerValue}</span>
+            <span style={{ fontFamily: "Inter, sans-serif", fontSize: size * 0.24, fontWeight: 800, lineHeight: 1 }}>{centerValue}</span>
           )}
           {centerLabel && <span style={{ fontSize: 10.5, color: "var(--muted)", marginTop: 2, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>{centerLabel}</span>}
         </div>
