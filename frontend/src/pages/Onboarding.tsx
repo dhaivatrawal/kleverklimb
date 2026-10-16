@@ -22,6 +22,9 @@ export default function Onboarding() {
   const [metaError, setMetaError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  // "existing" = pick a workspace to open; "create" = run the setup wizard.
+  const [mode, setMode] = useState<"existing" | "create">("create");
+  const [wsSearch, setWsSearch] = useState("");
 
   async function deleteWorkspace(id: number, name: string) {
     const ok = window.confirm(
@@ -70,7 +73,14 @@ export default function Onboarding() {
           String(e)
       );
     });
-    api.listWorkspaces().then(setExisting).catch(() => {});
+    api.listWorkspaces()
+      .then((ws) => {
+        setExisting(ws);
+        // If the user already has workspaces, default to the "open existing"
+        // view; otherwise jump straight into the create wizard.
+        if (ws.length > 0) setMode("existing");
+      })
+      .catch(() => {});
   }, []);
 
   function set<K extends keyof WorkspaceCreate>(k: K, v: WorkspaceCreate[K]) {
@@ -116,75 +126,171 @@ export default function Onboarding() {
     setCustomCategory("");
   }
 
+  function initials(name: string): string {
+    const parts = (name || "?").trim().split(/\s+/);
+    return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "W";
+  }
+
+  const pct = Math.round(((step + 1) / STEPS.length) * 100);
+  const STEP_ICONS = ["🏢", "🛒", "✨", "🎯"];
+  const STEP_TITLES = [
+    "Tell us about your company",
+    "Where do you sell?",
+    "Your brand identity",
+    "Who are your customers?",
+  ];
+  const STEP_SUBS = [
+    "The basics — this anchors every listing and analysis to your business.",
+    "Pick your marketplace and product category.",
+    "Your brand voice and positioning, used across all generated copy.",
+    "Describe your typical buyer so the AI writes for the right audience.",
+  ];
+
   return (
-    <div className="content" style={{ maxWidth: 720 }}>
-      <div className="brand" style={{ fontSize: 24, fontWeight: 800, padding: "0 0 8px" }}>
-        Klever<span style={{ color: "var(--brand-ink)" }}>Klimb</span>
-      </div>
-      <div className="page-title" style={{ marginBottom: 6 }}>Create your workspace</div>
-      <p className="muted">
-        Set up your brand context once — every listing and analysis uses it.
-      </p>
-
-      {metaError && (
-        <div className="card" style={{ borderColor: "var(--danger)" }}>
-          <p className="error">{metaError}</p>
-          <button className="secondary" onClick={() => window.location.reload()}>
-            Retry
-          </button>
+    <div className="onb-wrap">
+      {/* Left marketing / brand panel */}
+      <aside className="onb-aside">
+        <div className="a-brand">Klever<span>Klimb</span></div>
+        <div className="a-tag">Set up your workspace in under a minute.</div>
+        <div className="a-sub">
+          Your brand context powers everything — AI-written listings, evidence-backed
+          compliance, competitor analysis and cross-marketplace learning.
         </div>
-      )}
+        <div className="a-points">
+          <div className="a-point"><span className="a-ic">✓</span><span>Evidence-verified compliance claims</span></div>
+          <div className="a-point"><span className="a-ic">✓</span><span>AI visibility &amp; competitor insight</span></div>
+          <div className="a-point"><span className="a-ic">✓</span><span>Learns what's working across your category</span></div>
+        </div>
+      </aside>
 
-      {existing.length > 0 && step === 0 && (
-        <div className="card">
-          <h2>Continue an existing workspace</h2>
-          {existing.map((w) => (
-            <div
-              key={w.id}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                padding: "10px 0",
-                borderBottom: "1px solid var(--line-2)",
-              }}
+      {/* Right form column */}
+      <main className="onb-main">
+        <div className="onb-mobile-brand">Klever<span>Klimb</span></div>
+
+        {metaError && (
+          <div className="banner-error" style={{ marginBottom: 18 }}>
+            <p className="error" style={{ margin: 0 }}>{metaError}</p>
+            <button className="secondary" style={{ marginTop: 10 }} onClick={() => window.location.reload()}>
+              Retry
+            </button>
+          </div>
+        )}
+
+        {/* Mode toggle — always shown on step 0. "Open existing" is disabled
+            (non-clickable) when there are no workspaces, so a new user lands
+            straight on "Create new". */}
+        {step === 0 && (
+          <div className="onb-modes">
+            <button
+              className={mode === "existing" ? "active" : ""}
+              onClick={() => existing.length > 0 && setMode("existing")}
+              disabled={existing.length === 0}
+              title={existing.length === 0 ? "No workspaces yet — create your first one" : undefined}
             >
-              <div style={{ flex: 1 }}>
-                <strong>{w.company_name}</strong>
-                <span className="muted"> — {w.brand_name}</span>
+              Open existing ({existing.length})
+            </button>
+            <button className={mode === "create" ? "active" : ""} onClick={() => setMode("create")}>
+              + Create new
+            </button>
+          </div>
+        )}
+
+        {/* Existing workspaces — scrollable, height-capped so it never pushes down */}
+        {existing.length > 0 && step === 0 && mode === "existing" && (
+          <div className="onb-card">
+            <h2 className="oc-title" style={{ fontSize: 18 }}>
+              <span style={{ marginRight: 8 }}>📂</span>Your workspaces
+            </h2>
+            <p className="oc-sub">Pick one to open, or switch to “Create new” above.</p>
+
+            {existing.length > 5 && (
+              <input
+                className="ws-search"
+                placeholder="Search workspaces…"
+                value={wsSearch}
+                onChange={(e) => setWsSearch(e.target.value)}
+              />
+            )}
+
+            <div className="ws-scroll">
+              <div className="ws-list" style={{ marginBottom: 0 }}>
+                {existing
+                  .filter((w) => {
+                    const q = wsSearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      (w.company_name || "").toLowerCase().includes(q) ||
+                      (w.brand_name || "").toLowerCase().includes(q) ||
+                      (w.category || "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((w) => (
+                    <div key={w.id} className="ws-card">
+                      <div className="ws-ava">{initials(w.brand_name || w.company_name)}</div>
+                      <div className="ws-meta">
+                        <div className="ws-co">{w.company_name}</div>
+                        <div className="ws-sub">{w.brand_name}</div>
+                        {w.category && <span className="ws-tag">{w.category}</span>}
+                      </div>
+                      <button onClick={() => { setWorkspaceId(w.id); nav("/dashboard"); }}>
+                        Open
+                      </button>
+                      <button
+                        className="ghost"
+                        title="Delete workspace"
+                        disabled={deletingId === w.id}
+                        onClick={() => deleteWorkspace(w.id, w.company_name)}
+                        style={{ color: "var(--danger)" }}
+                      >
+                        {deletingId === w.id ? "…" : "Delete"}
+                      </button>
+                    </div>
+                  ))}
+                {existing.filter((w) => {
+                  const q = wsSearch.trim().toLowerCase();
+                  if (!q) return false;
+                  return !(
+                    (w.company_name || "").toLowerCase().includes(q) ||
+                    (w.brand_name || "").toLowerCase().includes(q) ||
+                    (w.category || "").toLowerCase().includes(q)
+                  );
+                }).length === existing.length && (
+                  <p className="muted" style={{ textAlign: "center", padding: 16 }}>
+                    No workspaces match “{wsSearch}”.
+                  </p>
+                )}
               </div>
-              <button
-                className="secondary"
-                onClick={() => {
-                  setWorkspaceId(w.id);
-                  nav("/dashboard");
-                }}
-              >
-                Open
-              </button>
-              <button
-                className="ghost"
-                title="Delete workspace"
-                disabled={deletingId === w.id}
-                onClick={() => deleteWorkspace(w.id, w.company_name)}
-                style={{ color: "var(--danger)", borderColor: "var(--line)" }}
-              >
-                {deletingId === w.id ? "Deleting…" : "Delete"}
-              </button>
             </div>
-          ))}
+          </div>
+        )}
+
+        {/* Progress bar + step dots — hidden while browsing existing workspaces */}
+        {!(existing.length > 0 && step === 0 && mode === "existing") && (
+        <>
+        <div className="onb-progress">
+          <div className="onb-progress-head">
+            <span className="p-step">Step {step + 1} of {STEPS.length} · {STEPS[step]}</span>
+            <span className="p-pct">{pct}% complete</span>
+          </div>
+          <div className="onb-progress-track">
+            <div className="onb-progress-fill" style={{ width: `${pct}%` }} />
+          </div>
+          <div className="onb-steps">
+            {STEPS.map((s, i) => (
+              <span key={s} className={`s ${i === step ? "active" : i < step ? "done" : ""}`}>
+                <span className="s-dot">{i < step ? "✓" : i + 1}</span>
+                {s}
+              </span>
+            ))}
+          </div>
         </div>
-      )}
 
-      <div className="wizard-progress">
-        {STEPS.map((s, i) => (
-          <span key={s} className={`step ${i === step ? "active" : i < step ? "done" : ""}`}>
-            {i + 1}. {s}
-          </span>
-        ))}
-      </div>
+        <div className="onb-card">
+          <h2 className="oc-title">
+            <span style={{ marginRight: 8 }}>{STEP_ICONS[step]}</span>{STEP_TITLES[step]}
+          </h2>
+          <p className="oc-sub">{STEP_SUBS[step]}</p>
 
-      <div className="card">
         {step === 0 && (
           <>
             <label>Company name *</label>
@@ -317,23 +423,27 @@ export default function Onboarding() {
           </>
         )}
 
-        {error && <p className="error">{error}</p>}
+          {error && <p className="error" style={{ marginTop: 14 }}>{error}</p>}
 
-        <div className="row" style={{ marginTop: 18 }}>
-          {step > 0 && (
-            <button className="secondary" onClick={() => setStep((s) => s - 1)}>
-              Back
-            </button>
-          )}
-          {step < STEPS.length - 1 ? (
-            <button onClick={next}>Next</button>
-          ) : (
-            <button onClick={submit} disabled={saving}>
-              {saving ? "Creating…" : "Create workspace"}
-            </button>
-          )}
+          <div style={{ display: "flex", gap: 10, marginTop: 24, alignItems: "center" }}>
+            {step > 0 && (
+              <button className="secondary" onClick={() => setStep((s) => s - 1)}>
+                ← Back
+              </button>
+            )}
+            <div style={{ flex: 1 }} />
+            {step < STEPS.length - 1 ? (
+              <button onClick={next}>Continue →</button>
+            ) : (
+              <button onClick={submit} disabled={saving}>
+                {saving ? "Creating…" : "Create workspace ✓"}
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+        </>
+        )}
+      </main>
     </div>
   );
 }
