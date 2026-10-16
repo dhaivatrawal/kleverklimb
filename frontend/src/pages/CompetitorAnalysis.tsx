@@ -60,17 +60,64 @@ export default function CompetitorAnalysis() {
     }
   }
 
+  const [tab, setTab] = useState<"intel" | "geo" | "competitors">("intel");
+
   return (
     <div className="content">
       <div className="page-eyebrow">Competitor Analysis</div>
       <div className="page-title">Market Intelligence</div>
-      <p className="muted" style={{ marginTop: -14, marginBottom: 20 }}>
+
+      {/* Tab bar — one place to switch between the three tools (less scrolling) */}
+      <div className="tabbar">
+        <button className={tab === "intel" ? "active" : ""} onClick={() => setTab("intel")}>
+          <span className="tab-ico">📊</span> Market Intelligence
+        </button>
+        <button className={tab === "geo" ? "active" : ""} onClick={() => setTab("geo")}>
+          <span className="tab-ico">🤖</span> AI Visibility (GEO)
+        </button>
+        <button className={tab === "competitors" ? "active" : ""} onClick={() => setTab("competitors")}>
+          <span className="tab-ico">🏷️</span> Competitors
+        </button>
+      </div>
+
+      {/* --- TAB: AI Visibility (GEO) --- */}
+      {tab === "geo" && workspace && (
+        <div>
+          <p className="tab-intro">
+            How often AI assistants recommend your brand for buyer questions in your category.
+            Re-run to track changes over time.
+          </p>
+          <GeoPanel
+            workspaceId={workspace.id}
+            listingId={selectedListing ? Number(selectedListing) : undefined}
+          />
+        </div>
+      )}
+
+      {/* --- TAB: Competitors --- */}
+      {tab === "competitors" && workspace && (
+        <div>
+          <p className="tab-intro">
+            AI-discovered competitors for your product, curated by you. Estimated metrics are
+            AI-modelled (labelled), not scraped.
+          </p>
+          <CompetitorPanel
+            workspaceId={workspace.id}
+            yourUnitPrice={workspace.your_unit_price ?? null}
+            listingId={selectedListing ? Number(selectedListing) : undefined}
+          />
+        </div>
+      )}
+
+      {/* --- TAB: Market Intelligence (analyse) --- */}
+      {tab === "intel" && (
+      <>
+      <p className="tab-intro">
         Paste your listing and (optionally) competitors. Leave competitors blank and
         the AI will benchmark against category best practices instead.
         <br />
-        <span style={{ fontSize: 12, color: "var(--muted)" }}>
+        <span style={{ fontSize: 12 }}>
           ℹ️ The analysis uses the text you paste/select here — not your workspace settings.
-          Different text = different results.
         </span>
       </p>
 
@@ -110,21 +157,6 @@ export default function CompetitorAnalysis() {
           </button>
         </div>
       </div>
-
-      {workspace && (
-        <GeoPanel
-          workspaceId={workspace.id}
-          listingId={selectedListing ? Number(selectedListing) : undefined}
-        />
-      )}
-
-      {workspace && (
-        <CompetitorPanel
-          workspaceId={workspace.id}
-          yourUnitPrice={workspace.your_unit_price ?? null}
-          listingId={selectedListing ? Number(selectedListing) : undefined}
-        />
-      )}
 
       {result && (
         <>
@@ -169,7 +201,7 @@ export default function CompetitorAnalysis() {
             <div className="card">
               <h2>Gaps vs competitors</h2>
               {result.gaps.length ? (
-                <ul className="clean">
+                <ul className="insight-list warn" style={{ marginTop: 12 }}>
                   {result.gaps.map((g, i) => (
                     <li key={i}>{g}</li>
                   ))}
@@ -180,7 +212,7 @@ export default function CompetitorAnalysis() {
             </div>
             <div className="card">
               <h2>Optimisation steps</h2>
-              <ol className="step-list">
+              <ol className="step-list" style={{ marginTop: 12 }}>
                 {result.steps.map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}
@@ -195,7 +227,7 @@ export default function CompetitorAnalysis() {
                 Unmet needs and angles competitors aren't covering.
               </p>
               {result.market_gaps?.length ? (
-                <ul className="clean">
+                <ul className="insight-list accent" style={{ marginTop: 12 }}>
                   {result.market_gaps.map((g, i) => (
                     <li key={i}>{g}</li>
                   ))}
@@ -210,7 +242,7 @@ export default function CompetitorAnalysis() {
                 Exploitable weak points in the competition.
               </p>
               {result.competitor_weaknesses?.length ? (
-                <ul className="clean">
+                <ul className="insight-list warn" style={{ marginTop: 12 }}>
                   {result.competitor_weaknesses.map((w, i) => (
                     <li key={i}>{w}</li>
                   ))}
@@ -224,10 +256,10 @@ export default function CompetitorAnalysis() {
           <div className="card">
             <h2>💷 Evaluate pricing strategy</h2>
             {result.pricing_strategy?.positioning && (
-              <p style={{ fontWeight: 600 }}>{result.pricing_strategy.positioning}</p>
+              <p style={{ fontWeight: 600, marginTop: 8 }}>{result.pricing_strategy.positioning}</p>
             )}
             {result.pricing_strategy?.recommendations?.length ? (
-              <ul className="clean">
+              <ul className="insight-list" style={{ marginTop: 12 }}>
                 {result.pricing_strategy.recommendations.map((r, i) => (
                   <li key={i}>{r}</li>
                 ))}
@@ -246,23 +278,25 @@ export default function CompetitorAnalysis() {
               <p className="muted" style={{ marginTop: 6 }}>🔒 {result.market_table_unavailable}</p>
             ) : (
               <>
-                <span className="pill warn">{result.market_table_label}</span>
-                <table style={{ marginTop: 12 }}>
-                  <thead>
-                    <tr>
-                      <th>Keyword / attribute</th>
-                      <th>Why it works</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {result.market_table.map((r, i) => (
-                      <tr key={i}>
-                        <td>{r.keyword}</td>
-                        <td className="muted">{r.why_it_works}</td>
+                <span className="pill warn" style={{ marginBottom: 12, display: "inline-flex" }}>{result.market_table_label}</span>
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Keyword / attribute</th>
+                        <th>Why it works</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {result.market_table.map((r, i) => (
+                        <tr key={i}>
+                          <td style={{ fontWeight: 600 }}>{r.keyword}</td>
+                          <td className="muted">{r.why_it_works}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </>
             )}
           </div>
@@ -270,7 +304,7 @@ export default function CompetitorAnalysis() {
           {result.uk_suggestions.length > 0 && (
             <div className="card">
               <h2>UK differentiation suggestions</h2>
-              <ul className="clean">
+              <ul className="insight-list" style={{ marginTop: 12 }}>
                 {result.uk_suggestions.map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}
@@ -279,30 +313,27 @@ export default function CompetitorAnalysis() {
           )}
 
           <div className="card">
-            <h2>UK compliance</h2>
-            <span className="pill warn">
-              {result.compliance.review_status === "pending_solicitor_review"
-                ? "Sample data — pending solicitor review"
-                : result.compliance.review_status}
-            </span>
-            <table style={{ marginTop: 12 }}>
-              <tbody>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 4 }}>
+              <h2 style={{ margin: 0 }}>UK compliance</h2>
+              <span className="pill warn">
+                {result.compliance.review_status === "pending_solicitor_review"
+                  ? "Sample data — pending solicitor review"
+                  : result.compliance.review_status}
+              </span>
+            </div>
+            {result.compliance.flags.length > 0 ? (
+              <ul className="insight-list" style={{ marginTop: 12 }}>
                 {result.compliance.flags.map((f, i) => (
-                  <tr key={i}>
-                    <td>{f}</td>
-                  </tr>
+                  <li key={i}>{f}</li>
                 ))}
-                {result.compliance.flags.length === 0 && (
-                  <tr>
-                    <td className="muted">
-                      No sample compliance entries for this category yet.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+              </ul>
+            ) : (
+              <p className="muted" style={{ marginTop: 8 }}>
+                No sample compliance entries for this category yet.
+              </p>
+            )}
             {result.compliance.missing_certs.length > 0 && (
-              <p className="muted" style={{ marginTop: 10 }}>
+              <p className="muted" style={{ marginTop: 12 }}>
                 <strong>Potentially missing vs competitors:</strong>{" "}
                 {result.compliance.missing_certs.join(", ")}
               </p>
@@ -310,17 +341,19 @@ export default function CompetitorAnalysis() {
 
             {result.compliance.vat && result.compliance.vat.applicable.length > 0 && (
               <div style={{ marginTop: 16 }}>
-                <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                  VAT considerations
-                </h4>
-                <span className="pill warn">Draft — pending accountant/solicitor review</span>
-                <ul className="clean" style={{ marginTop: 8 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                  <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em", margin: 0 }}>
+                    VAT considerations
+                  </h4>
+                  <span className="pill warn">Draft — pending accountant/solicitor review</span>
+                </div>
+                <ul className="insight-list" style={{ marginTop: 10 }}>
                   {result.compliance.vat.applicable.map((v) => (
                     <li key={v.rule_id}>
-                      <strong>{v.title}.</strong> {v.requirement_detail}{" "}
+                      <span><strong>{v.title}.</strong> {v.requirement_detail}{" "}
                       {v.source_url && (
-                        <a href={v.source_url} target="_blank" rel="noreferrer">source</a>
-                      )}
+                        <a href={v.source_url} target="_blank" rel="noreferrer">source ↗</a>
+                      )}</span>
                     </li>
                   ))}
                 </ul>
@@ -329,6 +362,8 @@ export default function CompetitorAnalysis() {
             )}
           </div>
         </>
+      )}
+      </>
       )}
     </div>
   );

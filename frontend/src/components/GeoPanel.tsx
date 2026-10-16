@@ -78,41 +78,43 @@ export default function GeoPanel({
 
           {history.length > 1 && <Sparkline points={history} />}
 
-          <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em", marginTop: 16 }}>
+          <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em", marginTop: 16, marginBottom: 10 }}>
             Top products the AI recommends
           </h4>
-          <table className="variant-table" style={{ border: "1px solid var(--line)" }}>
-            <thead>
-              <tr><th>#</th><th>Product / brand</th><th>Appears in</th><th>Best rank</th></tr>
-            </thead>
-            <tbody>
-              {run.top_products.map((t, i) => {
-                const isYou =
-                  (run.brand && t.name.toLowerCase().includes(run.brand.toLowerCase())) ||
-                  (run.product_name && t.name.toLowerCase().includes(run.product_name.toLowerCase()));
-                return (
-                  <tr key={i} className={isYou ? "" : ""} style={isYou ? { background: "var(--brand-soft)" } : undefined}>
-                    <td>{i + 1}</td>
-                    <td>{t.name}{isYou ? " ⭐ (you)" : ""}</td>
-                    <td>{t.count} / {run.query_count}</td>
-                    <td>#{t.best_rank}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Product / brand</th><th>Appears in</th><th>Best rank</th></tr>
+              </thead>
+              <tbody>
+                {run.top_products.map((t, i) => {
+                  const isYou =
+                    (run.brand && t.name.toLowerCase().includes(run.brand.toLowerCase())) ||
+                    (run.product_name && t.name.toLowerCase().includes(run.product_name.toLowerCase()));
+                  return (
+                    <tr key={i} style={isYou ? { background: "var(--brand-soft)" } : undefined}>
+                      <td>{i + 1}</td>
+                      <td style={isYou ? { fontWeight: 700 } : undefined}>{t.name}{isYou ? " ⭐ (you)" : ""}</td>
+                      <td>{t.count} / {run.query_count}</td>
+                      <td>#{t.best_rank}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
 
-          <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em", marginTop: 16 }}>
+          <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em", marginTop: 16, marginBottom: 10 }}>
             Queries tested
           </h4>
-          <ul className="clean">
+          <ul className="insight-list rows">
             {run.results.map((r, i) => (
-              <li key={i}>
-                "{r.query}"{" "}
+              <li key={i} style={{ justifyContent: "space-between", alignItems: "center" }}>
+                <span>"{r.query}"</span>
                 {r.seller_found ? (
-                  <span className="pill" style={{ marginLeft: 6 }}>you appear (#{r.seller_rank})</span>
+                  <span className="pill">you appear (#{r.seller_rank})</span>
                 ) : (
-                  <span className="pill grey" style={{ marginLeft: 6 }}>not recommended</span>
+                  <span className="pill grey">not recommended</span>
                 )}
               </li>
             ))}
