@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { useWorkspace } from "../WorkspaceContext";
 import type { AnalysisResult, ListingSummary } from "../types";
-import { CoverageChart, ScoreBar } from "../components/Charts";
+import { ScoreGauge, ProgressRow, CHART_COLORS } from "../components/Charts";
 import CompetitorPanel from "../components/CompetitorPanel";
 import GeoPanel from "../components/GeoPanel";
 
@@ -163,11 +163,21 @@ export default function CompetitorAnalysis() {
           <div className="grid-2">
             <div className="card">
               <h2>Quality scores</h2>
-              <ScoreBar
-                listingQuality={result.charts.score_breakdown.listing_quality}
-                aiReadiness={result.charts.score_breakdown.ai_readiness}
-                projected={result.charts.score_breakdown.projected_quality}
-              />
+              <p className="oc-sub" style={{ marginTop: 2 }}>Listing quality, AI-readiness and projected score after fixes.</p>
+              <div style={{ display: "flex", gap: 10, justifyContent: "space-around", flexWrap: "wrap", margin: "16px 0 8px" }}>
+                <div style={{ textAlign: "center" }}>
+                  <ScoreGauge value={result.charts.score_breakdown.listing_quality} size={118} color={CHART_COLORS.accent} />
+                  <div className="muted" style={{ fontSize: 12, marginTop: 6, fontWeight: 600 }}>Listing quality</div>
+                </div>
+                <div style={{ textAlign: "center" }}>
+                  <ScoreGauge value={result.charts.score_breakdown.ai_readiness} size={118} color={CHART_COLORS.teal} />
+                  <div className="muted" style={{ fontSize: 12, marginTop: 6, fontWeight: 600 }}>AI-readiness</div>
+                </div>
+                <div style={{ textAlign: "center" }}>
+                  <ScoreGauge value={result.charts.score_breakdown.projected_quality} size={118} color={CHART_COLORS.brand} />
+                  <div className="muted" style={{ fontSize: 12, marginTop: 6, fontWeight: 600 }}>Projected</div>
+                </div>
+              </div>
               <p className="disclaimer">{result.score_label}</p>
               <p className="muted">
                 Competitor source: <span className="pill grey">{result.competitor_source}</span>
@@ -175,9 +185,20 @@ export default function CompetitorAnalysis() {
             </div>
             <div className="card">
               <h2>Attribute coverage</h2>
-              <CoverageChart coverage={result.charts.attribute_coverage} />
+              <p className="oc-sub" style={{ marginTop: 2 }}>Which quality attributes are present in your listing.</p>
+              <div style={{ marginTop: 14 }}>
+                {Object.entries(result.charts.attribute_coverage).map(([label, present]) => (
+                  <ProgressRow
+                    key={label}
+                    label={label}
+                    value={present ? 100 : 0}
+                    suffix={present ? "% ✓" : "% — missing"}
+                    color={present ? CHART_COLORS.teal : CHART_COLORS.rose}
+                  />
+                ))}
+              </div>
               <p className="disclaimer">
-                Green = present in your listing, red = missing (a quick-win checklist).
+                Full bar = present in your listing; empty = a quick-win to add.
               </p>
             </div>
           </div>

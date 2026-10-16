@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import { useWorkspace } from "../WorkspaceContext";
+import { DistributionDonut, CHART_COLORS } from "../components/Charts";
 
 function timeGreeting(): string {
   const h = new Date().getHours();
@@ -14,13 +15,26 @@ export default function Dashboard() {
   const { workspace } = useWorkspace();
   const nav = useNavigate();
   const [count, setCount] = useState<number>(0);
+  const [evidenceGrounded, setEvidenceGrounded] = useState<number>(0);
 
   useEffect(() => {
-    if (workspace) api.listListings(workspace.id).then((l) => setCount(l.length)).catch(() => {});
+    if (!workspace) return;
+    api.listListings(workspace.id).then((l) => {
+      setCount(l.length);
+      setEvidenceGrounded(l.filter((x) => (x as { evidence_grounded?: number }).evidence_grounded).length);
+    }).catch(() => {});
   }, [workspace]);
 
   if (!workspace) return null;
   const firstName = workspace.company_name.split(/\s+/)[0];
+
+  // Simple profile-completeness score to give the dashboard a premium gauge.
+  const fields = [
+    workspace.brand_name, workspace.category, workspace.usp,
+    workspace.communication_style, workspace.budget_tier, workspace.target_audience,
+  ];
+  const filled = fields.filter((f) => f && String(f).trim()).length;
+  const completeness = Math.round((filled / fields.length) * 100);
 
   return (
     <div className="content">
@@ -32,6 +46,7 @@ export default function Dashboard() {
         <span className="pill dot">{workspace.brand_name}</span>
       </div>
 
+      {/* Hero + profile gauge */}
       <div className="grid-3">
         <div className="hero-card">
           <div className="eyebrow">Active workspace</div>
@@ -45,26 +60,46 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="card stat-card">
-          <div className="stat-row">
-            <div className="s-ico">📄</div>
-            <div>
-              <div className="s-val">{count}</div>
-              <div className="s-label">Listings built</div>
-            </div>
-          </div>
-          <div style={{ height: 1, background: "var(--line-2)" }} />
-          <div className="stat-row">
-            <div className="s-ico accent">✦</div>
-            <div>
-              <div className="s-val" style={{ fontSize: 20 }}>Free</div>
-              <div className="s-label">Current plan</div>
+        <div className="card" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10 }}>
+          <DistributionDonut
+            size={132}
+            centerValue={`${completeness}%`}
+            centerLabel="complete"
+            segments={[
+              { label: "Completed", value: filled, color: CHART_COLORS.brand },
+              { label: "To do", value: fields.length - filled, color: "rgba(20,27,38,0.07)" },
+            ]}
+          />
+          <div style={{ textAlign: "center" }}>
+            <div style={{ fontWeight: 700, fontSize: 14 }}>Brand profile</div>
+            <div className="muted" style={{ fontSize: 12 }}>
+              {completeness === 100 ? "Fully set up ✓" : "Complete it for sharper listings"}
             </div>
           </div>
         </div>
       </div>
 
-      <h2 className="font-display" style={{ fontSize: 20, margin: "14px 0 16px" }}>Your tools</h2>
+      {/* KPI row */}
+      <div className="kpi-row" style={{ marginTop: 4 }}>
+        <div className="kpi">
+          <div className="k-val">{count}</div>
+          <div className="k-label">📄 Listings built</div>
+        </div>
+        <div className="kpi">
+          <div className="k-val pos">{evidenceGrounded}</div>
+          <div className="k-label">🛡 Evidence-grounded</div>
+        </div>
+        <div className="kpi">
+          <div className="k-val">{workspace.category ? "1" : "0"}</div>
+          <div className="k-label">🏷 Category</div>
+        </div>
+        <div className="kpi">
+          <div className="k-val" style={{ fontSize: 20 }}>Free</div>
+          <div className="k-label">✦ Current plan</div>
+        </div>
+      </div>
+
+      <h2 className="font-display" style={{ fontSize: 20, margin: "22px 0 16px" }}>Your tools</h2>
       <div className="grid-2">
         <div className="card tool-card" onClick={() => nav("/listing")}>
           <span className="pill" style={{ float: "right" }}>All plans</span>
@@ -86,6 +121,28 @@ export default function Dashboard() {
             market gaps, competitor weaknesses, pricing strategy and UK compliance.
           </p>
           <span className="tool-link">Open analysis <span className="arr">→</span></span>
+        </div>
+
+        <div className="card tool-card" onClick={() => nav("/whats-working")}>
+          <span className="pill grey" style={{ float: "right" }}>All plans</span>
+          <div className="tool-icon" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>📈</div>
+          <h2>What's working</h2>
+          <p className="muted">
+            Track what drives sales across marketplaces and unlock anonymised
+            category insights from other sellers.
+          </p>
+          <span className="tool-link">View insights <span className="arr">→</span></span>
+        </div>
+
+        <div className="card tool-card" onClick={() => nav("/compliance-rules")}>
+          <span className="pill grey" style={{ float: "right" }}>All plans</span>
+          <div className="tool-icon" style={{ background: "#fbf1de", color: "var(--warn)" }}>⚖️</div>
+          <h2>Compliance Rules</h2>
+          <p className="muted">
+            The UK compliance rules and VAT guidance your listings are checked
+            against — every entry solicitor-reviewed.
+          </p>
+          <span className="tool-link">View rules <span className="arr">→</span></span>
         </div>
       </div>
     </div>

@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { ClaimsSummary, EvidenceDocument, ListingClaim } from "../types";
+import { DistributionDonut } from "./Charts";
 
 const CLAIM_TYPE_LABELS: Record<string, string> = {
   certification: "Certification",
@@ -221,30 +222,36 @@ export default function EvidenceTab({
         </ol>
       </div>
 
-      {/* Summary bar */}
-      {summary && (
-        <div className="card" style={{ marginBottom: 14, padding: "12px 18px" }}>
-          <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center" }}>
-            <strong>{summary.total} claims total</strong>
-            <span style={{ ...STATUS_COLOUR.supported, padding: "3px 10px", borderRadius: 999, fontSize: 13 }}>
-              {summary.supported} supported
-            </span>
-            <span style={{ ...STATUS_COLOUR.needs_confirmation, padding: "3px 10px", borderRadius: 999, fontSize: 13 }}>
-              {summary.needs_confirmation} need confirmation
-            </span>
-            <span style={{ ...STATUS_COLOUR.unsupported, padding: "3px 10px", borderRadius: 999, fontSize: 13 }}>
-              {summary.unsupported} unsupported
-            </span>
-            {blockingCount > 0 && (
-              <span style={{ background: "#fdeeec", color: "#c0392b", fontWeight: 700, padding: "3px 12px", borderRadius: 999, fontSize: 13 }}>
-                ⚠ {blockingCount} block publishing
-              </span>
-            )}
-            {blockingCount === 0 && summary.total > 0 && (
-              <span style={{ background: "#edf7e2", color: "#4d8f28", fontWeight: 700, padding: "3px 12px", borderRadius: 999, fontSize: 13 }}>
-                ✓ No publish blockers
-              </span>
-            )}
+      {/* Summary bar — donut + legend + publish status */}
+      {summary && summary.total > 0 && (
+        <div className="card" style={{ marginBottom: 14, display: "flex", gap: 24, alignItems: "center", flexWrap: "wrap" }}>
+          <DistributionDonut
+            size={124}
+            centerValue={summary.total}
+            centerLabel="claims"
+            segments={[
+              { label: "Supported", value: summary.supported, color: "#6fb738" },
+              { label: "Needs confirmation", value: summary.needs_confirmation, color: "#d7a13a" },
+              { label: "Unsupported", value: summary.unsupported, color: "#e5533c" },
+            ]}
+          />
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <div style={{ display: "grid", gap: 8 }}>
+              <LegendRow color="#6fb738" label="Supported" value={summary.supported} />
+              <LegendRow color="#d7a13a" label="Need confirmation" value={summary.needs_confirmation} />
+              <LegendRow color="#e5533c" label="Unsupported" value={summary.unsupported} />
+            </div>
+            <div style={{ marginTop: 12 }}>
+              {blockingCount > 0 ? (
+                <span style={{ background: "#fdeeec", color: "#c0392b", fontWeight: 700, padding: "5px 12px", borderRadius: 999, fontSize: 13, display: "inline-flex", gap: 6 }}>
+                  ⚠ {blockingCount} claim{blockingCount === 1 ? "" : "s"} block publishing
+                </span>
+              ) : (
+                <span style={{ background: "#edf7e2", color: "#4d8f28", fontWeight: 700, padding: "5px 12px", borderRadius: 999, fontSize: 13, display: "inline-flex", gap: 6 }}>
+                  ✓ No publish blockers
+                </span>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -476,6 +483,16 @@ export default function EvidenceTab({
           onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ""; }}
         />
       </div>
+    </div>
+  );
+}
+
+function LegendRow({ color, label, value }: { color: string; label: string; value: number }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+      <span style={{ width: 10, height: 10, borderRadius: 3, background: color, flex: "0 0 auto" }} />
+      <span style={{ flex: 1 }}>{label}</span>
+      <strong>{value}</strong>
     </div>
   );
 }

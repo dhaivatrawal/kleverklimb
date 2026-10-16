@@ -535,3 +535,38 @@ button.ghost.mini:hover { background: var(--surface-3); }
 
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .content > * { animation: fadeUp .32s ease both; }
+
+/* ---------- Global premium polish ---------- */
+
+/* Subtle lift on content cards (not hero/tool cards which have their own). */
+.content .card { transition: box-shadow .18s ease, transform .18s ease; }
+.content .card:hover { box-shadow: var(--shadow-lg); }
+
+/* Refined custom scrollbars across the app. */
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: #d9ddd3; border-radius: 999px; border: 2px solid var(--bg); }
+*::-webkit-scrollbar-thumb:hover { background: #c3c9bc; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Consistent focus ring for inputs/selects/textareas — accessible + premium. */
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: none; border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(111,183,56,0.18);
+}
+
+/* Buttons: slightly smoother press + focus visibility. */
+button { transition: transform .1s ease, box-shadow .16s ease, background .16s ease, opacity .16s ease; }
+button:not(:disabled):active { transform: translateY(1px); }
+button:focus-visible { outline: 2px solid rgba(58,107,255,0.5); outline-offset: 2px; }
+
+/* KPI tiles get a subtle top accent bar for a dashboard feel. */
+.kpi { position: relative; overflow: hidden; transition: box-shadow .18s ease, transform .18s ease; }
+.kpi::before { content: ""; position: absolute; left: 0; top: 0; height: 3px; width: 100%; background: var(--grad-brand); opacity: 0.9; }
+.kpi:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+
+/* Section headings inside cards — a touch more hierarchy. */
+.card > h2 { letter-spacing: -0.02em; }
+
+/* Fade-in for page content so navigation feels smooth. */
+.content > * { animation: fadeUp .35s ease both; }

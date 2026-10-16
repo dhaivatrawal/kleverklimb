@@ -74,6 +74,28 @@ export default function WhatsWorking() {
 
       {data && (
         <>
+          {/* KPI row */}
+          <div className="kpi-row">
+            <div className="kpi">
+              <div className="k-val">{data.total_units_30d}</div>
+              <div className="k-label">📦 Units · last 30 days</div>
+            </div>
+            <div className="kpi">
+              <div className="k-val">{mpLabels.length}</div>
+              <div className="k-label">🛒 Active marketplaces</div>
+            </div>
+            <div className="kpi">
+              <div className="k-val">{data.timeline.length}</div>
+              <div className="k-label">✏️ Tracked changes</div>
+            </div>
+            <div className="kpi">
+              <div className="k-val" style={{ fontSize: 20, color: data.pooling_opt_in ? "var(--brand-ink)" : "var(--muted)" }}>
+                {data.pooling_opt_in ? "On" : "Off"}
+              </div>
+              <div className="k-label">🔗 Data pooling</div>
+            </div>
+          </div>
+
           {/* Marketplace units bar chart */}
           {mpLabels.length > 0 && (
             <div className="card pad-lg" style={{ marginBottom: 20 }}>

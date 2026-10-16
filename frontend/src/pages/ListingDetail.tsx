@@ -49,28 +49,13 @@ export default function ListingDetail() {
       </div>
 
       {/* Tab bar */}
-      <div style={{ display: "flex", gap: 4, marginBottom: 20, borderBottom: "1px solid var(--line)", paddingBottom: 0 }}>
-        {["listing", "evidence"].map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            style={{
-              background: "none",
-              border: "none",
-              boxShadow: "none",
-              borderBottom: tab === t ? "2px solid var(--brand)" : "2px solid transparent",
-              color: tab === t ? "var(--brand-ink)" : "var(--muted)",
-              fontWeight: tab === t ? 700 : 500,
-              padding: "10px 16px",
-              borderRadius: 0,
-              cursor: "pointer",
-              fontSize: 14,
-              textTransform: "capitalize",
-            }}
-          >
-            {t === "evidence" ? "🛡 Evidence" : "✍ Listing"}
-          </button>
-        ))}
+      <div className="tabbar">
+        <button className={tab === "listing" ? "active" : ""} onClick={() => setTab("listing")}>
+          <span className="tab-ico">✍</span> Listing
+        </button>
+        <button className={tab === "evidence" ? "active" : ""} onClick={() => setTab("evidence")}>
+          <span className="tab-ico">🛡</span> Evidence
+        </button>
       </div>
 
       {tab === "listing" && (
