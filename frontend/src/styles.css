@@ -47,6 +47,48 @@
   --sidebar-w: 272px;
 }
 
+/* ---------- Dark theme ---------- */
+/* Everything reads from these tokens, so overriding them re-themes the whole
+   app. Applied by setting data-theme="dark" on <html>. */
+:root[data-theme="dark"] {
+  --bg: #0e1117;
+  --bg-tint: radial-gradient(1200px 600px at 80% -10%, rgba(45,122,58,0.18) 0%, rgba(45,122,58,0) 60%),
+             radial-gradient(900px 500px at -10% 10%, rgba(58,107,255,0.14) 0%, rgba(58,107,255,0) 55%);
+  --surface: #161b24;
+  --surface-2: #1b212c;
+  --surface-3: #222a37;
+
+  --ink: #eef1f6;
+  --ink-2: #b7bfcc;
+  --muted: #8a93a3;
+
+  --line: #2a3340;
+  --line-2: #222a37;
+
+  --brand: #7ac043;
+  --brand-2: #9fe05a;
+  --brand-ink: #9fe05a;          /* lighter so it reads on dark */
+  --brand-soft: rgba(122,192,67,0.15);
+  --accent: #6f8bff;
+  --accent-soft: rgba(58,107,255,0.16);
+  --gold: #e0b454;
+  --warn: #e0b454;
+  --danger: #ff6b55;
+
+  --grad-sheen: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow: 0 2px 6px rgba(0,0,0,0.4), 0 12px 30px rgba(0,0,0,0.35);
+  --shadow-lg: 0 10px 20px rgba(0,0,0,0.45), 0 28px 64px rgba(0,0,0,0.5);
+}
+
+/* A few spots in dark mode that need tuning beyond the token swap. */
+:root[data-theme="dark"] .sidebar { background: rgba(22,27,36,0.82); }
+:root[data-theme="dark"] .pill.warn { background: rgba(224,180,84,0.16); color: var(--gold); }
+:root[data-theme="dark"] .hero-card { box-shadow: var(--shadow-lg); }
+:root[data-theme="dark"] *::-webkit-scrollbar-thumb { background: #333d4c; border-color: var(--bg); }
+:root[data-theme="dark"] img { opacity: 0.95; }
+
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
 
@@ -570,3 +612,24 @@ button:focus-visible { outline: 2px solid rgba(58,107,255,0.5); outline-offset: 
 
 /* Fade-in for page content so navigation feels smooth. */
 .content > * { animation: fadeUp .35s ease both; }
+
+/* ---------- Theme toggle (sidebar) ---------- */
+.theme-toggle {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 9px 12px; margin-bottom: 8px; cursor: pointer; box-shadow: var(--shadow-sm);
+  color: var(--ink-2); font-weight: 600; font-size: 13px;
+}
+.theme-toggle:hover { border-color: var(--brand); }
+.theme-toggle .tt-track {
+  width: 40px; height: 22px; border-radius: 999px; background: var(--surface-3);
+  position: relative; flex: 0 0 auto; transition: background .2s;
+}
+:root[data-theme="dark"] .theme-toggle .tt-track { background: rgba(122,192,67,0.25); }
+.theme-toggle .tt-knob {
+  position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--surface); display: grid; place-items: center; font-size: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: transform .2s cubic-bezier(.4,0,.2,1);
+}
+:root[data-theme="dark"] .theme-toggle .tt-knob { transform: translateX(18px); }
+.theme-toggle .tt-label { flex: 1; text-align: left; }

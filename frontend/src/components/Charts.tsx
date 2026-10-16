@@ -37,6 +37,19 @@ export const CHART_COLORS = {
   tick: "#8b94a3",
 };
 
+/** True when the app is in dark mode (data-theme on <html>). */
+function isDark(): boolean {
+  return typeof document !== "undefined" &&
+    document.documentElement.getAttribute("data-theme") === "dark";
+}
+
+/** Grid + tick colours that adapt to the current theme. */
+export function axisColors() {
+  return isDark()
+    ? { grid: "rgba(255,255,255,0.08)", tick: "#8a93a3", track: "rgba(255,255,255,0.09)" }
+    : { grid: "rgba(20,27,38,0.06)", tick: "#8b94a3", track: "rgba(20,27,38,0.06)" };
+}
+
 /**
  * A circular score gauge (doughnut) — premium way to show a 0-100 score.
  */
@@ -60,7 +73,7 @@ export function ScoreGauge({
           datasets: [
             {
               data: [v, 100 - v],
-              backgroundColor: [color, "rgba(20,27,38,0.06)"],
+              backgroundColor: [color, axisColors().track],
               borderWidth: 0,
               circumference: 360,
             },
@@ -112,7 +125,7 @@ export function ProgressRow({
         <span className="muted" style={{ fontWeight: 600 }}>{Math.round(value)}{suffix}</span>
       </div>
       <div style={{ height: 8, borderRadius: 999, background: "var(--surface-3)", overflow: "hidden" }}>
-        <div style={{ width: `${pct}%`, height: "100%", borderRadius: 999, background: color, transition: "width .5s cubic-bezier(.4,0,.2,1)" }} />
+        <div style={{ width: `${Math.max(pct, value > 0 ? 4 : 0)}%`, height: "100%", borderRadius: 999, background: color, transition: "width .5s cubic-bezier(.4,0,.2,1)" }} />
       </div>
     </div>
   );
@@ -190,6 +203,7 @@ export function SalesTrend({
 }) {
   const surgeByIndex = new Map(surges.map((s) => [s.index, s]));
   const units = points.map((p) => p.units);
+  const { grid, tick } = axisColors();
   return (
     <Line
       data={{
@@ -213,8 +227,8 @@ export function SalesTrend({
       options={{
         responsive: true,
         scales: {
-          y: { grid: { color: "rgba(20,27,38,0.06)" }, ticks: { color: "#8b94a3" } },
-          x: { grid: { display: false }, ticks: { color: "#8b94a3", maxRotation: 0, autoSkip: true } },
+          y: { grid: { color: grid }, ticks: { color: tick } },
+          x: { grid: { display: false }, ticks: { color: tick, maxRotation: 0, autoSkip: true } },
         },
         plugins: {
           legend: { display: false },
@@ -239,9 +253,6 @@ export function SalesTrend({
   );
 }
 
-const GRID = CHART_COLORS.grid;
-const TICK = CHART_COLORS.tick;
-
 export function ScoreBar({
   listingQuality,
   aiReadiness,
@@ -251,6 +262,7 @@ export function ScoreBar({
   aiReadiness: number;
   projected: number;
 }) {
+  const { grid, tick } = axisColors();
   return (
     <Bar
       data={{
@@ -267,8 +279,8 @@ export function ScoreBar({
       options={{
         responsive: true,
         scales: {
-          y: { min: 0, max: 100, grid: { color: GRID }, ticks: { color: TICK } },
-          x: { grid: { color: GRID }, ticks: { color: TICK } },
+          y: { min: 0, max: 100, grid: { color: grid }, ticks: { color: tick } },
+          x: { grid: { color: grid }, ticks: { color: tick } },
         },
         plugins: { legend: { display: false } },
       }}
@@ -278,8 +290,7 @@ export function ScoreBar({
 
 export function CoverageChart({ coverage }: { coverage: Record<string, number> }) {
   const labels = Object.keys(coverage);
-  // Use 0.9 for present (green), 0.5 for missing (red) so the bar is always
-  // visible — a zero-value bar in Chart.js renders as invisible.
+  const { grid, tick } = axisColors();
   return (
     <Bar
       data={{
@@ -297,11 +308,56 @@ export function CoverageChart({ coverage }: { coverage: Record<string, number> }
         responsive: true,
         indexAxis: "y" as const,
         scales: {
-          x: { min: 0, max: 1, grid: { color: GRID }, ticks: { color: TICK, stepSize: 1 } },
-          y: { grid: { color: GRID }, ticks: { color: TICK } },
+          x: { min: 0, max: 1, grid: { color: grid }, ticks: { color: tick, stepSize: 1 } },
+          y: { grid: { color: grid }, ticks: { color: tick } },
         },
         plugins: { legend: { display: false } },
       }}
     />
+  );
+}
+
+/**
+ * A horizontal stacked bar — e.g. approved/pending/rejected counts per category.
+ */
+export function StackedBar({
+  categories,
+  series,
+  height = 240,
+}: {
+  categories: string[];
+  series: { label: string; color: string; data: number[] }[];
+  height?: number;
+}) {
+  const { grid, tick } = axisColors();
+  return (
+    <div style={{ height }}>
+      <Bar
+        data={{
+          labels: categories,
+          datasets: series.map((s) => ({
+            label: s.label,
+            data: s.data,
+            backgroundColor: s.color,
+            borderRadius: 4,
+            borderSkipped: false,
+            stack: "s",
+            barThickness: 16,
+          })),
+        }}
+        options={{
+          indexAxis: "y" as const,
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, grid: { color: grid }, ticks: { color: tick, precision: 0 } },
+            y: { stacked: true, grid: { display: false }, ticks: { color: tick } },
+          },
+          plugins: {
+            legend: { position: "bottom", labels: { color: tick, boxWidth: 10, usePointStyle: true, pointStyle: "circle" } },
+          },
+        }}
+      />
+    </div>
   );
 }

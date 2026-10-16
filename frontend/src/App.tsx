@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./AuthContext";
+import { ThemeProvider } from "./ThemeContext";
 import { WorkspaceProvider, useWorkspace } from "./WorkspaceContext";
 import AppLayout from "./components/AppLayout";
 import Login from "./pages/Login";
@@ -65,6 +66,7 @@ function OnboardingGate() {
 
 export default function App() {
   return (
+    <ThemeProvider>
     <AuthProvider>
       <WorkspaceProvider>
         <Routes>
@@ -85,5 +87,6 @@ export default function App() {
         </Routes>
       </WorkspaceProvider>
     </AuthProvider>
+    </ThemeProvider>
   );
 }

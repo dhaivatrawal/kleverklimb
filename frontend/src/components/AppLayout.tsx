@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import type { ReactNode } from "react";
 import { useWorkspace } from "../WorkspaceContext";
 import { useAuth } from "../AuthContext";
+import { useTheme } from "../ThemeContext";
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/);
@@ -11,6 +12,7 @@ function initials(name: string): string {
 export default function AppLayout({ children }: { children: ReactNode }) {
   const { workspace, clear } = useWorkspace();
   const { user, logout } = useAuth();
+  const { theme, toggle } = useTheme();
   const nav = useNavigate();
 
   function handleLogout() {
@@ -70,6 +72,19 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </NavLink>
 
         <div className="spacer" />
+
+        {/* Theme toggle */}
+        <button
+          className="theme-toggle"
+          onClick={toggle}
+          title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          <span className="tt-track">
+            <span className="tt-knob">{theme === "dark" ? "🌙" : "☀️"}</span>
+          </span>
+          <span className="tt-label">{theme === "dark" ? "Dark mode" : "Light mode"}</span>
+        </button>
+
 
         <div className="user-card">
           <div className="avatar">{user?.full_name ? initials(user.full_name) : (user?.email?.[0]?.toUpperCase() ?? "KK")}</div>

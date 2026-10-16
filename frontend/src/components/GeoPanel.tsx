@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { GeoHistoryPoint, GeoRun } from "../types";
+import { ScoreGauge, CHART_COLORS } from "./Charts";
 
 export default function GeoPanel({
   workspaceId,
@@ -59,21 +60,25 @@ export default function GeoPanel({
 
       {run && (
         <>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 14, margin: "10px 0" }}>
-            <div className="score-hero">
-              <span className="num">{run.share_of_recommendation}%</span>
-              <span className="den">share of recommendation</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 20, margin: "12px 0", flexWrap: "wrap" }}>
+            <ScoreGauge
+              size={130}
+              value={run.share_of_recommendation}
+              label="share of rec."
+              color={CHART_COLORS.brand}
+            />
+            <div>
+              {change != null && (
+                <span className={`delta ${change > 0 ? "good" : change < 0 ? "bad" : "same"}`}>
+                  {change > 0 ? "▲" : change < 0 ? "▼" : "="} {Math.abs(change)} pts vs last run
+                </span>
+              )}
+              <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>
+                Your brand appeared in <strong>{run.seller_appearances}</strong> of{" "}
+                <strong>{run.query_count}</strong> AI searches.
+              </p>
             </div>
-            {change != null && (
-              <span className={`delta ${change > 0 ? "good" : change < 0 ? "bad" : "same"}`}>
-                {change > 0 ? "▲" : change < 0 ? "▼" : "="} {Math.abs(change)} pts vs last run
-              </span>
-            )}
           </div>
-          <p className="muted" style={{ fontSize: 13 }}>
-            Your brand appeared in <strong>{run.seller_appearances}</strong> of{" "}
-            <strong>{run.query_count}</strong> AI searches.
-          </p>
           <p className="disclaimer">{run.label}</p>
 
           {history.length > 1 && <Sparkline points={history} />}

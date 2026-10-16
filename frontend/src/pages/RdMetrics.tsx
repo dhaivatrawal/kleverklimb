@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { RuleProposal, RuleProposalGroup, TrainingDocument } from "../types";
+import { StackedBar, ScoreGauge } from "../components/Charts";
 
 /**
  * R&D Metrics — internal infrastructure view for innovator-visa assessors and
@@ -108,6 +109,39 @@ export default function RdMetrics() {
         <SummaryStat value={rejectedRules} label="Rejected (excluded)" />
         <SummaryStat value={pendingDocs + pendingRules} label="Awaiting solicitor" warn={pendingDocs + pendingRules > 0} />
       </div>
+
+      {/* Review-progress overview: gauge + per-category stacked bar */}
+      {totalRules > 0 && (
+        <div className="grid-3" style={{ marginBottom: 18 }}>
+          <div className="card" style={{ display: "flex", gap: 18, alignItems: "center" }}>
+            <ScoreGauge
+              size={120}
+              value={totalRules ? Math.round((approvedRules / totalRules) * 100) : 0}
+              label="reviewed"
+            />
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 15 }}>Review progress</div>
+              <p className="muted" style={{ fontSize: 13, margin: "4px 0 0" }}>
+                {approvedRules} of {totalRules} proposals approved and live to sellers.
+                {pendingRules > 0 && ` ${pendingRules} still awaiting solicitor sign-off.`}
+              </p>
+            </div>
+          </div>
+          <div className="card">
+            <h2 style={{ marginBottom: 2 }}>Rules by category</h2>
+            <p className="oc-sub" style={{ marginTop: 0 }}>Approved · pending · rejected per category.</p>
+            <StackedBar
+              height={Math.max(160, groups.length * 42)}
+              categories={groups.map((g) => g.category)}
+              series={[
+                { label: "Approved", color: "#6fb738", data: groups.map((g) => g.counts.approved) },
+                { label: "Pending", color: "#d7a13a", data: groups.map((g) => g.counts.pending) },
+                { label: "Rejected", color: "#e5533c", data: groups.map((g) => g.counts.rejected) },
+              ]}
+            />
+          </div>
+        </div>
+      )}
 
       {msg && (
         <div style={{ padding: "10px 14px", background: msg.startsWith("✓") ? "#edf7e2" : "#fbf1de", border: `1px solid ${msg.startsWith("✓") ? "#bfe3a0" : "#f0dcae"}`, borderRadius: 10, fontSize: 13, marginBottom: 16 }}>
