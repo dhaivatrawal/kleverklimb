@@ -1,6 +1,13 @@
 import { useRef, useState } from "react";
 import { api } from "../api/client";
-import type { CsvPreview } from "../types";
+import type { CsvPreview, CsvImportResult } from "../types";
+
+const FORMAT_LABELS: Record<string, string> = {
+  amazon: "Amazon",
+  etsy: "Etsy",
+  ebay: "eBay",
+  shopify: "Shopify",
+};
 
 export default function CsvImport({ workspaceId, onImported }: { workspaceId: number; onImported?: () => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -14,7 +21,7 @@ export default function CsvImport({ workspaceId, onImported }: { workspaceId: nu
     col_sessions: "sessions",
   });
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ imported: number; unmatched: number } | null>(null);
+  const [result, setResult] = useState<CsvImportResult | null>(null);
   const [file, setFile] = useState<File | null>(null);
 
   async function handleFile(f: File) {
@@ -24,22 +31,18 @@ export default function CsvImport({ workspaceId, onImported }: { workspaceId: nu
     try {
       const p = await api.csvPreview(workspaceId, f);
       setPreview(p);
-      // Auto-fill column mapping if obvious headers found.
-      const headers = p.headers.map((h) => h.toLowerCase());
-      const auto: Record<string, string> = {};
-      const tries: [string, string[]][] = [
-        ["col_date", ["date", "period", "period_start"]],
-        ["col_marketplace", ["marketplace", "channel", "platform"]],
-        ["col_sku", ["sku", "asin", "listing_id", "product_code"]],
-        ["col_units", ["units", "units_sold", "qty", "quantity"]],
-        ["col_revenue", ["revenue", "sales", "gross_sales"]],
-        ["col_sessions", ["sessions", "visits", "views"]],
-      ];
-      for (const [key, candidates] of tries) {
-        const found = candidates.find((c) => headers.includes(c));
-        if (found) auto[key] = p.headers[headers.indexOf(found)];
-      }
-      setColMap((prev) => ({ ...prev, ...auto }));
+      // Use the server's auto-detected mapping (recognises Amazon/Etsy/eBay/
+      // Shopify/own-sheet headers). Fall back to current values if a field
+      // wasn't detected.
+      const sm = p.suggested_mapping ?? {};
+      setColMap((prev) => ({
+        col_date: sm.date ?? prev.col_date,
+        col_marketplace: sm.marketplace ?? prev.col_marketplace,
+        col_sku: sm.sku ?? prev.col_sku,
+        col_units: sm.units ?? prev.col_units,
+        col_revenue: sm.revenue ?? prev.col_revenue,
+        col_sessions: sm.sessions ?? prev.col_sessions,
+      }));
     } finally {
       setBusy(false);
     }
@@ -79,6 +82,18 @@ export default function CsvImport({ workspaceId, onImported }: { workspaceId: nu
 
       {preview && (
         <>
+          {preview.detected_format && (
+            <div style={{ background: "#edf7e2", border: "1px solid #bfe3a0", borderRadius: 8, padding: "8px 12px", marginBottom: 12, fontSize: 13 }}>
+              ✓ Detected <strong>{FORMAT_LABELS[preview.detected_format] ?? preview.detected_format}</strong> export
+              format — columns mapped automatically. Check the mapping below and adjust if needed.
+            </div>
+          )}
+          {!preview.detected_format && (
+            <div style={{ background: "#fbf1de", border: "1px solid #f0dcae", borderRadius: 8, padding: "8px 12px", marginBottom: 12, fontSize: 13 }}>
+              Unrecognised format — we guessed the column mapping from the headers.
+              Please double-check it below before importing.
+            </div>
+          )}
           <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
             Map columns — {preview.total_rows} rows found
           </h4>
@@ -123,12 +138,27 @@ export default function CsvImport({ workspaceId, onImported }: { workspaceId: nu
 
       {result && (
         <div className={`publish-result ${result.imported > 0 ? "submitted" : ""}`} style={{ marginTop: 12 }}>
-          <strong>✓ Imported {result.imported} rows</strong>
-          {result.unmatched > 0 && (
-            <p className="muted" style={{ marginTop: 4, fontSize: 13 }}>
-              {result.unmatched} rows could not be matched to a listing (SKU not found or error).
-            </p>
+          <strong>✓ Imported {result.imported} sales row{result.imported === 1 ? "" : "s"} for your KleverKlimb listings</strong>
+          {(result.skipped ?? 0) > 0 && (
+            <div className="muted" style={{ marginTop: 6, fontSize: 13 }}>
+              <div>{result.skipped} row(s) skipped:</div>
+              <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>
+                {(result.skipped_not_kleverklimb ?? 0) > 0 && (
+                  <li>{result.skipped_not_kleverklimb} — SKU is not a KleverKlimb-generated listing</li>
+                )}
+                {(result.skipped_no_sku ?? 0) > 0 && (
+                  <li>{result.skipped_no_sku} — no SKU in the row</li>
+                )}
+                {(result.errored ?? 0) > 0 && (
+                  <li>{result.errored} — could not be parsed</li>
+                )}
+              </ul>
+            </div>
           )}
+          <p className="muted" style={{ marginTop: 8, fontSize: 12 }}>
+            Only sales matched to KleverKlimb listings (by SKU) feed the learning engine.
+            You currently have {result.kleverklimb_listings_available ?? 0} KleverKlimb listing(s) with a SKU to match against.
+          </p>
         </div>
       )}
     </div>

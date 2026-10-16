@@ -133,6 +133,7 @@ export interface WhatsWorking {
   units_by_marketplace: Record<string, number>;
   total_units_30d: number;
   pooled_patterns: Pattern[];
+  pooled_locked?: boolean;
   next_steps: string[];
   pooling_opt_in: boolean;
 }
@@ -157,12 +158,28 @@ export interface CsvPreview {
   preview: Record<string, string>[];
   total_rows: number;
   rows: Record<string, string>[];
+  detected_format?: string | null;
+  suggested_mapping?: Record<string, string | null>;
+  mapping_summary?: {
+    detected: Record<string, string>;
+    missing_required: string[];
+    ok: boolean;
+  };
 }
 
 export interface CsvImportResult {
   imported: number;
-  unmatched: number;
-  unmatched_rows: Record<string, string>[];
+  matched_kleverklimb_listings?: number;
+  skipped?: number;
+  skipped_no_sku?: number;
+  skipped_not_kleverklimb?: number;
+  errored?: number;
+  kleverklimb_listings_available?: number;
+  skipped_rows?: Record<string, string>[];
+  message?: string;
+  // legacy
+  unmatched?: number;
+  unmatched_rows?: Record<string, string>[];
 }
 
 export interface GeoRecommendation {

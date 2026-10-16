@@ -431,24 +431,34 @@ def whats_working(workspace_id: int) -> dict:
                 mp = o.marketplace or lst.marketplace or "unknown"
                 mp_units[mp] = mp_units.get(mp, 0) + (o.units or o.units_sold or 0)
 
+    opted_in = bool(ws.pooling_opt_in)
     session.close()
 
-    # Pooled patterns.
-    pooled = pooled_patterns(workspace_id)
-
-    # Next steps: top positive patterns not yet applied to the most recent listing.
-    top = top_patterns_for_prompt(workspace_id, None, 5)
-    next_steps = [
-        f"Try '{p['change_feature'].replace('_',' ')}' "
-        f"(expected {p.get('effect',p.get('mean_effect',0))*100:+.0f}%, {p.get('source','?')} data)"
-        for p in top if p.get("effect", p.get("mean_effect", 0)) > 0
-    ][:5]
+    # --- Reciprocity gate (B4) ---
+    # Cross-seller pooled insights are only revealed to sellers who are ALSO
+    # contributing their anonymised data. If the current workspace hasn't opted
+    # in, we withhold the pooled patterns and tell them how to unlock them.
+    if opted_in:
+        pooled = pooled_patterns(workspace_id)
+        pooled_locked = False
+        # Next steps draw on pooled patterns, so also gate them.
+        top = top_patterns_for_prompt(workspace_id, None, 5)
+        next_steps = [
+            f"Try '{p['change_feature'].replace('_',' ')}' "
+            f"(expected {p.get('effect',p.get('mean_effect',0))*100:+.0f}%, {p.get('source','?')} data)"
+            for p in top if p.get("effect", p.get("mean_effect", 0)) > 0
+        ][:5]
+    else:
+        pooled = []
+        pooled_locked = True
+        next_steps = []
 
     return {
         "timeline": timeline,
         "units_by_marketplace": mp_units,
         "total_units_30d": sum(mp_units.values()),
         "pooled_patterns": pooled,
+        "pooled_locked": pooled_locked,
         "next_steps": next_steps,
-        "pooling_opt_in": bool(ws.pooling_opt_in),
+        "pooling_opt_in": opted_in,
     }

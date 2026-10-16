@@ -192,8 +192,31 @@ export default function WhatsWorking() {
               </div>
             </div>
 
-            {data.pooled_patterns.length === 0 ? (
-              <p className="muted">No category patterns yet.</p>
+            {data.pooled_locked ? (
+              <div
+                style={{
+                  marginTop: 16, padding: "20px", textAlign: "center",
+                  background: "var(--surface-2)", border: "1px dashed var(--line)",
+                  borderRadius: 12,
+                }}
+              >
+                <div style={{ fontSize: 28, marginBottom: 6 }}>🔒</div>
+                <strong>Category insights are locked</strong>
+                <p className="muted" style={{ maxWidth: 440, margin: "6px auto 12px", fontSize: 13 }}>
+                  These cross-seller patterns come from sellers who share their anonymised
+                  results. To see what's working across {workspace.category ?? "your category"},
+                  switch on "Contribute my anonymised data" above — you unlock the shared
+                  insights by contributing to them.
+                </p>
+                <button className="secondary" onClick={toggleOptIn} disabled={optInBusy}>
+                  {optInBusy ? "Enabling…" : "Contribute & unlock insights"}
+                </button>
+              </div>
+            ) : data.pooled_patterns.length === 0 ? (
+              <p className="muted" style={{ marginTop: 16 }}>
+                No category patterns yet — they appear once at least 5 contributing sellers
+                in your category have data.
+              </p>
             ) : (
               <div className="table-wrap" style={{ marginTop: 16 }}>
                 <table>

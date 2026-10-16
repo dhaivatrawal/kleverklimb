@@ -838,14 +838,30 @@ def record_outcome_v2(listing_id: int, body: dict):
 
 @app.post("/api/workspaces/{workspace_id}/outcomes/csv-preview")
 async def csv_preview(workspace_id: int, file: UploadFile = File(...), current=Depends(auth.require_workspace)):
-    """Parse a CSV and return a preview + column-mapping suggestion."""
+    """
+    Parse a CSV and return a preview plus an AUTO-DETECTED column mapping.
+    Sellers upload exports from different marketplaces (Amazon/Etsy/eBay/
+    Shopify/own sheets) with different headers; we guess the mapping from a
+    dictionary of known aliases and let the UI confirm/override it.
+    """
     import csv, io
+    from app import csv_mapping
     data = await file.read()
-    text = data.decode("utf-8", errors="replace")
+    text = data.decode("utf-8-sig", errors="replace")  # -sig strips Excel BOM
     reader = csv.DictReader(io.StringIO(text))
     rows = [row for row in reader][:200]  # cap preview at 200 rows
     headers = reader.fieldnames or []
-    return {"headers": headers, "preview": rows[:5], "total_rows": len(rows), "rows": rows}
+
+    mapping = csv_mapping.suggest_mapping(headers)
+    return {
+        "headers": headers,
+        "preview": rows[:5],
+        "total_rows": len(rows),
+        "rows": rows,
+        "detected_format": csv_mapping.detect_format(headers),
+        "suggested_mapping": mapping,
+        "mapping_summary": csv_mapping.mapping_confidence(mapping),
+    }
 
 
 @app.post("/api/workspaces/{workspace_id}/outcomes/csv-import")
@@ -860,22 +876,41 @@ async def csv_import(workspace_id: int, file: UploadFile = File(...),
     from app.db import Listing, get_session as _gs
 
     data = await file.read()
-    text = data.decode("utf-8", errors="replace")
+    text = data.decode("utf-8-sig", errors="replace")
     reader = csv.DictReader(io.StringIO(text))
     rows = list(reader)
 
     session = _gs()
-    listings = {l.sku: l.id for l in session.query(Listing).filter(
-        Listing.workspace_id == workspace_id, Listing.sku.isnot(None)).all()}
+    # Build the SKU -> listing map from THIS workspace's KleverKlimb-generated
+    # listings only. A sale is counted toward learning ONLY if its SKU matches
+    # a listing that was created in KleverKlimb. Sales for products sold
+    # elsewhere (no matching KleverKlimb SKU) are skipped and reported, so it's
+    # transparent that the engine only learns from KleverKlimb listings.
+    kk_listings = session.query(Listing).filter(
+        Listing.workspace_id == workspace_id, Listing.sku.isnot(None)
+    ).all()
+    sku_to_id = {(l.sku or "").strip().lower(): l.id for l in kk_listings if (l.sku or "").strip()}
     session.close()
 
-    imported = []
-    unmatched = []
+    imported = 0
+    skipped_no_sku = 0
+    skipped_not_kk = 0
+    errored = 0
+    skipped_rows = []
+
     for row in rows:
-        sku = row.get(col_sku, "").strip()
-        listing_id = listings.get(sku)
+        sku = (row.get(col_sku) or "").strip()
+        if not sku:
+            skipped_no_sku += 1
+            if len(skipped_rows) < 20:
+                skipped_rows.append({**row, "_reason": "No SKU in row"})
+            continue
+        listing_id = sku_to_id.get(sku.lower())
         if not listing_id:
-            unmatched.append(row)
+            # SKU present but doesn't match any KleverKlimb listing → not ours.
+            skipped_not_kk += 1
+            if len(skipped_rows) < 20:
+                skipped_rows.append({**row, "_reason": "SKU is not a KleverKlimb-generated listing"})
             continue
         try:
             d_str = row.get(col_date, "")
@@ -890,11 +925,29 @@ async def csv_import(workspace_id: int, file: UploadFile = File(...),
                 sessions=int(float(row.get(col_sessions))) if row.get(col_sessions) else None,
                 source="csv",
             )
-            imported.append(sku)
+            imported += 1
         except Exception as e:
-            unmatched.append({**row, "_error": str(e)})
+            errored += 1
+            if len(skipped_rows) < 20:
+                skipped_rows.append({**row, "_reason": f"Error: {e}"})
 
-    return {"imported": len(imported), "unmatched": len(unmatched), "unmatched_rows": unmatched[:20]}
+    total_skipped = skipped_no_sku + skipped_not_kk + errored
+    return {
+        "imported": imported,
+        "matched_kleverklimb_listings": imported,
+        "skipped": total_skipped,
+        "skipped_no_sku": skipped_no_sku,
+        "skipped_not_kleverklimb": skipped_not_kk,
+        "errored": errored,
+        "kleverklimb_listings_available": len(sku_to_id),
+        "skipped_rows": skipped_rows,
+        "message": (
+            f"{imported} sales row(s) matched your KleverKlimb listings and were imported. "
+            f"{total_skipped} row(s) were skipped "
+            f"({skipped_not_kk} not KleverKlimb listings, {skipped_no_sku} missing SKU, {errored} errors). "
+            "Only sales for KleverKlimb-generated listings (matched by SKU) feed the learning engine."
+        ),
+    }
 
 
 @app.get("/api/workspaces/{workspace_id}/whats-working")
