@@ -103,6 +103,56 @@ export function ListingSections({ listing }: { listing: ListingResult }) {
           <p className="muted">{listing.compliance_note}</p>
         </div>
       )}
+
+      {listing.approved_compliance_rules && listing.approved_compliance_rules.length > 0 && (
+        <div className="section-block">
+          <h4>UK compliance rules for this category</h4>
+          <p className="muted" style={{ marginTop: -4, fontSize: 12 }}>
+            Solicitor-approved rules relevant to your product category.
+          </p>
+          <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
+            {listing.approved_compliance_rules.map((r) => (
+              <div
+                key={r.id}
+                style={{
+                  border: "1px solid var(--line)",
+                  borderRadius: 10,
+                  padding: "10px 12px",
+                  background: "rgba(77,143,40,0.05)",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
+                  <span
+                    style={{
+                      background: "#edf7e2",
+                      color: "#4d8f28",
+                      padding: "2px 9px",
+                      borderRadius: 999,
+                      fontSize: 11,
+                      fontWeight: 700,
+                    }}
+                  >
+                    ✓ Approved
+                  </span>
+                  {r.reviewed_by && (
+                    <span className="muted" style={{ fontSize: 11 }}>reviewed by {r.reviewed_by}</span>
+                  )}
+                </div>
+                <p style={{ margin: 0, fontSize: 13 }}>{r.rule_text}</p>
+                {(r.legal_basis || r.source_url) && (
+                  <p className="muted" style={{ margin: "4px 0 0", fontSize: 11 }}>
+                    {r.legal_basis}
+                    {r.legal_basis && r.source_url ? " · " : ""}
+                    {r.source_url && (
+                      <a href={r.source_url} target="_blank" rel="noreferrer">source ↗</a>
+                    )}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </>
   );
 }

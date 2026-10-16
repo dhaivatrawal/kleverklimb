@@ -20,6 +20,8 @@ import type {
   PublishRecord,
   PublishResult,
   RuleProposal,
+  RuleProposalGroup,
+  ApprovedRule,
   TrainingDocument,
   Workspace,
   WhatsWorking,
@@ -290,6 +292,11 @@ export const api = {
       method: "POST", body: JSON.stringify({ doc_ids: docIds ?? null }),
     }),
   rdListRuleProposals: () => req<RuleProposal[]>("/rd/rule-proposals"),
+  rdListRuleProposalsGrouped: () => req<RuleProposalGroup[]>("/rd/rule-proposals/grouped"),
+  approvedRules: (category?: string) =>
+    req<{ approved_rules: ApprovedRule[] }>(
+      `/compliance/approved-rules${category ? `?category=${encodeURIComponent(category)}` : ""}`,
+    ),
   rdReviewRuleProposal: (proposalId: number, reviewStatus: string, reviewedBy: string, note?: string) =>
     req<RuleProposal>(`/rd/rule-proposals/${proposalId}/review`, {
       method: "POST",

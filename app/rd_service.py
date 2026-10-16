@@ -253,6 +253,70 @@ def list_rule_proposals() -> list[dict]:
         session.close()
 
 
+def list_rule_proposals_grouped() -> list[dict]:
+    """
+    All rule proposals grouped by category, with per-category status counts.
+    Powers the single grouped/collapsible R&D review view — the category name
+    is returned once per group, not per rule.
+    Shape: [{category, counts:{pending,approved,rejected,total}, rules:[...]}].
+    """
+    session = get_session()
+    try:
+        rows = session.query(RuleProposal).order_by(
+            RuleProposal.category.asc(), RuleProposal.created_at.desc()
+        ).all()
+        groups: dict[str, dict] = {}
+        for p in rows:
+            g = groups.setdefault(
+                p.category,
+                {"category": p.category,
+                 "counts": {"pending": 0, "approved": 0, "rejected": 0, "total": 0},
+                 "rules": []},
+            )
+            g["rules"].append(_proposal_dict(p))
+            g["counts"]["total"] += 1
+            if p.review_status == "approved":
+                g["counts"]["approved"] += 1
+            elif p.review_status == "rejected":
+                g["counts"]["rejected"] += 1
+            else:
+                g["counts"]["pending"] += 1
+        return list(groups.values())
+    finally:
+        session.close()
+
+
+def approved_rules_for_category(category: str | None) -> list[dict]:
+    """
+    Solicitor-APPROVED compliance rules for a category — the only rules that
+    may be shown to sellers / used in listing generation. Rejected and pending
+    proposals are excluded. Returns a lightweight shape for the UI/prompt.
+    """
+    session = get_session()
+    try:
+        q = session.query(RuleProposal).filter(
+            RuleProposal.review_status == "approved"
+        )
+        if category:
+            q = q.filter(RuleProposal.category == category)
+        rows = q.order_by(RuleProposal.created_at.desc()).all()
+        return [
+            {
+                "id": p.id,
+                "category": p.category,
+                "rule_text": p.rule_text,
+                "legal_basis": p.legal_basis,
+                "source_url": p.source_url,
+                "reviewed_by": p.reviewed_by,
+                "reviewed_at": _fmt(p.reviewed_at),
+                "review_status": "approved",
+            }
+            for p in rows
+        ]
+    finally:
+        session.close()
+
+
 def review_rule_proposal(proposal_id: int, review_status: str, reviewed_by: str | None, note: str | None) -> dict:
     if review_status not in ("pending_solicitor_review", "approved", "rejected"):
         raise ValueError("Invalid review_status")

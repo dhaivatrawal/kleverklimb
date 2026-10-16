@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
-import type { RuleProposal, TrainingDocument } from "../types";
+import type { RuleProposal, RuleProposalGroup, TrainingDocument } from "../types";
 
 /**
  * R&D Metrics — internal infrastructure view for innovator-visa assessors and
@@ -40,23 +40,26 @@ function fmtDate(iso: string | null): string {
   return d.toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
+type StatusFilter = "all" | "pending_solicitor_review" | "approved" | "rejected";
+
 export default function RdMetrics() {
   const [docs, setDocs] = useState<TrainingDocument[]>([]);
-  const [proposals, setProposals] = useState<RuleProposal[]>([]);
+  const [groups, setGroups] = useState<RuleProposalGroup[]>([]);
   const [evalData, setEvalData] = useState<Record<string, unknown>>({});
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
   const [training, setTraining] = useState(false);
   const [reviewer, setReviewer] = useState("Solicitor (demo)");
+  const [filter, setFilter] = useState<StatusFilter>("all");
 
   async function refresh() {
-    const [d, p, e] = await Promise.all([
+    const [d, g, e] = await Promise.all([
       api.rdListTrainingDocs().catch(() => [] as TrainingDocument[]),
-      api.rdListRuleProposals().catch(() => [] as RuleProposal[]),
+      api.rdListRuleProposalsGrouped().catch(() => [] as RuleProposalGroup[]),
       api.rdmetrics().catch(() => ({})),
     ]);
     setDocs(d);
-    setProposals(p);
+    setGroups(g);
     setEvalData(e as Record<string, unknown>);
   }
 
@@ -79,7 +82,10 @@ export default function RdMetrics() {
   }
 
   const pendingDocs = docs.filter((d) => d.review_status === "pending_solicitor_review").length;
-  const pendingRules = proposals.filter((p) => p.review_status === "pending_solicitor_review").length;
+  const totalRules = groups.reduce((n, g) => n + g.counts.total, 0);
+  const pendingRules = groups.reduce((n, g) => n + g.counts.pending, 0);
+  const approvedRules = groups.reduce((n, g) => n + g.counts.approved, 0);
+  const rejectedRules = groups.reduce((n, g) => n + g.counts.rejected, 0);
 
   return (
     <div className="content">
@@ -97,7 +103,9 @@ export default function RdMetrics() {
       {/* Summary strip */}
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 18 }}>
         <SummaryStat value={docs.length} label="Training documents" />
-        <SummaryStat value={proposals.length} label="AI rule proposals" />
+        <SummaryStat value={totalRules} label="AI rule proposals" />
+        <SummaryStat value={approvedRules} label="Approved (live to sellers)" />
+        <SummaryStat value={rejectedRules} label="Rejected (excluded)" />
         <SummaryStat value={pendingDocs + pendingRules} label="Awaiting solicitor" warn={pendingDocs + pendingRules > 0} />
       </div>
 
@@ -166,33 +174,46 @@ export default function RdMetrics() {
         )}
       </section>
 
-      {/* 2. AI rule proposals */}
+      {/* 2. AI rule proposals — grouped by category, all statuses in one view */}
       <section style={{ marginBottom: 28 }}>
-        <SectionHeader n={2} title="AI rule proposals" subtitle="Candidate compliance rules the model has produced, with full provenance" />
-        {proposals.length === 0 ? (
+        <SectionHeader n={2} title="AI rule proposals" subtitle="Candidate compliance rules grouped by category. Approved rules go live to sellers; rejected ones are excluded from listing generation." />
+
+        {/* Status filter — one view, filter instead of separate tables */}
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
+          {([
+            ["all", `All (${totalRules})`],
+            ["pending_solicitor_review", `Pending (${pendingRules})`],
+            ["approved", `Approved (${approvedRules})`],
+            ["rejected", `Rejected (${rejectedRules})`],
+          ] as [StatusFilter, string][]).map(([key, label]) => (
+            <button
+              key={key}
+              className={filter === key ? "mini" : "ghost mini"}
+              onClick={() => setFilter(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {groups.length === 0 ? (
           <div className="card"><p className="muted" style={{ margin: 0 }}>No rule proposals yet.</p></div>
         ) : (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Category</th>
-                  <th>Proposed rule</th>
-                  <th>Legal basis</th>
-                  <th>Source</th>
-                  <th>Confidence</th>
-                  <th>Model</th>
-                  <th>Status</th>
-                  <th>Solicitor review</th>
-                </tr>
-              </thead>
-              <tbody>
-                {proposals.map((p) => (
-                  <RuleRow key={p.id} rule={p} reviewer={reviewer} onChange={refresh} setMsg={setMsg} />
-                ))}
-              </tbody>
-            </table>
-          </div>
+          groups
+            .map((g) => ({
+              ...g,
+              rules: filter === "all" ? g.rules : g.rules.filter((r) => r.review_status === filter),
+            }))
+            .filter((g) => g.rules.length > 0)
+            .map((g) => (
+              <CategoryGroup
+                key={g.category}
+                group={g}
+                reviewer={reviewer}
+                onChange={refresh}
+                setMsg={setMsg}
+              />
+            ))
         )}
       </section>
 
@@ -344,6 +365,70 @@ function DocRow({
   );
 }
 
+function CategoryGroup({
+  group, reviewer, onChange, setMsg,
+}: {
+  group: RuleProposalGroup;
+  reviewer: string;
+  onChange: () => Promise<void>;
+  setMsg: (m: string) => void;
+}) {
+  const [open, setOpen] = useState(true);
+  const c = group.counts;
+
+  return (
+    <div className="card" style={{ marginBottom: 12, padding: 0, overflow: "hidden" }}>
+      {/* Collapsible header — category name shown once */}
+      <div
+        onClick={() => setOpen((o) => !o)}
+        style={{
+          display: "flex", alignItems: "center", gap: 10, cursor: "pointer",
+          padding: "12px 16px", background: "var(--surface-2)", userSelect: "none",
+        }}
+      >
+        <span style={{ fontSize: 12, width: 14 }}>{open ? "▾" : "▸"}</span>
+        <strong style={{ fontSize: 14, flex: 1 }}>{group.category}</strong>
+        {/* At-a-glance status counts for the whole category */}
+        <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {c.approved > 0 && <CountPill status="approved" n={c.approved} />}
+          {c.pending > 0 && <CountPill status="pending_solicitor_review" n={c.pending} />}
+          {c.rejected > 0 && <CountPill status="rejected" n={c.rejected} />}
+        </span>
+      </div>
+
+      {open && (
+        <div className="table-wrap" style={{ margin: 0 }}>
+          <table style={{ margin: 0 }}>
+            <thead>
+              <tr>
+                <th>Proposed rule</th>
+                <th>Legal basis</th>
+                <th>Source</th>
+                <th>Confidence</th>
+                <th>Review</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {group.rules.map((r) => (
+                <RuleRow key={r.id} rule={r} reviewer={reviewer} onChange={onChange} setMsg={setMsg} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CountPill({ status, n }: { status: string; n: number }) {
+  return (
+    <span style={{ ...REVIEW_COLOUR[status], padding: "2px 8px", borderRadius: 999, fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>
+      {n} {REVIEW_LABEL[status]?.replace(" solicitor review", "")}
+    </span>
+  );
+}
+
 function RuleRow({
   rule, reviewer, onChange, setMsg,
 }: {
@@ -361,10 +446,14 @@ function RuleRow({
     } catch (e) { setMsg(String(e)); } finally { setBusy(false); }
   }
   const conf = rule.confidence != null ? Math.round(rule.confidence * 100) : null;
+  // Tint the row subtly by status so all three read clearly in one view.
+  const rowBg =
+    rule.review_status === "approved" ? "rgba(77,143,40,0.05)"
+    : rule.review_status === "rejected" ? "rgba(192,57,43,0.05)"
+    : undefined;
   return (
-    <tr>
-      <td style={{ fontSize: 12, whiteSpace: "nowrap" }}>{rule.category}</td>
-      <td style={{ maxWidth: 300, fontSize: 13 }}>
+    <tr style={rowBg ? { background: rowBg } : undefined}>
+      <td style={{ maxWidth: 320, fontSize: 13 }}>
         {rule.rule_text}
         {rule.rationale && <div className="muted" style={{ fontSize: 11, marginTop: 3 }}>{rule.rationale}</div>}
       </td>
@@ -379,15 +468,22 @@ function RuleRow({
           <span style={{ color: conf >= 85 ? "#4d8f28" : conf >= 70 ? "#7a5a12" : "#c0392b", fontWeight: 600 }}>{conf}%</span>
         ) : "—"}
       </td>
-      <td className="muted" style={{ fontSize: 11 }}>{rule.model_version || "—"}</td>
-      <td className="muted" style={{ fontSize: 12 }}>{rule.status}</td>
       <td>
         <ReviewPill status={rule.review_status} />
-        <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
-          <button className="mini" onClick={() => review("approved")} disabled={busy}>Approve</button>
-          <button className="ghost mini" onClick={() => review("rejected")} disabled={busy}>Reject</button>
-        </div>
         {rule.reviewed_by && <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>by {rule.reviewed_by}</div>}
+      </td>
+      <td>
+        <div style={{ display: "flex", gap: 4 }}>
+          {rule.review_status !== "approved" && (
+            <button className="mini" onClick={() => review("approved")} disabled={busy}>Approve</button>
+          )}
+          {rule.review_status !== "rejected" && (
+            <button className="ghost mini" onClick={() => review("rejected")} disabled={busy}>Reject</button>
+          )}
+          {rule.review_status !== "pending_solicitor_review" && (
+            <button className="ghost mini" onClick={() => review("pending_solicitor_review")} disabled={busy}>Reset</button>
+          )}
+        </div>
       </td>
     </tr>
   );

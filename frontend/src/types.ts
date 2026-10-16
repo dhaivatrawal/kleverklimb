@@ -54,6 +54,7 @@ export interface ListingResult {
   price_gbp?: number | null;
   quantity?: number | null;
   images?: string[] | null;
+  approved_compliance_rules?: ApprovedRule[];
   error?: string;
 }
 
@@ -433,4 +434,28 @@ export interface AuthResponse {
   access_token: string;
   token_type: string;
   user: AuthUser;
+}
+
+export interface RuleProposalGroupCounts {
+  pending: number;
+  approved: number;
+  rejected: number;
+  total: number;
+}
+
+export interface RuleProposalGroup {
+  category: string;
+  counts: RuleProposalGroupCounts;
+  rules: RuleProposal[];
+}
+
+export interface ApprovedRule {
+  id: number;
+  category: string;
+  rule_text: string;
+  legal_basis: string | null;
+  source_url: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_status: string;
 }

@@ -18,6 +18,15 @@ from app.prompts import refine as refine_prompt
 from app.prompts import style as style_prompt
 
 
+def _approved_rules(category: str | None) -> list[dict]:
+    """Solicitor-approved compliance rules for a category (safe to show sellers)."""
+    try:
+        from app import rd_service
+        return rd_service.approved_rules_for_category(category)
+    except Exception:
+        return []
+
+
 def _trigger_claim_extraction(listing_id: int) -> None:
     """Fire-and-forget: extract claims in a background thread after a write."""
     import threading
@@ -212,6 +221,8 @@ def generate_grounded(workspace_id: int, listing_id: int, inputs: dict) -> dict:
     listing.evidence_grounded = 1
     listing.listing_version = (listing.listing_version or 1) + 1
     session.commit()
+    ws_for_rules = session.get(Workspace, listing.workspace_id)
+    ws_category = ws_for_rules.category if ws_for_rules else None
     result = {
         "id": listing.id,
         "title": listing.title,
@@ -221,6 +232,7 @@ def generate_grounded(workspace_id: int, listing_id: int, inputs: dict) -> dict:
         "compliance_note": listing.compliance_note,
         "prompt_version": VERSION_V2,
         "evidence_grounded": True,
+        "approved_compliance_rules": _approved_rules(ws_category),
     }
     if error:
         result["error"] = error
@@ -290,6 +302,7 @@ def generate_listing(workspace_id: int, inputs: dict) -> dict:
     session.add(listing)
     session.commit()
     listing_id_val = listing.id
+    ws_category = ws.category
     result = {
         "id": listing_id_val,
         "title": listing.title,
@@ -300,6 +313,9 @@ def generate_listing(workspace_id: int, inputs: dict) -> dict:
         "personalized": bool(prefix),
         "prompt_version": active_version,
         "patterns_applied": [p["change_feature"] for p in patterns] if patterns else [],
+        # Solicitor-approved compliance rules for this category (tagged in UI).
+        # Only approved rules reach sellers; pending/rejected are excluded.
+        "approved_compliance_rules": _approved_rules(ws_category),
     }
     if error:
         result["error"] = error

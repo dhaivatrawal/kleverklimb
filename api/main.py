@@ -688,6 +688,12 @@ def rd_list_rule_proposals(current=Depends(auth.require_admin)):
     return rd_service.list_rule_proposals()
 
 
+@app.get("/api/rd/rule-proposals/grouped")
+def rd_list_rule_proposals_grouped(current=Depends(auth.require_admin)):
+    """Rule proposals grouped by category (for the collapsible R&D review view)."""
+    return rd_service.list_rule_proposals_grouped()
+
+
 @app.post("/api/rd/rule-proposals/{proposal_id}/review")
 def rd_review_rule_proposal(proposal_id: int, body: dict, current=Depends(auth.require_admin)):
     try:
@@ -981,3 +987,13 @@ def get_compliance_rules():
         "vat_rules": vat_result.get("applicable", []),
         "disclaimer": vat_result.get("disclaimer", ""),
     }
+
+
+@app.get("/api/compliance/approved-rules")
+def get_approved_rules(category: str | None = None):
+    """
+    Solicitor-APPROVED compliance rules only — the ones sellers are allowed to
+    see. Used by the listing output (tagged 'Approved'). Pending and rejected
+    proposals are never returned here.
+    """
+    return {"approved_rules": rd_service.approved_rules_for_category(category)}
