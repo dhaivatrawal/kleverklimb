@@ -144,6 +144,72 @@ def ask_anthropic(prompt: str, max_retries: int = 3) -> str:
     raise last_exc if last_exc else RuntimeError("Claude call failed")
 
 
+def ask_anthropic_vision(prompt: str, images: list[tuple[str, bytes]],
+                         max_retries: int = 3) -> str:
+    """
+    Send one or more images plus a text prompt to Claude's vision model and
+    return the text answer. `images` is a list of (media_type, raw_bytes),
+    e.g. ("image/jpeg", b"..."). Used to read packaging text, nutrition, and
+    hazard/safety warnings off uploaded product photos.
+    """
+    if not settings.ANTHROPIC_API_KEY:
+        raise ProviderNotConfigured("ANTHROPIC_API_KEY is not set")
+    import base64
+    import time
+    import requests
+
+    content: list[dict] = []
+    for media_type, data in images[:4]:  # cap at 4 images per request
+        content.append({
+            "type": "image",
+            "source": {
+                "type": "base64",
+                "media_type": media_type,
+                "data": base64.b64encode(data).decode("ascii"),
+            },
+        })
+    content.append({"type": "text", "text": prompt})
+
+    last_exc: Exception | None = None
+    for attempt in range(max_retries):
+        resp = requests.post(
+            "https://api.anthropic.com/v1/messages",
+            headers={
+                "x-api-key": settings.ANTHROPIC_API_KEY,
+                "anthropic-version": "2023-06-01",
+                "content-type": "application/json",
+            },
+            json={
+                "model": settings.ANTHROPIC_MODEL,
+                "max_tokens": 1500,
+                "messages": [{"role": "user", "content": content}],
+            },
+            timeout=90,
+        )
+        if resp.status_code == 429 or resp.status_code >= 500:
+            last_exc = requests.HTTPError(
+                f"Claude vision transient error {resp.status_code} "
+                f"(attempt {attempt + 1}/{max_retries}).",
+                response=resp,
+            )
+            if attempt < max_retries - 1:
+                retry_after = resp.headers.get("retry-after")
+                wait = float(retry_after) if retry_after else (2 ** attempt)
+                time.sleep(min(wait, 30))
+                continue
+            raise last_exc
+        if not resp.ok:
+            try:
+                msg = resp.json().get("error", {}).get("message", resp.text[:200])
+            except Exception:
+                msg = resp.text[:200]
+            raise requests.HTTPError(f"Claude vision {resp.status_code}: {msg}", response=resp)
+        blocks = resp.json().get("content", [])
+        return "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
+
+    raise last_exc if last_exc else RuntimeError("Claude vision call failed")
+
+
 PROVIDERS = {
     "openai": ask_openai,
     "perplexity": ask_perplexity,

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import os
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import (
@@ -346,6 +346,46 @@ def generate_listing(workspace_id: int, body: ListingGenerate, current=Depends(a
         raise HTTPException(404, str(exc))
 
 
+@app.post("/api/workspaces/{workspace_id}/listings/analyze-images")
+async def analyze_product_images(
+    workspace_id: int,
+    files: list[UploadFile] = File(...),
+    current=Depends(auth.require_workspace),
+):
+    """
+    Read product packaging photos with vision (text, nutrition, warnings,
+    markings) and check them against the category's approved compliance rules.
+    Returns {extraction, compliance_checklist, compliance_note} which the
+    wizard then passes into listing generation for a personalised listing.
+    """
+    from app import image_compliance, rd_service
+    images: list[tuple[str, bytes]] = []
+    for f in files[:4]:
+        data = await f.read()
+        if data:
+            images.append((f.content_type or "image/jpeg", data))
+    if not images:
+        raise HTTPException(400, "No images provided")
+
+    extraction = image_compliance.extract_from_images(images)
+    if extraction.get("error"):
+        raise HTTPException(400, f"Image analysis failed: {extraction['error']}")
+
+    session = get_session()
+    ws = session.get(Workspace, workspace_id)
+    category = ws.category if ws else None
+    session.close()
+
+    approved = rd_service.approved_rules_for_category(category)
+    checklist = image_compliance.match_requirements(extraction, category, approved)
+    note = image_compliance.build_compliance_note(extraction, checklist)
+    return {
+        "extraction": extraction,
+        "compliance_checklist": checklist,
+        "compliance_note": note,
+    }
+
+
 @app.get("/api/workspaces/{workspace_id}/listings")
 def list_listings(workspace_id: int, current=Depends(auth.require_workspace)):
     session = get_session()
@@ -594,6 +634,14 @@ def accept_rewrite(claim_id: int):
         return evidence_service.accept_rewrite(claim_id)
     except ValueError as exc:
         raise HTTPException(404, str(exc))
+
+
+@app.post("/api/claims/{claim_id}/undo-rewrite")
+def undo_rewrite(claim_id: int):
+    try:
+        return evidence_service.undo_rewrite(claim_id)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
 
 
 @app.post("/api/listings/{listing_id}/generate-grounded")

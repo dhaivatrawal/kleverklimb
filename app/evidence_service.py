@@ -336,12 +336,45 @@ def accept_rewrite(claim_id: int) -> dict:
         raise ValueError("No rewritten text available for this claim")
 
     listing = session.get(Listing, claim.listing_id)
+    # Save the pre-rewrite state so the user can undo.
+    claim.pre_rewrite_text = claim.text
+    claim.pre_rewrite_status = claim.status
     if listing:
         _apply_rewrite_to_section(listing, claim.section, claim.text, claim.rewritten_text)
         listing.listing_version = (listing.listing_version or 1) + 1
     claim.text = claim.rewritten_text
     claim.status = "needs_confirmation"
     claim.rewritten_text = None
+    session.commit()
+    out = _claim_dict(claim)
+    session.close()
+    return out
+
+
+def undo_rewrite(claim_id: int) -> dict:
+    """
+    Undo an accepted rewrite: restore the claim's original text and status, and
+    revert the change in the listing section. Only works while pre_rewrite_text
+    is present (i.e. the most recent accepted rewrite).
+    """
+    session = get_session()
+    claim = session.get(ListingClaim, claim_id)
+    if claim is None:
+        session.close()
+        raise ValueError(f"Claim {claim_id} not found")
+    if not claim.pre_rewrite_text:
+        session.close()
+        raise ValueError("Nothing to undo for this claim")
+
+    listing = session.get(Listing, claim.listing_id)
+    if listing:
+        # Swap the current (rewritten) text back to the original in the listing.
+        _apply_rewrite_to_section(listing, claim.section, claim.text, claim.pre_rewrite_text)
+        listing.listing_version = (listing.listing_version or 1) + 1
+    claim.text = claim.pre_rewrite_text
+    claim.status = claim.pre_rewrite_status or "unsupported"
+    claim.pre_rewrite_text = None
+    claim.pre_rewrite_status = None
     session.commit()
     out = _claim_dict(claim)
     session.close()
@@ -526,5 +559,6 @@ def _claim_dict(c: ListingClaim) -> dict:
         "evidence_id": c.evidence_id,
         "match_reason": c.match_reason,
         "rewritten_text": c.rewritten_text,
+        "can_undo": bool(c.pre_rewrite_text),   # an accepted rewrite can be reverted
         "blocks_publish": blocks_publish(c.claim_type, c.status),
     }

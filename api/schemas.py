@@ -76,6 +76,10 @@ class ListingGenerate(BaseModel):
     sku: str | None = None
     search_terms: str | None = ""
     safety_certs: str | None = ""
+    # Optional result of product-image analysis (from analyze-images endpoint),
+    # so generation can personalise copy and tick met compliance requirements.
+    image_extraction: dict | None = None
+    image_compliance: list[dict] | None = None
 
 
 class SectionEdit(BaseModel):

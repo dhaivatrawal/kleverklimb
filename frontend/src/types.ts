@@ -89,6 +89,7 @@ export interface ListingClaim {
   evidence_id?: number | null;
   match_reason?: string | null;
   rewritten_text?: string | null;
+  can_undo?: boolean;
   blocks_publish: boolean;
   error?: string;
 }
@@ -475,4 +476,12 @@ export interface ApprovedRule {
   reviewed_by: string | null;
   reviewed_at: string | null;
   review_status: string;
+}
+
+export interface ImageComplianceItem {
+  rule_id: number | null;
+  rule_text: string | null;
+  legal_basis: string | null;
+  status: "met" | "not_found" | "na";
+  matched_signals: string[];
 }

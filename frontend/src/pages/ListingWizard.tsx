@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import { useWorkspace } from "../WorkspaceContext";
-import type { Meta } from "../types";
+import type { Meta, ImageComplianceItem } from "../types";
 
 const PLATFORM_ICONS: Record<string, string> = {
   amazon: "🛒",
@@ -52,6 +52,29 @@ export default function ListingWizard() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Product image analysis (vision → packaging text/warnings → compliance ticks)
+  const imgRef = useRef<HTMLInputElement>(null);
+  const [imgFiles, setImgFiles] = useState<File[]>([]);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [imgExtraction, setImgExtraction] = useState<Record<string, unknown> | null>(null);
+  const [imgChecklist, setImgChecklist] = useState<ImageComplianceItem[]>([]);
+
+  async function analyzeImages(files: File[]) {
+    if (!workspace || files.length === 0) return;
+    setImgFiles(files);
+    setAnalyzing(true);
+    setError(null);
+    try {
+      const r = await api.analyzeProductImages(workspace.id, files);
+      setImgExtraction(r.extraction);
+      setImgChecklist(r.compliance_checklist ?? []);
+    } catch (e) {
+      setError("Image analysis failed: " + String(e));
+    } finally {
+      setAnalyzing(false);
+    }
+  }
+
   useEffect(() => {
     api.platforms().then((p) => {
       setPlatforms(p);
@@ -91,6 +114,8 @@ export default function ListingWizard() {
       const r = await api.generateListing(workspace.id, {
         ...form,
         marketplace: selectedMarketplace || workspace.platform,
+        image_extraction: imgExtraction,
+        image_compliance: imgChecklist,
       });
       // Go straight to the full listing view (tabs: Listing / Evidence + Publish),
       // instead of the limited inline result. This is the same screen you'd
@@ -115,11 +140,81 @@ export default function ListingWizard() {
       {/* 1. Imagery */}
       <div className="card pad-lg">
         <div className="section-num">1. Upload product imagery <span className="muted" style={{ fontWeight: 400 }}>(optional)</span></div>
-        <div className="dropzone">
-          <div className="up-ico">☁︎</div>
-          <div style={{ marginTop: 6 }}>Drag &amp; drop image here</div>
-          <div className="muted">or click to browse</div>
+        <p className="muted" style={{ marginTop: -6, marginBottom: 10, fontSize: 13 }}>
+          Upload product/packaging photos and we'll read the text, nutrition and safety
+          warnings, then check them against your UK compliance requirements.
+        </p>
+        <div
+          className="dropzone"
+          onClick={() => imgRef.current?.click()}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => { e.preventDefault(); const fs = Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith("image/")); if (fs.length) analyzeImages(fs); }}
+          style={{ opacity: analyzing ? 0.6 : 1 }}
+        >
+          <div className="up-ico">{analyzing ? "⏳" : "☁︎"}</div>
+          <div style={{ marginTop: 6 }}>
+            {analyzing ? "Reading packaging…" : imgFiles.length ? `${imgFiles.length} image(s) selected` : "Drag & drop product photos here"}
+          </div>
+          <div className="muted">or click to browse (JPG/PNG)</div>
+          <input
+            ref={imgRef}
+            type="file"
+            accept="image/*"
+            multiple
+            style={{ display: "none" }}
+            onChange={(e) => { const fs = Array.from(e.target.files ?? []); if (fs.length) analyzeImages(fs); }}
+          />
         </div>
+
+        {imgExtraction && (
+          <div style={{ marginTop: 14 }}>
+            <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+              Read from your photos
+            </h4>
+            <div style={{ display: "grid", gap: 6, fontSize: 13, marginTop: 6 }}>
+              {!!imgExtraction.product_text && <div><strong>Text:</strong> {String(imgExtraction.product_text)}</div>}
+              {!!imgExtraction.ingredients && <div><strong>Ingredients/materials:</strong> {String(imgExtraction.ingredients)}</div>}
+              {!!imgExtraction.nutrition && <div><strong>Nutrition:</strong> {String(imgExtraction.nutrition)}</div>}
+              {!!imgExtraction.age_suitability && <div><strong>Age suitability:</strong> {String(imgExtraction.age_suitability)}</div>}
+              {Array.isArray(imgExtraction.warnings) && (imgExtraction.warnings as string[]).length > 0 && (
+                <div><strong>Warnings:</strong> {(imgExtraction.warnings as string[]).join("; ")}</div>
+              )}
+              {Array.isArray(imgExtraction.markings) && (imgExtraction.markings as string[]).length > 0 && (
+                <div><strong>Marks:</strong> {(imgExtraction.markings as string[]).join(", ")}</div>
+              )}
+            </div>
+
+            {imgChecklist.length > 0 && (
+              <div style={{ marginTop: 12 }}>
+                <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                  Compliance check vs. your category
+                </h4>
+                <ul className="insight-list rows" style={{ marginTop: 8 }}>
+                  {imgChecklist.map((c, i) => (
+                    <li key={i} style={{ alignItems: "flex-start", gap: 8 }}>
+                      <span style={{ fontSize: 15 }}>
+                        {c.status === "met" ? "✅" : c.status === "not_found" ? "⚠️" : "•"}
+                      </span>
+                      <span>
+                        {c.rule_text}
+                        {c.status === "met" && (
+                          <span style={{ color: "var(--brand-ink)", fontWeight: 600 }}> — detected on packaging</span>
+                        )}
+                        {c.status === "not_found" && (
+                          <span style={{ color: "var(--warn)" }}> — not detected, please verify</span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="muted" style={{ fontSize: 11, marginTop: 4 }}>
+                  These ticks are fed into the generated listing's compliance note.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
         <span className="demo-link" onClick={loadDemo}>
           {demoUsed ? "Demo data loaded ✓" : "Or use demo data instantly"}
         </span>

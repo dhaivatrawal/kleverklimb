@@ -22,6 +22,7 @@ import type {
   RuleProposal,
   RuleProposalGroup,
   ApprovedRule,
+  ImageComplianceItem,
   TrainingDocument,
   Workspace,
   WhatsWorking,
@@ -129,6 +130,15 @@ export const api = {
   deleteWorkspace: (id: number) =>
     req<{ status: string; id: number }>(`/workspaces/${id}`, { method: "DELETE" }),
 
+  analyzeProductImages: (workspaceId: number, files: File[]) => {
+    const form = new FormData();
+    files.forEach((f) => form.append("files", f));
+    return upload<{
+      extraction: Record<string, unknown>;
+      compliance_checklist: ImageComplianceItem[];
+      compliance_note: string;
+    }>(`/workspaces/${workspaceId}/listings/analyze-images`, form);
+  },
   generateListing: (workspaceId: number, body: Record<string, unknown>) =>
     req<ListingResult>(`/workspaces/${workspaceId}/listings`, {
       method: "POST",
@@ -256,6 +266,8 @@ export const api = {
     req<ListingClaim>(`/claims/${claimId}/rewrite`, { method: "POST" }),
   acceptRewrite: (claimId: number) =>
     req<ListingClaim>(`/claims/${claimId}/accept-rewrite`, { method: "POST" }),
+  undoRewrite: (claimId: number) =>
+    req<ListingClaim>(`/claims/${claimId}/undo-rewrite`, { method: "POST" }),
   generateGrounded: (workspaceId: number, listingId: number, inputs: Record<string, unknown>) =>
     req<ListingResult>(`/listings/${listingId}/generate-grounded?workspace_id=${workspaceId}`, {
       method: "POST",

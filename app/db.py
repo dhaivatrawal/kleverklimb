@@ -352,6 +352,8 @@ class ListingClaim(Base):
     evidence_id = Column(Integer, ForeignKey("evidence_documents.id"), nullable=True)
     match_reason = Column(Text)                  # one-line reason from claim_match_v1
     rewritten_text = Column(Text)                # safe rewrite offered by claim_rewrite_v1
+    pre_rewrite_text = Column(Text)              # original text before an accepted rewrite (for undo)
+    pre_rewrite_status = Column(String)          # status before the rewrite (for undo)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
@@ -609,6 +611,16 @@ def _run_lightweight_migrations():
         if outcome_cols and col not in outcome_cols:
             with engine.begin() as conn:
                 conn.execute(text(f"ALTER TABLE listing_outcomes ADD COLUMN {col} {typ}"))
+
+    # Claim rewrite undo columns.
+    try:
+        claim_cols = {c["name"] for c in inspector.get_columns("listing_claims")}
+    except Exception:
+        claim_cols = set()
+    for col in ("pre_rewrite_text", "pre_rewrite_status"):
+        if claim_cols and col not in claim_cols:
+            with engine.begin() as conn:
+                conn.execute(text(f"ALTER TABLE listing_claims ADD COLUMN {col} TEXT"))
 
 
 def get_session():

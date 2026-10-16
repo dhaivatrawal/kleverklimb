@@ -35,6 +35,37 @@ def _compliance_block(category: str | None) -> str:
         return ""
 
 
+def _image_block(inputs: dict) -> str:
+    """
+    Prompt block built from product-image analysis (if the seller uploaded
+    photos). Gives the AI the real packaging facts — materials, nutrition,
+    warnings, markings — so the listing is grounded in what's on the product.
+    """
+    ex = inputs.get("image_extraction") or {}
+    if not ex or not isinstance(ex, dict):
+        return ""
+    bits = []
+    if ex.get("product_text"):
+        bits.append(f"Text on packaging: {ex['product_text']}")
+    if ex.get("ingredients"):
+        bits.append(f"Ingredients/materials: {ex['ingredients']}")
+    if ex.get("nutrition"):
+        bits.append(f"Nutrition: {ex['nutrition']}")
+    if ex.get("age_suitability"):
+        bits.append(f"Age suitability on pack: {ex['age_suitability']}")
+    if ex.get("warnings"):
+        bits.append("Warnings on pack: " + "; ".join(ex["warnings"]))
+    if ex.get("markings"):
+        bits.append("Compliance marks on pack: " + ", ".join(ex["markings"]))
+    if not bits:
+        return ""
+    return (
+        "\nPRODUCT PACKAGING (read from the seller's uploaded photos — treat as "
+        "factual, reflect accurately, and surface any warnings/age limits in the "
+        "listing and compliance_note):\n- " + "\n- ".join(bits) + "\n"
+    )
+
+
 def _trigger_claim_extraction(listing_id: int) -> None:
     """Fire-and-forget: extract claims in a background thread after a write."""
     import threading
@@ -272,20 +303,22 @@ def generate_listing(workspace_id: int, inputs: dict) -> dict:
         patterns = learning_service.top_patterns_for_prompt(
             workspace_id, inputs.get("marketplace") or ws.platform
         )
+        compliance_and_image = _compliance_block(ws.category) + _image_block(inputs)
         if patterns:
             patterns_block = learning_service.build_patterns_block(patterns)
             prompt = build_v3(
                 ws, inputs, prefix,
                 evidence_summary="",
                 patterns_block=patterns_block,
-                compliance_block=_compliance_block(ws.category),
+                compliance_block=compliance_and_image,
             )
             active_version = VERSION_V3
         else:
-            prompt = build_listing_prompt(ws, inputs, prefix, _compliance_block(ws.category))
+            prompt = build_listing_prompt(ws, inputs, prefix, compliance_and_image)
             active_version = listing_prompt.VERSION
     except Exception:
-        prompt = build_listing_prompt(ws, inputs, prefix, _compliance_block(ws.category))
+        prompt = build_listing_prompt(ws, inputs, prefix,
+                                      _compliance_block(ws.category) + _image_block(inputs))
         active_version = listing_prompt.VERSION
         patterns = []
 
@@ -301,6 +334,15 @@ def generate_listing(workspace_id: int, inputs: dict) -> dict:
     if isinstance(bullets, str):
         bullets = [b.strip("-• ").strip() for b in bullets.splitlines() if b.strip()]
 
+    # Prepend any image-derived compliance ticks to the AI's compliance note.
+    compliance_note = data.get("compliance_note", "") or ""
+    image_checklist = inputs.get("image_compliance") or []
+    if image_checklist:
+        from app import image_compliance as _ic
+        img_note = _ic.build_compliance_note(inputs.get("image_extraction") or {}, image_checklist)
+        if img_note:
+            compliance_note = (img_note + ("\n\n" + compliance_note if compliance_note else "")).strip()
+
     listing = Listing(
         workspace_id=workspace_id,
         product_name=inputs.get("product_name"),
@@ -311,7 +353,7 @@ def generate_listing(workspace_id: int, inputs: dict) -> dict:
         bullets=bullets,
         description=data.get("description", ""),
         keyword_block=data.get("keyword_block", ""),
-        compliance_note=data.get("compliance_note", ""),
+        compliance_note=compliance_note,
         prompt_version=active_version,
     )
     session.add(listing)
@@ -331,6 +373,8 @@ def generate_listing(workspace_id: int, inputs: dict) -> dict:
         # Solicitor-approved compliance rules for this category (tagged in UI).
         # Only approved rules reach sellers; pending/rejected are excluded.
         "approved_compliance_rules": _approved_rules(ws_category),
+        # Per-requirement ✓/✗ checklist derived from the uploaded product photos.
+        "image_compliance_checklist": inputs.get("image_compliance") or [],
     }
     if error:
         result["error"] = error

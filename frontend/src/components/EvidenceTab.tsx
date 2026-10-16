@@ -42,6 +42,7 @@ export default function EvidenceTab({
   const [extractingDocId, setExtractingDocId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [claimFilter, setClaimFilter] = useState<string>("all");
   const fileRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -181,7 +182,21 @@ export default function EvidenceTab({
       const c = await api.acceptRewrite(claimId);
       setClaims((prev) => prev.map((x) => (x.id === claimId ? (c as ListingClaim) : x)));
       await refresh();
-      setMsg("✓ Safe rewrite applied to listing.");
+      setMsg("✓ Safe rewrite applied to your listing. You can undo it from the Action column.");
+    } catch (e) {
+      setMsg(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function undoRewrite(claimId: number) {
+    setBusy(true);
+    try {
+      const c = await api.undoRewrite(claimId);
+      setClaims((prev) => prev.map((x) => (x.id === claimId ? (c as ListingClaim) : x)));
+      await refresh();
+      setMsg("↩ Rewrite undone — original wording restored in your listing.");
     } catch (e) {
       setMsg(String(e));
     } finally {
@@ -250,12 +265,44 @@ export default function EvidenceTab({
         </div>
       )}
 
-      {/* Claims table */}
-      {claims.length > 0 && (
+      {/* Claims table — grouped by status with filter + undo */}
+      {claims.length > 0 && (() => {
+        const counts = {
+          supported: claims.filter((c) => c.status === "supported").length,
+          needs_confirmation: claims.filter((c) => c.status === "needs_confirmation").length,
+          unsupported: claims.filter((c) => c.status === "unsupported").length,
+          changed: claims.filter((c) => c.can_undo).length,
+        };
+        const shown =
+          claimFilter === "all" ? claims
+          : claimFilter === "changed" ? claims.filter((c) => c.can_undo)
+          : claims.filter((c) => c.status === claimFilter);
+
+        return (
         <div style={{ marginBottom: 20 }}>
           <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
             Claims ({claims.length})
           </h4>
+
+          {/* Status filter chips */}
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "8px 0 12px" }}>
+            {([
+              ["all", `All (${claims.length})`],
+              ["supported", `✓ Supported (${counts.supported})`],
+              ["needs_confirmation", `Needs confirmation (${counts.needs_confirmation})`],
+              ["unsupported", `Unsupported (${counts.unsupported})`],
+              ["changed", `↻ Changed (${counts.changed})`],
+            ] as [string, string][]).map(([key, label]) => (
+              <button
+                key={key}
+                className={claimFilter === key ? "mini" : "ghost mini"}
+                onClick={() => setClaimFilter(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
           <div className="table-wrap">
             <table>
               <thead>
@@ -268,11 +315,16 @@ export default function EvidenceTab({
                 </tr>
               </thead>
               <tbody>
-                {claims.map((c) => (
-                  <tr key={c.id}>
+                {shown.map((c) => (
+                  <tr key={c.id} style={c.can_undo ? { background: "rgba(58,107,255,0.04)" } : undefined}>
                     <td className="muted" style={{ fontSize: 12 }}>{c.section}</td>
-                    <td style={{ maxWidth: 240, fontSize: 13 }}>
+                    <td style={{ maxWidth: 260, fontSize: 13 }}>
                       {c.text}
+                      {c.can_undo && (
+                        <span className="pill" style={{ marginLeft: 6, background: "#eaf0ff", color: "#3a6bff", fontSize: 10 }}>
+                          ↻ changed
+                        </span>
+                      )}
                       {c.blocks_publish && (
                         <span style={{ display: "block", fontSize: 11, color: "#c0392b", marginTop: 2 }}>
                           ⚠ blocks publishing
@@ -297,8 +349,12 @@ export default function EvidenceTab({
                           <div className="muted" style={{ marginBottom: 4 }}>
                             Suggested: <em>"{c.rewritten_text.slice(0, 60)}{c.rewritten_text.length > 60 ? "…" : ""}"</em>
                           </div>
-                          <button className="mini" onClick={() => acceptRewrite(c.id)} disabled={busy}>Accept</button>
+                          <button className="mini" onClick={() => acceptRewrite(c.id)} disabled={busy}>Approve change</button>
                         </div>
+                      ) : c.can_undo ? (
+                        <button className="ghost mini" onClick={() => undoRewrite(c.id)} disabled={busy}>
+                          ↩ Undo change
+                        </button>
                       ) : c.status !== "supported" ? (
                         <button className="ghost mini" onClick={() => rewriteClaim(c.id)} disabled={busy}>
                           Suggest safe rewrite
@@ -309,11 +365,15 @@ export default function EvidenceTab({
                     </td>
                   </tr>
                 ))}
+                {shown.length === 0 && (
+                  <tr><td colSpan={5} className="muted" style={{ textAlign: "center", padding: 20 }}>No claims in this group.</td></tr>
+                )}
               </tbody>
             </table>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Evidence documents */}
       <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
