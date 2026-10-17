@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from "react";
 
-const BASE = "http://localhost:8000/api";
+const BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:8000/api";
 
 interface ComplianceData {
   categories: string[];
@@ -34,10 +34,30 @@ export default function ComplianceRules() {
       .finally(() => setLoading(false));
   }, []);
 
+  const categoryCount = data ? Object.keys(data.rules ?? {}).length : 0;
+  const ruleCount = data
+    ? Object.values(data.rules ?? {}).reduce((n, r) => n + (r.flags?.length ?? 0), 0)
+    : 0;
+  const vatCount = data ? (data.vat_rules?.length ?? 0) : 0;
+
   return (
     <div className="content">
-      <div className="page-eyebrow">Legal &amp; compliance</div>
-      <div className="page-title">UK Compliance Rules</div>
+      {/* Compliance engine hero */}
+      <div className="compliance-hero">
+        <span className="ce-badge">🛡 The core engine</span>
+        <h1>UK Compliance Engine</h1>
+        <p>
+          The heart of KleverKlimb. Every listing is checked against UK product-safety,
+          labelling and VAT rules — and no unverifiable safety, certification or health
+          claim can be published. Deterministic gating, evidence-linked, solicitor-reviewed.
+        </p>
+        <div className="ce-stats">
+          <div className="ce-stat"><div className="ce-num">{categoryCount}</div><div className="ce-lab">Rule categories</div></div>
+          <div className="ce-stat"><div className="ce-num">{ruleCount}</div><div className="ce-lab">Compliance rules</div></div>
+          <div className="ce-stat"><div className="ce-num">{vatCount}</div><div className="ce-lab">VAT rules</div></div>
+          <div className="ce-stat"><div className="ce-num">96.97%</div><div className="ce-lab">Claim-check accuracy</div></div>
+        </div>
+      </div>
 
       <div className="sample-banner">
         <span className="sample-dot">●</span>

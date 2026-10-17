@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useWorkspace } from "../WorkspaceContext";
 import { useAuth } from "../AuthContext";
 import { useTheme } from "../ThemeContext";
@@ -14,6 +14,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
   const nav = useNavigate();
+  const [navOpen, setNavOpen] = useState(false);
 
   function handleLogout() {
     logout();
@@ -23,7 +24,19 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      {/* Mobile top bar */}
+      <div className="mobile-topbar">
+        <button className="mt-menu" onClick={() => setNavOpen(true)} aria-label="Open menu">☰</button>
+        <div className="brand" style={{ padding: 0 }}>
+          <span className="mark">▲</span>
+          <span className="word">Klever<span>Klimb</span></span>
+        </div>
+        <button className="lp-icon-btn" onClick={toggle} aria-label="Toggle theme">{theme === "dark" ? "🌙" : "☀️"}</button>
+      </div>
+
+      {navOpen && <div className="nav-backdrop" onClick={() => setNavOpen(false)} />}
+
+      <aside className={`sidebar ${navOpen ? "open" : ""}`}>
         <div className="brand">
           <span className="mark">▲</span>
           <span className="word">Klever<span>Klimb</span></span>
@@ -48,28 +61,31 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <span className="muted">⌄</span>
         </div>
 
-        <NavLink to="/dashboard" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>
+        <NavLink to="/dashboard" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`} onClick={() => setNavOpen(false)}>
           <span className="ico">▦</span> Dashboard
         </NavLink>
 
-        <div className="section-label">Tools</div>
-        <NavLink to="/analysis" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>
-          <span className="ico">📊</span> Competitor Analysis
+        <div className="section-label">Compliance</div>
+        <NavLink to="/compliance-rules" className={({ isActive }) => `nav-item featured ${isActive ? "active" : ""}`} onClick={() => setNavOpen(false)}>
+          <span className="ico">🛡</span> Compliance Engine
+          <span className="nav-badge">Core</span>
         </NavLink>
-        <NavLink to="/listing" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>
+
+        <div className="section-label">Tools</div>
+        <NavLink to="/listing" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`} onClick={() => setNavOpen(false)}>
           <span className="ico">✨</span> Listing AI
         </NavLink>
-        <NavLink to="/whats-working" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>
+        <NavLink to="/analysis" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`} onClick={() => setNavOpen(false)}>
+          <span className="ico">📊</span> Competitor Analysis
+        </NavLink>
+        <NavLink to="/whats-working" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`} onClick={() => setNavOpen(false)}>
           <span className="ico">📈</span> What's working
         </NavLink>
         {user?.is_admin && (
-          <NavLink to="/rdmetrics" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>
+          <NavLink to="/rdmetrics" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`} onClick={() => setNavOpen(false)}>
             <span className="ico">🔬</span> R&D Metrics
           </NavLink>
         )}
-        <NavLink to="/compliance-rules" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>
-          <span className="ico">⚖️</span> Compliance Rules
-        </NavLink>
 
         <div className="spacer" />
 

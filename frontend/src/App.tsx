@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from "./AuthContext";
 import { ThemeProvider } from "./ThemeContext";
 import { WorkspaceProvider, useWorkspace } from "./WorkspaceContext";
 import AppLayout from "./components/AppLayout";
+import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Onboarding from "./pages/Onboarding";
 import Dashboard from "./pages/Dashboard";
@@ -53,7 +54,8 @@ function Root() {
   const { user, loading } = useAuth();
   const { workspace } = useWorkspace();
   if (loading) return <div className="center-screen">Loading…</div>;
-  if (!user) return <Navigate to="/login" replace />;
+  // Logged-out visitors see the public landing page (benefits before login).
+  if (!user) return <Landing />;
   return <Navigate to={workspace ? "/dashboard" : "/onboarding"} replace />;
 }
 
