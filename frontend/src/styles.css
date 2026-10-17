@@ -124,6 +124,9 @@ h1, h2, h3, h4 { color: var(--ink); letter-spacing: -0.02em; font-family: var(--
   display: flex; flex-direction: column;
   padding: 20px 16px;
   position: sticky; top: 0; height: 100vh;
+  /* Scroll internally so the footer (theme toggle + sign out) is never clipped
+     on short screens. Thin scrollbar keeps it tidy. */
+  overflow-y: auto; overscroll-behavior: contain;
 }
 .sidebar .brand {
   font-family: var(--font-display); font-size: 21px; font-weight: 800;
@@ -197,7 +200,12 @@ h1, h2, h3, h4 { color: var(--ink); letter-spacing: -0.02em; font-family: var(--
 }
 .nav-item.active .ico { background: #fff; }
 
-.sidebar .spacer { flex: 1; }
+/* min-height:16px keeps a gap but lets the sidebar scroll when content is tall,
+   instead of the flex:1 spacer forcing the footer off-screen. */
+.sidebar .spacer { flex: 1 0 16px; min-height: 16px; }
+/* The footer block never shrinks away, so Sign out is always reachable. */
+.theme-toggle, .user-card { flex: 0 0 auto; }
+.user-card { margin-bottom: 4px; }
 
 .user-card {
   display: flex; align-items: center; gap: 11px;
