@@ -141,19 +141,42 @@ h1, h2, h3, h4 { color: var(--ink); letter-spacing: -0.02em; font-family: var(--
 }
 
 .ws-switcher {
-  display: flex; align-items: center; gap: 11px;
+  display: flex; align-items: center; gap: 11px; width: 100%;
   border: 1px solid var(--line); border-radius: var(--radius-sm);
   padding: 11px 12px; background: var(--surface); cursor: pointer;
-  box-shadow: var(--shadow-sm); transition: box-shadow .18s ease, transform .18s ease;
+  box-shadow: var(--shadow-sm); transition: box-shadow .18s ease, border-color .18s ease;
 }
-.ws-switcher:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+.ws-switcher:hover { box-shadow: var(--shadow); border-color: var(--brand); }
 .ws-switcher .ws-avatar {
   width: 30px; height: 30px; border-radius: 9px; background: var(--grad-brand);
   color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px;
-  box-shadow: var(--shadow-brand);
+  box-shadow: var(--shadow-brand); flex: 0 0 auto;
 }
-.ws-switcher .ws-name { font-weight: 700; font-size: 14px; }
-.ws-switcher .ws-sub { font-size: 12px; color: var(--muted); }
+.ws-switcher .ws-avatar.sm { width: 34px; height: 34px; }
+.ws-switcher .ws-name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-switcher .ws-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-caret { color: var(--muted); font-size: 14px; transition: transform .18s ease; flex: 0 0 auto; }
+
+/* Workspace dropdown menu */
+.ws-switcher-wrap { position: relative; }
+.ws-menu-backdrop { position: fixed; inset: 0; z-index: 40; }
+.ws-menu {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 50;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg); padding: 8px; animation: fadeUp .16s ease both;
+}
+.ws-menu-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; padding: 6px 8px 4px; }
+.ws-menu-current { display: flex; align-items: center; gap: 10px; padding: 6px 8px 10px; }
+.ws-menu-current .ws-name { font-weight: 700; font-size: 13.5px; }
+.ws-menu-current .ws-sub { font-size: 11.5px; color: var(--muted); }
+.ws-menu-divider { height: 1px; background: var(--line-2); margin: 4px 0; }
+.ws-menu-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  background: transparent; border: none; box-shadow: none; cursor: pointer;
+  padding: 10px 8px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--ink-2);
+}
+.ws-menu-item:hover { background: var(--surface-2); color: var(--ink); }
+.ws-menu-item span { font-size: 15px; }
 
 .nav-item {
   display: flex; align-items: center; gap: 11px;

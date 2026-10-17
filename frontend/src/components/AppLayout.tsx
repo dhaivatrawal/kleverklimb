@@ -15,11 +15,18 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const { theme, toggle } = useTheme();
   const nav = useNavigate();
   const [navOpen, setNavOpen] = useState(false);
+  const [wsMenuOpen, setWsMenuOpen] = useState(false);
 
   function handleLogout() {
     logout();
     clear();
     nav("/login");
+  }
+
+  function switchWorkspace() {
+    setWsMenuOpen(false);
+    clear();
+    nav("/onboarding");
   }
 
   return (
@@ -43,22 +50,45 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </div>
 
         <div className="section-label">Workspace</div>
-        <div
-          className="ws-switcher"
-          onClick={() => {
-            clear();
-            nav("/onboarding");
-          }}
-          title="Switch workspace"
-        >
-          <div className="ws-avatar">
-            {workspace ? initials(workspace.brand_name) : "?"}
-          </div>
-          <div style={{ flex: 1 }}>
-            <div className="ws-name">{workspace?.brand_name ?? "No workspace"}</div>
-            <div className="ws-sub">{workspace?.category ?? "—"}</div>
-          </div>
-          <span className="muted">⌄</span>
+        <div className="ws-switcher-wrap">
+          <button
+            className="ws-switcher"
+            onClick={() => setWsMenuOpen((o) => !o)}
+            title="Workspace options"
+            aria-expanded={wsMenuOpen}
+          >
+            <div className="ws-avatar">
+              {workspace ? initials(workspace.brand_name) : "?"}
+            </div>
+            <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+              <div className="ws-name">{workspace?.brand_name ?? "No workspace"}</div>
+              <div className="ws-sub">{workspace?.category ?? "—"}</div>
+            </div>
+            <span className="ws-caret" style={{ transform: wsMenuOpen ? "rotate(180deg)" : "none" }}>⌄</span>
+          </button>
+
+          {wsMenuOpen && (
+            <>
+              <div className="ws-menu-backdrop" onClick={() => setWsMenuOpen(false)} />
+              <div className="ws-menu">
+                <div className="ws-menu-label">Current workspace</div>
+                <div className="ws-menu-current">
+                  <div className="ws-avatar sm">{workspace ? initials(workspace.brand_name) : "?"}</div>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="ws-name">{workspace?.brand_name ?? "—"}</div>
+                    <div className="ws-sub">{workspace?.company_name ?? ""}</div>
+                  </div>
+                </div>
+                <div className="ws-menu-divider" />
+                <button className="ws-menu-item" onClick={switchWorkspace}>
+                  <span>🔄</span> Switch workspace
+                </button>
+                <button className="ws-menu-item" onClick={switchWorkspace}>
+                  <span>➕</span> Create new workspace
+                </button>
+              </div>
+            </>
+          )}
         </div>
 
         <NavLink to="/dashboard" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`} onClick={() => setNavOpen(false)}>
