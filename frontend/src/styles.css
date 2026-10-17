@@ -844,3 +844,52 @@ button:focus-visible { outline: 2px solid rgba(58,107,255,0.5); outline-offset: 
   .compliance-hero h1 { font-size: 26px; }
   .ce-stat { flex: 1 1 40%; min-width: 0; }
 }
+
+/* ---------- Desktop top bar + account menu ---------- */
+.topbar {
+  display: flex; align-items: center; justify-content: flex-end;
+  padding: 16px 34px 0; max-width: 1000px; margin: 0 auto; width: 100%;
+}
+.topbar-spacer { flex: 1; }
+.account-wrap { position: relative; }
+.account-btn {
+  display: flex; align-items: center; gap: 9px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px 6px 6px;
+  cursor: pointer; box-shadow: var(--shadow-sm); font-weight: 600; font-size: 13.5px; color: var(--ink);
+  transition: border-color .15s, box-shadow .15s;
+}
+.account-btn:hover { border-color: var(--brand); box-shadow: var(--shadow); }
+.account-ava {
+  width: 30px; height: 30px; border-radius: 50%; background: var(--grad-accent); color: #fff;
+  display: grid; place-items: center; font-weight: 800; font-size: 12.5px; flex: 0 0 auto;
+}
+.account-ava.lg { width: 42px; height: 42px; font-size: 15px; }
+.account-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.account-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; width: 260px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg); padding: 10px; animation: fadeUp .16s ease both;
+}
+.account-menu-head { display: flex; gap: 12px; align-items: center; padding: 6px 6px 10px; }
+.am-name { font-weight: 700; font-size: 14px; }
+.am-email { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-plan { display: inline-block; margin-top: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--brand-ink); background: var(--brand-soft); padding: 2px 8px; border-radius: 999px; }
+.ws-menu-item.danger { color: var(--danger); }
+.ws-menu-item.danger:hover { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); }
+
+/* Mobile account button in the mobile top bar */
+.account-btn.mobile-acct { display: none; padding: 3px; border-radius: 50%; }
+.mobile-acct-menu-wrap { display: none; }
+
+/* Hide the desktop top bar on mobile — the mobile-topbar handles it there. */
+@media (max-width: 880px) {
+  .topbar { display: none; }
+  .account-btn.mobile-acct { display: inline-flex; }
+  .mobile-acct-menu-wrap { display: block; }
+  .mobile-acct-menu-wrap .account-menu { position: fixed; top: 60px; right: 12px; z-index: 50; }
+}
+@media (min-width: 881px) {
+  /* The mobile account menu block never shows on desktop. */
+  .mobile-acct-menu-wrap { display: none !important; }
+}

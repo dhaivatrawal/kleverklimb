@@ -16,6 +16,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const nav = useNavigate();
   const [navOpen, setNavOpen] = useState(false);
   const [wsMenuOpen, setWsMenuOpen] = useState(false);
+  const [acctOpen, setAcctOpen] = useState(false);
 
   function handleLogout() {
     logout();
@@ -38,8 +39,42 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <span className="mark">▲</span>
           <span className="word">Klever<span>Klimb</span></span>
         </div>
-        <button className="lp-icon-btn" onClick={toggle} aria-label="Toggle theme">{theme === "dark" ? "🌙" : "☀️"}</button>
+        <button
+          className="account-btn mobile-acct"
+          onClick={() => setAcctOpen((o) => !o)}
+          aria-label="Account"
+        >
+          <span className="account-ava">
+            {user?.full_name ? initials(user.full_name) : (user?.email?.[0]?.toUpperCase() ?? "KK")}
+          </span>
+        </button>
       </div>
+
+      {/* Account menu for mobile (anchored under the mobile top bar) */}
+      {acctOpen && (
+        <div className="mobile-acct-menu-wrap">
+          <div className="ws-menu-backdrop" onClick={() => setAcctOpen(false)} />
+          <div className="account-menu">
+            <div className="account-menu-head">
+              <div className="account-ava lg">
+                {user?.full_name ? initials(user.full_name) : (user?.email?.[0]?.toUpperCase() ?? "KK")}
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <div className="am-name">{user?.full_name || "Account"}</div>
+                <div className="am-email">{user?.email}</div>
+                <span className="am-plan">{user?.is_admin ? "Admin · Free plan" : "Free plan"}</span>
+              </div>
+            </div>
+            <div className="ws-menu-divider" />
+            <button className="ws-menu-item" onClick={() => { setAcctOpen(false); toggle(); }}>
+              <span>{theme === "dark" ? "☀️" : "🌙"}</span> {theme === "dark" ? "Light mode" : "Dark mode"}
+            </button>
+            <button className="ws-menu-item danger" onClick={handleLogout}>
+              <span>⎋</span> Sign out
+            </button>
+          </div>
+        </div>
+      )}
 
       {navOpen && <div className="nav-backdrop" onClick={() => setNavOpen(false)} />}
 
@@ -130,28 +165,55 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </span>
           <span className="tt-label">{theme === "dark" ? "Dark mode" : "Light mode"}</span>
         </button>
-
-
-        <div className="user-card">
-          <div className="avatar">{user?.full_name ? initials(user.full_name) : (user?.email?.[0]?.toUpperCase() ?? "KK")}</div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="u-name" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
-              {user?.full_name || user?.email || "KleverKlimb"}
-            </div>
-            <div className="u-plan">{user?.is_admin ? "Admin · Free plan" : "Free plan"}</div>
-          </div>
-          <button
-            className="ghost mini"
-            onClick={handleLogout}
-            title="Sign out"
-            style={{ whiteSpace: "nowrap" }}
-          >
-            Sign out
-          </button>
-        </div>
       </aside>
 
-      <main className="main">{children}</main>
+      <main className="main">
+        {/* Desktop top bar with the account menu in the top-right */}
+        <div className="topbar">
+          <div className="topbar-spacer" />
+          <div className="account-wrap">
+            <button
+              className="account-btn"
+              onClick={() => setAcctOpen((o) => !o)}
+              aria-expanded={acctOpen}
+              title="Account"
+            >
+              <span className="account-ava">
+                {user?.full_name ? initials(user.full_name) : (user?.email?.[0]?.toUpperCase() ?? "KK")}
+              </span>
+              <span className="account-name">{user?.full_name || user?.email?.split("@")[0] || "Account"}</span>
+              <span className="ws-caret" style={{ transform: acctOpen ? "rotate(180deg)" : "none" }}>⌄</span>
+            </button>
+
+            {acctOpen && (
+              <>
+                <div className="ws-menu-backdrop" onClick={() => setAcctOpen(false)} />
+                <div className="account-menu">
+                  <div className="account-menu-head">
+                    <div className="account-ava lg">
+                      {user?.full_name ? initials(user.full_name) : (user?.email?.[0]?.toUpperCase() ?? "KK")}
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <div className="am-name">{user?.full_name || "Account"}</div>
+                      <div className="am-email">{user?.email}</div>
+                      <span className="am-plan">{user?.is_admin ? "Admin · Free plan" : "Free plan"}</span>
+                    </div>
+                  </div>
+                  <div className="ws-menu-divider" />
+                  <button className="ws-menu-item" onClick={() => { setAcctOpen(false); toggle(); }}>
+                    <span>{theme === "dark" ? "☀️" : "🌙"}</span> {theme === "dark" ? "Light mode" : "Dark mode"}
+                  </button>
+                  <button className="ws-menu-item danger" onClick={handleLogout}>
+                    <span>⎋</span> Sign out
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {children}
+      </main>
     </div>
   );
 }
