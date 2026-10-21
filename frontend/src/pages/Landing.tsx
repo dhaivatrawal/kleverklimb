@@ -40,6 +40,8 @@ export default function Landing() {
         </SafeBoundary>
       </div>
 
+      {/* all content sits above the fixed galaxy backdrop */}
+      <div className="lp3-content">
       {/* nav */}
       <header className="lp3-nav">
         <div className="lp3-logo">Klever<span>Klimb</span></div>
@@ -63,6 +65,7 @@ export default function Landing() {
         <div className="lp3-logo sm">Klever<span>Klimb</span></div>
         <span>UK compliance-first listing engine</span>
       </footer>
+      </div>
     </div>
   );
 }

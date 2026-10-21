@@ -1054,21 +1054,23 @@ button:focus-visible { outline: 2px solid rgba(58,107,255,0.5); outline-offset: 
 /* ============================================================
    Landing v3 — scroll-driven, Framer Motion powered
    ============================================================ */
-.lp3 { position: relative; overflow-x: clip; }
-/* Deep-space backdrop so the galaxy reads premium regardless of app theme. */
-.lp3 { background:
-    radial-gradient(1200px 700px at 50% -10%, #1a1740 0%, rgba(10,8,24,0) 60%),
-    linear-gradient(180deg, #0a0818 0%, #0c0a1c 100%);
-  color: #eef1f6; min-height: 100vh;
-}
+/* Content is TRANSPARENT so the fixed galaxy canvas behind it shows through. */
+.lp3 { position: relative; overflow-x: clip; color: #eef1f6; min-height: 100vh; background: transparent; z-index: 0; }
 
 /* top scroll progress bar */
 .lp3-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; transform-origin: 0%; background: linear-gradient(90deg, #8b7bff, #06b6d4); z-index: 100; }
 
-/* animated backdrop */
-.lp3-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.scene3d { position: fixed; inset: 0; opacity: 1; }
+/* animated backdrop: deep-space colour UNDER the galaxy, both fixed behind content */
+.lp3-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, #1a1740 0%, rgba(10,8,24,0) 60%),
+    linear-gradient(180deg, #0a0818 0%, #0c0a1c 100%);
+}
+.scene3d { position: fixed; inset: 0; opacity: 1; z-index: 1; }
 .scene3d canvas { display: block; }
+/* content layer above the fixed galaxy backdrop */
+.lp3-content { position: relative; z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .scene3d { display: none; } }
 @media (max-width: 560px) { .scene3d { opacity: 0.7; } }
 
