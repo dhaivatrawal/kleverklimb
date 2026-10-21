@@ -20,6 +20,16 @@ function makeCanvas(w = 512, h = 256) {
   return c;
 }
 
+// Fallback flat-colour texture if 2D canvas is unavailable for any reason.
+function flatTexture(color: string): THREE.Texture {
+  const c = makeCanvas(2, 2);
+  const ctx = c.getContext("2d");
+  if (ctx) { ctx.fillStyle = color; ctx.fillRect(0, 0, 2, 2); }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 // Simple value-noise field for organic detail.
 function noise2(x: number, y: number, seed: number) {
   const n = Math.sin(x * 12.9898 + y * 78.233 + seed * 37.719) * 43758.5453;
@@ -28,7 +38,8 @@ function noise2(x: number, y: number, seed: number) {
 
 function gasGiantTexture(bands: [number, string][], seed: number): THREE.Texture {
   const c = makeCanvas(512, 256);
-  const ctx = c.getContext("2d")!;
+  const ctx = c.getContext("2d");
+  if (!ctx) return flatTexture(bands[0]?.[1] ?? "#888");
   // horizontal bands
   for (let y = 0; y < 256; y++) {
     const t = y / 256;
@@ -61,7 +72,8 @@ function gasGiantTexture(bands: [number, string][], seed: number): THREE.Texture
 
 function rockyTexture(base: string, spot: string, seed: number): THREE.Texture {
   const c = makeCanvas(512, 256);
-  const ctx = c.getContext("2d")!;
+  const ctx = c.getContext("2d");
+  if (!ctx) return flatTexture(base);
   ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 256);
   // mottled continents / craters
   for (let i = 0; i < 1400; i++) {
@@ -82,7 +94,8 @@ function rockyTexture(base: string, spot: string, seed: number): THREE.Texture {
 
 function cloudTexture(seed: number): THREE.Texture {
   const c = makeCanvas(512, 256);
-  const ctx = c.getContext("2d")!;
+  const ctx = c.getContext("2d");
+  if (!ctx) return flatTexture("rgba(255,255,255,0)");
   ctx.clearRect(0, 0, 512, 256);
   for (let i = 0; i < 300; i++) {
     const x = Math.random() * 512, y = Math.random() * 256;
@@ -99,10 +112,13 @@ function cloudTexture(seed: number): THREE.Texture {
   return tex;
 }
 
-/* ---------- Spiral galaxy ---------- */
+/* ---------- Spiral galaxy (geometry built imperatively — robust) ---------- */
 function Galaxy() {
   const ref = useRef<THREE.Points>(null);
-  const { positions, colors } = useMemo(() => {
+
+  // Build the BufferGeometry in code rather than via <bufferAttribute args=…>,
+  // which is version-fragile in R3F and was failing silently.
+  const geometry = useMemo(() => {
     const COUNT = 9000, ARMS = 4, RADIUS = 9, SPIN = 1.1, RANDOMNESS = 0.5, RAND_POWER = 2.6;
     const inside = new THREE.Color("#a99bff");
     const outside = new THREE.Color("#22d3ee");
@@ -122,18 +138,21 @@ function Galaxy() {
       const mixed = inside.clone().lerp(outside, radius / RADIUS);
       col[i3] = mixed.r; col[i3 + 1] = mixed.g; col[i3 + 2] = mixed.b;
     }
-    return { positions: pos, colors: col };
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    return g;
   }, []);
+
+  const material = useMemo(() => new THREE.PointsMaterial({
+    size: 0.055, sizeAttenuation: true, depthWrite: false,
+    vertexColors: true, transparent: true, opacity: 0.95,
+    blending: THREE.AdditiveBlending,
+  }), []);
+
   useFrame((_, dt) => { if (ref.current) ref.current.rotation.y += dt * 0.04; });
-  return (
-    <points ref={ref} rotation={[Math.PI * 0.28, 0, 0]}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-        <bufferAttribute attach="attributes-color" args={[colors, 3]} />
-      </bufferGeometry>
-      <pointsMaterial size={0.055} sizeAttenuation depthWrite={false} vertexColors transparent opacity={0.95} blending={THREE.AdditiveBlending} />
-    </points>
-  );
+
+  return <points ref={ref} geometry={geometry} material={material} rotation={[Math.PI * 0.28, 0, 0]} />;
 }
 
 /* ---------- A textured, orbiting planet ---------- */
