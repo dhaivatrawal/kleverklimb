@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Lottie from "lottie-react";
+import shieldCheck from "../assets/shield-check.json";
 import { useTheme } from "../ThemeContext";
 
 /** Reveal-on-scroll: adds .in when the element enters the viewport. */
@@ -124,7 +126,11 @@ function VerificationDemo() {
   }, [shown]);
 
   return (
-    <div className="lp2-demo">
+    <div className="lp2-demo-wrap">
+      <div className="lp2-shield-badge" aria-hidden>
+        <Lottie animationData={shieldCheck} loop autoplay />
+      </div>
+      <div className="lp2-demo">
       <div className="lp2-demo-head">
         <span className="d r" /><span className="d a" /><span className="d g" />
         <span className="lp2-demo-title">Claim verification</span>
@@ -149,6 +155,7 @@ function VerificationDemo() {
       </div>
       <div className="lp2-demo-foot">
         <span>🔒 Publishing gated until claims verify</span>
+      </div>
       </div>
     </div>
   );

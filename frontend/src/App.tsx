@@ -2,10 +2,14 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./AuthContext";
 import { ThemeProvider } from "./ThemeContext";
 import { WorkspaceProvider, useWorkspace } from "./WorkspaceContext";
+import { lazy, Suspense } from "react";
 import AppLayout from "./components/AppLayout";
-import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Onboarding from "./pages/Onboarding";
+
+// Landing (with the Lottie animation bundle) is lazy-loaded so its weight only
+// loads for logged-out visitors, not the whole app.
+const Landing = lazy(() => import("./pages/Landing"));
 import Dashboard from "./pages/Dashboard";
 import ListingList from "./pages/ListingList";
 import ListingWizard from "./pages/ListingWizard";
@@ -55,7 +59,11 @@ function Root() {
   const { workspace } = useWorkspace();
   if (loading) return <div className="center-screen">Loading…</div>;
   // Logged-out visitors see the public landing page (benefits before login).
-  if (!user) return <Landing />;
+  if (!user) return (
+    <Suspense fallback={<div className="center-screen">Loading…</div>}>
+      <Landing />
+    </Suspense>
+  );
   return <Navigate to={workspace ? "/dashboard" : "/onboarding"} replace />;
 }
 

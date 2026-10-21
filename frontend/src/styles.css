@@ -938,7 +938,14 @@ button:focus-visible { outline: 2px solid rgba(58,107,255,0.5); outline-offset: 
 .lp2-cta { display: flex; gap: 12px; flex-wrap: wrap; animation: fadeUp .5s ease .15s both; }
 
 /* Hero demo card */
-.lp2-demo { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-lg); overflow: hidden; animation: floatCard 6s ease-in-out infinite; }
+.lp2-demo-wrap { position: relative; animation: floatCard 6s ease-in-out infinite; }
+.lp2-demo { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-lg); overflow: hidden; }
+.lp2-shield-badge {
+  position: absolute; top: -34px; right: -26px; width: 92px; height: 92px; z-index: 3;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 50%;
+  box-shadow: var(--shadow-lg); padding: 10px; animation: floatCard 5s ease-in-out infinite reverse;
+}
+@media (max-width: 560px) { .lp2-shield-badge { width: 70px; height: 70px; top: -24px; right: -8px; } }
 @keyframes floatCard { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 .lp2-demo-head { display: flex; align-items: center; gap: 7px; padding: 14px 16px; border-bottom: 1px solid var(--line-2); background: var(--surface-2); }
 .lp2-demo-head .d { width: 10px; height: 10px; border-radius: 50%; }
@@ -1025,7 +1032,7 @@ button:focus-visible { outline: 2px solid rgba(58,107,255,0.5); outline-offset: 
   .lp2-hero { grid-template-columns: 1fr; gap: 32px; text-align: center; padding: 30px 0; }
   .lp2-hero-copy > p { margin-left: auto; margin-right: auto; }
   .lp2-cta { justify-content: center; }
-  .lp2-demo { order: -1; max-width: 420px; margin: 0 auto; }
+  .lp2-demo-wrap { order: -1; max-width: 420px; margin: 0 auto; }
   .lp2-stats { grid-template-columns: 1fr; }
   .lp2-feat-grid { grid-template-columns: repeat(2, 1fr); }
   .lp2-strip { justify-content: center; }
