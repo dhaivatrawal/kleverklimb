@@ -7,8 +7,8 @@ import AppLayout from "./components/AppLayout";
 import Login from "./pages/Login";
 import Onboarding from "./pages/Onboarding";
 
-// Landing (with the Lottie animation bundle) is lazy-loaded so its weight only
-// loads for logged-out visitors, not the whole app.
+// Landing (with Framer Motion scroll animations) is lazy-loaded so its weight
+// only loads for logged-out visitors, not the whole app.
 const Landing = lazy(() => import("./pages/Landing"));
 import Dashboard from "./pages/Dashboard";
 import ListingList from "./pages/ListingList";

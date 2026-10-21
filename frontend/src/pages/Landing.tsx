@@ -1,232 +1,278 @@
-import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Lottie from "lottie-react";
-import shieldCheck from "../assets/shield-check.json";
 import { useTheme } from "../ThemeContext";
+import {
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useMotionValue,
+  useInView,
+} from "framer-motion";
+import { useRef, useState, useEffect } from "react";
 
-/** Reveal-on-scroll: adds .in when the element enters the viewport. */
-function useReveal<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("in")),
-      { threshold: 0.18 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return ref;
-}
-
-/** Count-up number animation (for the accuracy stat). */
-function useCountUp(target: number, run: boolean, ms = 1400) {
-  const [v, setV] = useState(0);
-  useEffect(() => {
-    if (!run) return;
-    let raf = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / ms);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setV(target * eased);
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [run, target, ms]);
-  return v;
-}
+/* ------------------------------------------------------------------ */
+/*  Crazy scroll-driven landing (Framer Motion + Tailwind, Vite-safe) */
+/* ------------------------------------------------------------------ */
 
 export default function Landing() {
   const nav = useNavigate();
   const { theme, toggle } = useTheme();
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 });
 
   return (
-    <div className="lp2">
-      <div className="lp2-aurora" aria-hidden />
+    <div className="lp3">
+      {/* top scroll-progress bar */}
+      <motion.div className="lp3-progress" style={{ scaleX: progress }} />
 
-      {/* Nav */}
-      <header className="lp2-nav">
-        <div className="lp2-logo">Klever<span>Klimb</span></div>
-        <div className="lp2-nav-actions">
-          <button className="lp2-ghost" onClick={toggle} aria-label="Toggle theme">
+      {/* animated backdrop */}
+      <div className="lp3-bg" aria-hidden>
+        <div className="lp3-grid" />
+        <div className="lp3-aurora" />
+      </div>
+
+      {/* nav */}
+      <header className="lp3-nav">
+        <div className="lp3-logo">Klever<span>Klimb</span></div>
+        <div className="lp3-nav-actions">
+          <button className="lp3-ghost" onClick={toggle} aria-label="Toggle theme">
             {theme === "dark" ? "🌙" : "☀️"}
           </button>
-          <button className="lp2-ghost" onClick={() => nav("/login")}>Sign in</button>
-          <button className="lp2-primary sm" onClick={() => nav("/login")}>Get started</button>
+          <button className="lp3-ghost" onClick={() => nav("/login")}>Sign in</button>
+          <button className="lp3-primary sm" onClick={() => nav("/login")}>Get started</button>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="lp2-hero">
-        <div className="lp2-hero-copy">
-          <span className="lp2-pill">🛡 Compliance-first</span>
-          <h1>
-            List fast.<br /><span className="lp2-grad">Stay compliant.</span>
-          </h1>
-          <p>AI listings for UK marketplaces that verify every claim against real evidence.</p>
-          <div className="lp2-cta">
-            <button className="lp2-primary" onClick={() => nav("/login")}>Start free</button>
-            <button className="lp2-ghost lg" onClick={() => nav("/login")}>See it live ↗</button>
-          </div>
-        </div>
-        <VerificationDemo />
-      </section>
+      <Hero onStart={() => nav("/login")} />
+      <MarqueeStrip />
+      <StickyVerify />
+      <StatsSection />
+      <TiltFeatures />
+      <FinalCTA onStart={() => nav("/login")} />
 
-      {/* Logos / marketplaces strip */}
-      <div className="lp2-strip">
-        <span>Built for</span>
-        {["Amazon", "Etsy", "eBay", "Shopify", "OnBuy", "TikTok Shop"].map((m) => (
-          <span key={m} className="lp2-chip">{m}</span>
-        ))}
-      </div>
-
-      {/* Stat band — data viz, minimal text */}
-      <StatBand />
-
-      {/* How it works — animated flow */}
-      <FlowSection />
-
-      {/* Feature grid — short labels */}
-      <FeatureGrid />
-
-      {/* Final CTA */}
-      <section className="lp2-final">
-        <h2>Ready to list with confidence?</h2>
-        <button className="lp2-primary lg" onClick={() => nav("/login")}>Get started free</button>
-        <span className="lp2-note">No card required</span>
-      </section>
-
-      <footer className="lp2-footer">
-        <div className="lp2-logo sm">Klever<span>Klimb</span></div>
+      <footer className="lp3-footer">
+        <div className="lp3-logo sm">Klever<span>Klimb</span></div>
         <span>UK compliance-first listing engine</span>
       </footer>
     </div>
   );
 }
 
-/* ---- Animated hero: claims resolve from "checking" to a verdict ---- */
-function VerificationDemo() {
-  const CLAIMS = [
-    { text: "UKCA certified", verdict: "ok", label: "Verified", meta: "Matched to certificate" },
-    { text: "Clinically proven", verdict: "warn", label: "Review", meta: "Partial evidence" },
-    { text: "Suitable for ages 3+", verdict: "bad", label: "Blocked", meta: "No evidence" },
-  ] as const;
-  const [shown, setShown] = useState(0);
+/* ---------------- Hero with cursor spotlight ---------------- */
+function Hero({ onStart }: { onStart: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const mx = useMotionValue(50);
+  const my = useMotionValue(50);
 
-  useEffect(() => {
-    if (shown >= CLAIMS.length) {
-      const reset = setTimeout(() => setShown(0), 3200);
-      return () => clearTimeout(reset);
-    }
-    const t = setTimeout(() => setShown((s) => s + 1), 900);
-    return () => clearTimeout(t);
-  }, [shown]);
+  function onMove(e: React.MouseEvent) {
+    const r = ref.current?.getBoundingClientRect();
+    if (!r) return;
+    mx.set(((e.clientX - r.left) / r.width) * 100);
+    my.set(((e.clientY - r.top) / r.height) * 100);
+  }
+
+  const spotlight = useTransform([mx, my], ([x, y]) =>
+    `radial-gradient(600px circle at ${x}% ${y}%, rgba(111,183,56,0.18), transparent 60%)`
+  );
 
   return (
-    <div className="lp2-demo-wrap">
-      <div className="lp2-shield-badge" aria-hidden>
-        <Lottie animationData={shieldCheck} loop autoplay />
-      </div>
-      <div className="lp2-demo">
-      <div className="lp2-demo-head">
-        <span className="d r" /><span className="d a" /><span className="d g" />
-        <span className="lp2-demo-title">Claim verification</span>
-        <span className="lp2-live"><span className="lp2-live-dot" />live</span>
-      </div>
-      <div className="lp2-demo-body">
-        {CLAIMS.map((c, i) => {
-          const revealed = i < shown;
-          return (
-            <div key={c.text} className={`lp2-claim ${revealed ? `show ${c.verdict}` : "checking"}`}>
-              <span className="lp2-claim-ic">
-                {!revealed ? <span className="lp2-spin" /> : c.verdict === "ok" ? "✓" : c.verdict === "warn" ? "!" : "✕"}
-              </span>
-              <div className="lp2-claim-main">
-                <strong>"{c.text}"</strong>
-                <span>{revealed ? c.meta : "Checking evidence…"}</span>
-              </div>
-              {revealed && <span className={`lp2-verdict ${c.verdict}`}>{c.label}</span>}
-            </div>
-          );
-        })}
-      </div>
-      <div className="lp2-demo-foot">
-        <span>🔒 Publishing gated until claims verify</span>
-      </div>
+    <section ref={ref} onMouseMove={onMove} className="lp3-hero">
+      <motion.div className="lp3-spotlight" style={{ background: spotlight as unknown as string }} aria-hidden />
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+        className="lp3-hero-inner"
+      >
+        <motion.span
+          className="lp3-pill"
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.1 }}
+        >
+          🛡 Compliance-first · UK marketplaces
+        </motion.span>
+
+        <h1 className="lp3-title">
+          {"List fast.".split("").map((c, i) => (
+            <motion.span key={`a${i}`} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.03 }}>
+              {c === " " ? "\u00A0" : c}
+            </motion.span>
+          ))}
+          <br />
+          <span className="lp3-grad">
+            {"Stay compliant.".split("").map((c, i) => (
+              <motion.span key={`b${i}`} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 + i * 0.03 }}>
+                {c === " " ? "\u00A0" : c}
+              </motion.span>
+            ))}
+          </span>
+        </h1>
+
+        <motion.p
+          className="lp3-sub"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.9 }}
+        >
+          AI listings that verify every claim against real evidence.
+        </motion.p>
+
+        <motion.div
+          className="lp3-cta"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.05 }}
+        >
+          <button className="lp3-primary" onClick={onStart}>Start free</button>
+          <button className="lp3-ghost lg" onClick={onStart}>See it live ↓</button>
+        </motion.div>
+
+        <motion.div
+          className="lp3-scrollhint"
+          animate={{ y: [0, 8, 0] }}
+          transition={{ repeat: Infinity, duration: 1.6 }}
+        >
+          ↓ scroll
+        </motion.div>
+      </motion.div>
+    </section>
+  );
+}
+
+/* ---------------- Infinite marquee of marketplaces ---------------- */
+function MarqueeStrip() {
+  const items = ["Amazon", "Etsy", "eBay", "Shopify", "OnBuy", "TikTok Shop", "Not on the High Street"];
+  const row = [...items, ...items];
+  return (
+    <div className="lp3-marquee">
+      <span className="lp3-marquee-label">Built for</span>
+      <div className="lp3-marquee-mask">
+        <motion.div
+          className="lp3-marquee-track"
+          animate={{ x: ["0%", "-50%"] }}
+          transition={{ repeat: Infinity, ease: "linear", duration: 22 }}
+        >
+          {row.map((m, i) => <span className="lp3-chip" key={i}>{m}</span>)}
+        </motion.div>
       </div>
     </div>
   );
 }
 
-/* ---- Stat band with count-up + animated bars ---- */
-function StatBand() {
-  const ref = useReveal<HTMLDivElement>();
-  const [run, setRun] = useState(false);
+/* ---------------- Sticky scroll-telling verification ---------------- */
+function StickyVerify() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+
+  const claims = [
+    { text: "UKCA certified", verdict: "ok", label: "Verified", meta: "Matched to certificate" },
+    { text: "Clinically proven", verdict: "warn", label: "Review", meta: "Partial evidence" },
+    { text: "Suitable for ages 3+", verdict: "bad", label: "Blocked", meta: "No evidence" },
+  ] as const;
+
+  const [active, setActive] = useState(0);
+  const isMobile = typeof window !== "undefined" && window.matchMedia("(max-width: 900px)").matches;
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver((e) => e[0].isIntersecting && setRun(true), { threshold: 0.4 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ref]);
-  const acc = useCountUp(96.97, run);
+    if (isMobile) { setActive(claims.length); return; }  // reveal all; no sticky on mobile
+    return scrollYProgress.on("change", (v) => {
+      setActive(Math.min(claims.length, Math.floor(v * (claims.length + 0.4))));
+    });
+  }, [scrollYProgress, isMobile]);
 
   return (
-    <section className="lp2-stats reveal" ref={ref}>
-      <div className="lp2-stat">
-        <div className="lp2-stat-num">{acc.toFixed(2)}<span>%</span></div>
-        <div className="lp2-stat-lab">Claim-check accuracy</div>
-        <div className="lp2-ring" style={{ ["--p" as string]: `${run ? 97 : 0}` }} />
-      </div>
-      <div className="lp2-stat">
-        <div className="lp2-stat-num">3</div>
-        <div className="lp2-stat-lab">Verdicts: verified · review · blocked</div>
-        <div className="lp2-minibars">
-          <span style={{ height: run ? "70%" : 0, background: "#6fb738" }} />
-          <span style={{ height: run ? "45%" : 0, background: "#d7a13a" }} />
-          <span style={{ height: run ? "28%" : 0, background: "#e5533c" }} />
+    <section ref={ref} className="lp3-sticky">
+      <div className="lp3-sticky-inner">
+        <div className="lp3-sticky-copy">
+          <span className="lp3-eyebrow">The engine</span>
+          <h2>Every claim, checked<br />before it ships.</h2>
+          <p>Scroll to watch the verification decide each claim from real evidence.</p>
+          <div className="lp3-sticky-dots">
+            {claims.map((_, i) => (
+              <span key={i} className={`lp3-dot ${i < active ? "on" : ""}`} />
+            ))}
+          </div>
+        </div>
+        <div className="lp3-sticky-card">
+          <div className="lp3-card-head">
+            <span className="d r" /><span className="d a" /><span className="d g" />
+            <span className="lp3-card-title">Claim verification</span>
+          </div>
+          <div className="lp3-card-body">
+            {claims.map((c, i) => {
+              const revealed = i < active;
+              return (
+                <motion.div
+                  key={c.text}
+                  className={`lp3-claim ${revealed ? `show ${c.verdict}` : ""}`}
+                  animate={{ opacity: revealed ? 1 : 0.35, scale: revealed ? 1 : 0.98 }}
+                  transition={{ type: "spring", stiffness: 200, damping: 22 }}
+                >
+                  <span className="lp3-claim-ic">
+                    {revealed ? (c.verdict === "ok" ? "✓" : c.verdict === "warn" ? "!" : "✕") : i + 1}
+                  </span>
+                  <div className="lp3-claim-main">
+                    <strong>"{c.text}"</strong>
+                    <span>{revealed ? c.meta : "Waiting…"}</span>
+                  </div>
+                  {revealed && <span className={`lp3-verdict ${c.verdict}`}>{c.label}</span>}
+                </motion.div>
+              );
+            })}
+          </div>
+          <div className="lp3-card-foot">🔒 Publishing gated until claims verify</div>
         </div>
       </div>
-      <div className="lp2-stat">
-        <div className="lp2-stat-num">0</div>
-        <div className="lp2-stat-lab">Unverifiable claims published</div>
-        <div className="lp2-shield">🛡</div>
-      </div>
     </section>
   );
 }
 
-/* ---- Animated how-it-works flow ---- */
-function FlowSection() {
-  const ref = useReveal<HTMLDivElement>();
-  const steps = [
-    { ic: "📄", t: "Upload evidence" },
-    { ic: "✨", t: "Generate listing" },
-    { ic: "🛡", t: "Verify claims" },
-    { ic: "🚀", t: "Publish safely" },
-  ];
+/* ---------------- Count-up stats ---------------- */
+function StatsSection() {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.4 });
   return (
-    <section className="lp2-flow reveal" ref={ref}>
-      <h2 className="lp2-h2">From evidence to published listing</h2>
-      <div className="lp2-flow-track">
-        {steps.map((s, i) => (
-          <div className="lp2-flow-step" key={s.t} style={{ ["--d" as string]: `${i * 120}ms` }}>
-            <div className="lp2-flow-ic">{s.ic}</div>
-            <span>{s.t}</span>
-            {i < steps.length - 1 && <div className="lp2-flow-arrow">→</div>}
-          </div>
-        ))}
-      </div>
+    <section ref={ref} className="lp3-stats">
+      <CountStat run={inView} to={96.97} decimals={2} suffix="%" label="Claim-check accuracy" />
+      <CountStat run={inView} to={0} label="Unverifiable claims published" shield />
+      <CountStat run={inView} to={6} label="Marketplaces supported" />
+      <CountStat run={inView} to={70} label="Automated tests passing" />
     </section>
   );
 }
 
-/* ---- Feature grid, minimal text ---- */
-function FeatureGrid() {
-  const ref = useReveal<HTMLDivElement>();
+function CountStat({ run, to, decimals = 0, suffix = "", label, shield }: {
+  run: boolean; to: number; decimals?: number; suffix?: string; label: string; shield?: boolean;
+}) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (!run) return;
+    let raf = 0; const start = performance.now(); const ms = 1400;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / ms);
+      setV(to * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [run, to]);
+  return (
+    <motion.div
+      className="lp3-stat"
+      initial={{ opacity: 0, y: 24 }}
+      animate={run ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.5 }}
+    >
+      <div className="lp3-stat-num">
+        {shield ? "🛡" : v.toFixed(decimals)}<span>{suffix}</span>
+      </div>
+      <div className="lp3-stat-lab">{label}</div>
+    </motion.div>
+  );
+}
+
+/* ---------------- 3D tilt feature cards ---------------- */
+function TiltFeatures() {
   const feats = [
     { ic: "🛡", t: "Compliance engine", d: "Evidence-verified claims, UK rules." },
     { ic: "✨", t: "AI listings", d: "UK-localised, conversion-focused copy." },
@@ -236,17 +282,75 @@ function FeatureGrid() {
     { ic: "⚖️", t: "Solicitor-reviewed", d: "Rules signed off before use." },
   ];
   return (
-    <section className="lp2-feats reveal" ref={ref}>
-      <h2 className="lp2-h2">Everything to list with confidence</h2>
-      <div className="lp2-feat-grid">
-        {feats.map((f, i) => (
-          <div className="lp2-feat" key={f.t} style={{ ["--d" as string]: `${i * 70}ms` }}>
-            <div className="lp2-feat-ic">{f.ic}</div>
-            <h3>{f.t}</h3>
-            <p>{f.d}</p>
-          </div>
-        ))}
+    <section className="lp3-feats">
+      <SectionTitle>Everything to list with confidence</SectionTitle>
+      <div className="lp3-feat-grid">
+        {feats.map((f, i) => <TiltCard key={f.t} {...f} index={i} />)}
       </div>
     </section>
+  );
+}
+
+function TiltCard({ ic, t, d, index }: { ic: string; t: string; d: string; index: number }) {
+  const rx = useMotionValue(0);
+  const ry = useMotionValue(0);
+  const srx = useSpring(rx, { stiffness: 300, damping: 20 });
+  const sry = useSpring(ry, { stiffness: 300, damping: 20 });
+
+  function onMove(e: React.MouseEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    ry.set(px * 14);
+    rx.set(-py * 14);
+  }
+  function reset() { rx.set(0); ry.set(0); }
+
+  return (
+    <motion.div
+      className="lp3-feat"
+      onMouseMove={onMove}
+      onMouseLeave={reset}
+      style={{ rotateX: srx, rotateY: sry, transformPerspective: 800 }}
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ delay: index * 0.06 }}
+    >
+      <div className="lp3-feat-ic">{ic}</div>
+      <h3>{t}</h3>
+      <p>{d}</p>
+    </motion.div>
+  );
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.h2
+      className="lp3-h2"
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.6 }}
+      transition={{ duration: 0.5 }}
+    >
+      {children}
+    </motion.h2>
+  );
+}
+
+/* ---------------- Final CTA ---------------- */
+function FinalCTA({ onStart }: { onStart: () => void }) {
+  return (
+    <motion.section
+      className="lp3-final"
+      initial={{ opacity: 0, scale: 0.96 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, amount: 0.5 }}
+      transition={{ duration: 0.6 }}
+    >
+      <h2>Ready to list with confidence?</h2>
+      <button className="lp3-primary lg" onClick={onStart}>Get started free</button>
+      <span className="lp3-note">No card required</span>
+    </motion.section>
   );
 }
