@@ -1,179 +1,245 @@
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../ThemeContext";
 
-/**
- * Public marketing landing page (shown before login). Leads with the
- * compliance-verification engine — the core innovation — then the supporting
- * features. Fully responsive.
- */
+/** Reveal-on-scroll: adds .in when the element enters the viewport. */
+function useReveal<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("in")),
+      { threshold: 0.18 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return ref;
+}
+
+/** Count-up number animation (for the accuracy stat). */
+function useCountUp(target: number, run: boolean, ms = 1400) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (!run) return;
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / ms);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setV(target * eased);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [run, target, ms]);
+  return v;
+}
+
 export default function Landing() {
   const nav = useNavigate();
   const { theme, toggle } = useTheme();
 
   return (
-    <div className="lp">
-      {/* Top nav */}
-      <header className="lp-nav">
-        <div className="lp-logo">Klever<span>Klimb</span></div>
-        <nav className="lp-nav-links">
-          <a href="#compliance">Compliance engine</a>
-          <a href="#features">Features</a>
-          <a href="#how">How it works</a>
-        </nav>
-        <div className="lp-nav-actions">
-          <button className="lp-icon-btn" onClick={toggle} title="Toggle theme" aria-label="Toggle theme">
+    <div className="lp2">
+      <div className="lp2-aurora" aria-hidden />
+
+      {/* Nav */}
+      <header className="lp2-nav">
+        <div className="lp2-logo">Klever<span>Klimb</span></div>
+        <div className="lp2-nav-actions">
+          <button className="lp2-ghost" onClick={toggle} aria-label="Toggle theme">
             {theme === "dark" ? "🌙" : "☀️"}
           </button>
-          <button className="ghost" onClick={() => nav("/login")}>Sign in</button>
-          <button onClick={() => nav("/login")}>Get started</button>
+          <button className="lp2-ghost" onClick={() => nav("/login")}>Sign in</button>
+          <button className="lp2-primary sm" onClick={() => nav("/login")}>Get started</button>
         </div>
       </header>
 
-      {/* Hero — compliance-first */}
-      <section className="lp-hero">
-        <div className="lp-hero-text">
-          <span className="lp-badge">🛡 UK compliance-first listing engine</span>
+      {/* Hero */}
+      <section className="lp2-hero">
+        <div className="lp2-hero-copy">
+          <span className="lp2-pill">🛡 Compliance-first</span>
           <h1>
-            Sell with confidence.<br />
-            <span className="lp-grad">Every claim, verified.</span>
+            List fast.<br /><span className="lp2-grad">Stay compliant.</span>
           </h1>
-          <p className="lp-sub">
-            KleverKlimb writes high-converting product listings for UK marketplaces — and
-            won't let you publish a safety, certification or health claim you can't back up.
-            Evidence-linked verification keeps every listing compliant by design.
-          </p>
-          <div className="lp-cta">
-            <button className="lp-cta-primary" onClick={() => nav("/login")}>Start free →</button>
-            <a className="lp-cta-secondary" href="#compliance">See the compliance engine</a>
-          </div>
-          <div className="lp-trust">
-            <span>✓ Evidence-verified claims</span>
-            <span>✓ Solicitor-reviewed UK rules</span>
-            <span>✓ No credit card needed</span>
+          <p>AI listings for UK marketplaces that verify every claim against real evidence.</p>
+          <div className="lp2-cta">
+            <button className="lp2-primary" onClick={() => nav("/login")}>Start free</button>
+            <button className="lp2-ghost lg" onClick={() => nav("/login")}>See it live ↗</button>
           </div>
         </div>
-
-        {/* Hero visual — a compliance verdict mock */}
-        <div className="lp-hero-visual">
-          <div className="lp-mock">
-            <div className="lp-mock-head">
-              <span className="lp-dot r" /><span className="lp-dot a" /><span className="lp-dot g" />
-              <span className="lp-mock-title">Claim verification</span>
-            </div>
-            <div className="lp-claim ok">
-              <span className="lp-claim-ic">✓</span>
-              <div><strong>"UKCA certified"</strong><div className="lp-claim-meta">Supported · matched to uploaded certificate</div></div>
-              <span className="lp-tag g">Supported</span>
-            </div>
-            <div className="lp-claim warn">
-              <span className="lp-claim-ic">!</span>
-              <div><strong>"Clinically proven"</strong><div className="lp-claim-meta">Needs confirmation · partial evidence</div></div>
-              <span className="lp-tag a">Review</span>
-            </div>
-            <div className="lp-claim bad">
-              <span className="lp-claim-ic">✕</span>
-              <div><strong>"Suitable for ages 3+"</strong><div className="lp-claim-meta">Unsupported · blocks publishing</div></div>
-              <span className="lp-tag r">Blocked</span>
-            </div>
-            <div className="lp-mock-foot">🔒 Publishing blocked until risk claims are verified</div>
-          </div>
-        </div>
+        <VerificationDemo />
       </section>
 
-      {/* Compliance engine — the highlighted core */}
-      <section className="lp-section lp-compliance" id="compliance">
-        <div className="lp-section-head">
-          <span className="lp-eyebrow">The core innovation</span>
-          <h2>The UK compliance engine</h2>
-          <p>
-            Most AI tools happily invent certifications and safety claims. KleverKlimb is
-            built the opposite way — a deterministic verification layer decides what you're
-            allowed to say, grounded in real evidence and solicitor-reviewed UK rules.
-          </p>
-        </div>
-        <div className="lp-pillars">
-          <div className="lp-pillar">
-            <div className="lp-pillar-ic">📄</div>
-            <h3>Evidence-linked</h3>
-            <p>Upload certificates and test reports. AI extracts the facts; only confirmed, unexpired evidence can back a claim.</p>
-          </div>
-          <div className="lp-pillar">
-            <div className="lp-pillar-ic">⚖️</div>
-            <h3>Deterministic gating</h3>
-            <p>A pure, auditable rule — not a language model — decides each claim's status and blocks publishing of unverifiable risk claims.</p>
-          </div>
-          <div className="lp-pillar">
-            <div className="lp-pillar-ic">👩‍⚖️</div>
-            <h3>Solicitor-reviewed</h3>
-            <p>Every UK compliance rule is held for solicitor sign-off before it reaches sellers. Nothing shown is unreviewed guesswork.</p>
-          </div>
-          <div className="lp-pillar">
-            <div className="lp-pillar-ic">🎯</div>
-            <h3>96.97% accuracy</h3>
-            <p>Measured on a labelled evaluation set, the claim-verification decision logic is reproducible and independently testable.</p>
-          </div>
-        </div>
-      </section>
+      {/* Logos / marketplaces strip */}
+      <div className="lp2-strip">
+        <span>Built for</span>
+        {["Amazon", "Etsy", "eBay", "Shopify", "OnBuy", "TikTok Shop"].map((m) => (
+          <span key={m} className="lp2-chip">{m}</span>
+        ))}
+      </div>
 
-      {/* Supporting features */}
-      <section className="lp-section" id="features">
-        <div className="lp-section-head">
-          <span className="lp-eyebrow">Everything else, included</span>
-          <h2>A full listing workspace</h2>
-        </div>
-        <div className="lp-features">
-          <FeatureCard icon="✨" title="AI listing generation" text="UK-localised titles, bullets, descriptions and keywords for Amazon, Etsy, eBay, Shopify and more — grounded in your evidence." />
-          <FeatureCard icon="📊" title="Competitor analysis" text="Quality & AI-readiness scores, market gaps, competitor weaknesses and pricing strategy." />
-          <FeatureCard icon="🤖" title="AI visibility (GEO)" text="See how often AI assistants recommend your brand for buyer questions — and track it over time." />
-          <FeatureCard icon="📈" title="Cross-seller learning" text="Learns what listing changes actually drive sales across opted-in sellers, and feeds it back into generation." />
-        </div>
-      </section>
+      {/* Stat band — data viz, minimal text */}
+      <StatBand />
 
-      {/* How it works */}
-      <section className="lp-section lp-how" id="how">
-        <div className="lp-section-head">
-          <span className="lp-eyebrow">How it works</span>
-          <h2>From evidence to published listing</h2>
-        </div>
-        <div className="lp-steps">
-          <LpStep n={1} title="Upload evidence" text="Add certificates, test reports or declarations of conformity." />
-          <LpStep n={2} title="Generate listing" text="AI writes a compliant, conversion-focused listing grounded in your evidence." />
-          <LpStep n={3} title="Verify claims" text="Each claim is matched to evidence and marked supported, review, or blocked." />
-          <LpStep n={4} title="Publish safely" text="Risk claims without evidence are blocked until fixed — compliant by design." />
-        </div>
-      </section>
+      {/* How it works — animated flow */}
+      <FlowSection />
+
+      {/* Feature grid — short labels */}
+      <FeatureGrid />
 
       {/* Final CTA */}
-      <section className="lp-final">
-        <h2>Start selling compliantly today.</h2>
-        <p>Create your workspace in under a minute. No credit card required.</p>
-        <button className="lp-cta-primary lg" onClick={() => nav("/login")}>Get started free →</button>
+      <section className="lp2-final">
+        <h2>Ready to list with confidence?</h2>
+        <button className="lp2-primary lg" onClick={() => nav("/login")}>Get started free</button>
+        <span className="lp2-note">No card required</span>
       </section>
 
-      <footer className="lp-footer">
-        <div className="lp-logo">Klever<span>Klimb</span></div>
-        <span className="muted">UK compliance-first AI listing engine</span>
+      <footer className="lp2-footer">
+        <div className="lp2-logo sm">Klever<span>Klimb</span></div>
+        <span>UK compliance-first listing engine</span>
       </footer>
     </div>
   );
 }
 
-function FeatureCard({ icon, title, text }: { icon: string; title: string; text: string }) {
+/* ---- Animated hero: claims resolve from "checking" to a verdict ---- */
+function VerificationDemo() {
+  const CLAIMS = [
+    { text: "UKCA certified", verdict: "ok", label: "Verified", meta: "Matched to certificate" },
+    { text: "Clinically proven", verdict: "warn", label: "Review", meta: "Partial evidence" },
+    { text: "Suitable for ages 3+", verdict: "bad", label: "Blocked", meta: "No evidence" },
+  ] as const;
+  const [shown, setShown] = useState(0);
+
+  useEffect(() => {
+    if (shown >= CLAIMS.length) {
+      const reset = setTimeout(() => setShown(0), 3200);
+      return () => clearTimeout(reset);
+    }
+    const t = setTimeout(() => setShown((s) => s + 1), 900);
+    return () => clearTimeout(t);
+  }, [shown]);
+
   return (
-    <div className="lp-feature">
-      <div className="lp-feature-ic">{icon}</div>
-      <h3>{title}</h3>
-      <p>{text}</p>
+    <div className="lp2-demo">
+      <div className="lp2-demo-head">
+        <span className="d r" /><span className="d a" /><span className="d g" />
+        <span className="lp2-demo-title">Claim verification</span>
+        <span className="lp2-live"><span className="lp2-live-dot" />live</span>
+      </div>
+      <div className="lp2-demo-body">
+        {CLAIMS.map((c, i) => {
+          const revealed = i < shown;
+          return (
+            <div key={c.text} className={`lp2-claim ${revealed ? `show ${c.verdict}` : "checking"}`}>
+              <span className="lp2-claim-ic">
+                {!revealed ? <span className="lp2-spin" /> : c.verdict === "ok" ? "✓" : c.verdict === "warn" ? "!" : "✕"}
+              </span>
+              <div className="lp2-claim-main">
+                <strong>"{c.text}"</strong>
+                <span>{revealed ? c.meta : "Checking evidence…"}</span>
+              </div>
+              {revealed && <span className={`lp2-verdict ${c.verdict}`}>{c.label}</span>}
+            </div>
+          );
+        })}
+      </div>
+      <div className="lp2-demo-foot">
+        <span>🔒 Publishing gated until claims verify</span>
+      </div>
     </div>
   );
 }
 
-function LpStep({ n, title, text }: { n: number; title: string; text: string }) {
+/* ---- Stat band with count-up + animated bars ---- */
+function StatBand() {
+  const ref = useReveal<HTMLDivElement>();
+  const [run, setRun] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver((e) => e[0].isIntersecting && setRun(true), { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+  const acc = useCountUp(96.97, run);
+
   return (
-    <div className="lp-step">
-      <div className="lp-step-n">{n}</div>
-      <h3>{title}</h3>
-      <p>{text}</p>
-    </div>
+    <section className="lp2-stats reveal" ref={ref}>
+      <div className="lp2-stat">
+        <div className="lp2-stat-num">{acc.toFixed(2)}<span>%</span></div>
+        <div className="lp2-stat-lab">Claim-check accuracy</div>
+        <div className="lp2-ring" style={{ ["--p" as string]: `${run ? 97 : 0}` }} />
+      </div>
+      <div className="lp2-stat">
+        <div className="lp2-stat-num">3</div>
+        <div className="lp2-stat-lab">Verdicts: verified · review · blocked</div>
+        <div className="lp2-minibars">
+          <span style={{ height: run ? "70%" : 0, background: "#6fb738" }} />
+          <span style={{ height: run ? "45%" : 0, background: "#d7a13a" }} />
+          <span style={{ height: run ? "28%" : 0, background: "#e5533c" }} />
+        </div>
+      </div>
+      <div className="lp2-stat">
+        <div className="lp2-stat-num">0</div>
+        <div className="lp2-stat-lab">Unverifiable claims published</div>
+        <div className="lp2-shield">🛡</div>
+      </div>
+    </section>
+  );
+}
+
+/* ---- Animated how-it-works flow ---- */
+function FlowSection() {
+  const ref = useReveal<HTMLDivElement>();
+  const steps = [
+    { ic: "📄", t: "Upload evidence" },
+    { ic: "✨", t: "Generate listing" },
+    { ic: "🛡", t: "Verify claims" },
+    { ic: "🚀", t: "Publish safely" },
+  ];
+  return (
+    <section className="lp2-flow reveal" ref={ref}>
+      <h2 className="lp2-h2">From evidence to published listing</h2>
+      <div className="lp2-flow-track">
+        {steps.map((s, i) => (
+          <div className="lp2-flow-step" key={s.t} style={{ ["--d" as string]: `${i * 120}ms` }}>
+            <div className="lp2-flow-ic">{s.ic}</div>
+            <span>{s.t}</span>
+            {i < steps.length - 1 && <div className="lp2-flow-arrow">→</div>}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---- Feature grid, minimal text ---- */
+function FeatureGrid() {
+  const ref = useReveal<HTMLDivElement>();
+  const feats = [
+    { ic: "🛡", t: "Compliance engine", d: "Evidence-verified claims, UK rules." },
+    { ic: "✨", t: "AI listings", d: "UK-localised, conversion-focused copy." },
+    { ic: "📊", t: "Competitor analysis", d: "Scores, gaps, pricing moves." },
+    { ic: "🤖", t: "AI visibility", d: "How often AI recommends your brand." },
+    { ic: "📈", t: "What's working", d: "Learns what drives your sales." },
+    { ic: "⚖️", t: "Solicitor-reviewed", d: "Rules signed off before use." },
+  ];
+  return (
+    <section className="lp2-feats reveal" ref={ref}>
+      <h2 className="lp2-h2">Everything to list with confidence</h2>
+      <div className="lp2-feat-grid">
+        {feats.map((f, i) => (
+          <div className="lp2-feat" key={f.t} style={{ ["--d" as string]: `${i * 70}ms` }}>
+            <div className="lp2-feat-ic">{f.ic}</div>
+            <h3>{f.t}</h3>
+            <p>{f.d}</p>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
