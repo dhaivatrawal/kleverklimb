@@ -1,370 +1,195 @@
 import { useNavigate } from "react-router-dom";
-import { useTheme } from "../ThemeContext";
+import MarketingLayout from "../components/MarketingLayout";
+import { DistributionDonut, ProgressRow } from "../components/Charts";
 import {
-  motion,
-  useScroll,
-  useSpring,
-  useTransform,
-  useMotionValue,
-  useInView,
-} from "framer-motion";
-import { useRef, useState, useEffect, lazy, Suspense } from "react";
-import SafeBoundary from "../components/SafeBoundary";
-
-// 3D WebGL background, lazy-loaded so Three.js only downloads on the landing.
-const Scene3D = lazy(() => import("../components/Scene3D"));
-
-/* ------------------------------------------------------------------ */
-/*  Crazy scroll-driven landing (Framer Motion + Tailwind, Vite-safe) */
-/* ------------------------------------------------------------------ */
+  IShield, ISparkle, IChart, IRobot, ITrend, IScale, ICheck, IDoc, IGlobe, IArrow,
+} from "../components/Icons";
 
 export default function Landing() {
   const nav = useNavigate();
-  const { theme, toggle } = useTheme();
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 });
-
   return (
-    <div className="lp3">
-      {/* top scroll-progress bar */}
-      <motion.div className="lp3-progress" style={{ scaleX: progress }} />
-
-      {/* animated backdrop: 3D scene + grid + aurora glow */}
-      <div className="lp3-bg" aria-hidden>
-        <div className="lp3-grid" />
-        <div className="lp3-aurora" />
-        <SafeBoundary>
-          <Suspense fallback={null}>
-            <Scene3D />
-          </Suspense>
-        </SafeBoundary>
-      </div>
-
-      {/* all content sits above the fixed galaxy backdrop */}
-      <div className="lp3-content">
-      {/* nav */}
-      <header className="lp3-nav">
-        <div className="lp3-logo">Klever<span>Klimb</span></div>
-        <div className="lp3-nav-actions">
-          <button className="lp3-ghost" onClick={toggle} aria-label="Toggle theme">
-            {theme === "dark" ? "🌙" : "☀️"}
-          </button>
-          <button className="lp3-ghost" onClick={() => nav("/login")}>Sign in</button>
-          <button className="lp3-primary sm" onClick={() => nav("/login")}>Get started</button>
+    <MarketingLayout>
+      {/* Hero */}
+      <section className="mk-hero">
+        <div className="mk-hero-text">
+          <span className="mk-eyebrow"><IShield size={15} /> UK compliance-first</span>
+          <h1>
+            List fast.<br />
+            <span className="mk-accent-text">Stay compliant.</span>
+          </h1>
+          <p className="mk-lead">
+            KleverKlimb writes AI product listings for UK marketplaces and verifies every
+            safety, certification and health claim against real evidence before you publish.
+          </p>
+          <div className="mk-hero-cta">
+            <button className="mk-btn solid lg" onClick={() => nav("/login")}>
+              Start free <IArrow size={16} />
+            </button>
+            <button className="mk-btn ghost lg" onClick={() => nav("/services")}>
+              Explore services
+            </button>
+          </div>
+          <div className="mk-hero-trust">
+            <span><ICheck size={15} /> Evidence-verified claims</span>
+            <span><ICheck size={15} /> Solicitor-reviewed rules</span>
+            <span><ICheck size={15} /> No card required</span>
+          </div>
         </div>
-      </header>
 
-      <Hero onStart={() => nav("/login")} />
-      <MarqueeStrip />
-      <StickyVerify />
-      <StatsSection />
-      <TiltFeatures />
-      <FinalCTA onStart={() => nav("/login")} />
+        {/* Hero stat card with a real donut */}
+        <div className="mk-hero-card">
+          <div className="mk-hero-card-head">
+            <span>Claim verification</span>
+            <span className="mk-badge-ok"><ICheck size={13} /> Live</span>
+          </div>
+          <div className="mk-hero-card-body">
+            <DistributionDonut
+              size={150}
+              centerValue="97%"
+              centerLabel="accuracy"
+              segments={[
+                { label: "Verified", value: 62, color: "#7a1f2b" },
+                { label: "Review", value: 24, color: "#a8803a" },
+                { label: "Blocked", value: 14, color: "#1a1a1a" },
+              ]}
+            />
+            <div className="mk-hero-legend">
+              <LegendRow c="#7a1f2b" k="Verified" v="matched to evidence" />
+              <LegendRow c="#a8803a" k="Review" v="partial evidence" />
+              <LegendRow c="#1a1a1a" k="Blocked" v="no evidence" />
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <footer className="lp3-footer">
-        <div className="lp3-logo sm">Klever<span>Klimb</span></div>
-        <span>UK compliance-first listing engine</span>
-      </footer>
-      </div>
-    </div>
-  );
-}
-
-/* ---------------- Hero with cursor spotlight ---------------- */
-function Hero({ onStart }: { onStart: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const mx = useMotionValue(50);
-  const my = useMotionValue(50);
-
-  function onMove(e: React.MouseEvent) {
-    const r = ref.current?.getBoundingClientRect();
-    if (!r) return;
-    mx.set(((e.clientX - r.left) / r.width) * 100);
-    my.set(((e.clientY - r.top) / r.height) * 100);
-  }
-
-  // Single-value useTransform reading both motion values (the multi-value
-  // array signature isn't supported in framer-motion v14 and crashes at runtime).
-  const spotlight = useTransform(mx, (x) =>
-    `radial-gradient(600px circle at ${x}% ${my.get()}%, rgba(139,123,255,0.20), transparent 60%)`
-  );
-
-  return (
-    <section ref={ref} onMouseMove={onMove} className="lp3-hero">
-      <motion.div className="lp3-spotlight" style={{ background: spotlight }} aria-hidden />
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-        className="lp3-hero-inner"
-      >
-        <motion.span
-          className="lp3-pill"
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.1 }}
-        >
-          🛡 Compliance-first · UK marketplaces
-        </motion.span>
-
-        <h1 className="lp3-title">
-          {"List fast.".split("").map((c, i) => (
-            <motion.span key={`a${i}`} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.03 }}>
-              {c === " " ? "\u00A0" : c}
-            </motion.span>
+      {/* Marketplaces */}
+      <section className="mk-logos">
+        <span className="mk-logos-label">Built for UK marketplaces</span>
+        <div className="mk-logos-row">
+          {["Amazon", "Etsy", "eBay", "Shopify", "OnBuy", "TikTok Shop"].map((m) => (
+            <span key={m} className="mk-logo-chip">{m}</span>
           ))}
-          <br />
-          <span className="lp3-grad">
-            {"Stay compliant.".split("").map((c, i) => (
-              <motion.span key={`b${i}`} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 + i * 0.03 }}>
-                {c === " " ? "\u00A0" : c}
-              </motion.span>
-            ))}
-          </span>
-        </h1>
+        </div>
+      </section>
 
-        <motion.p
-          className="lp3-sub"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.9 }}
-        >
-          AI listings that verify every claim against real evidence.
-        </motion.p>
+      {/* KPI band */}
+      <section className="mk-section mk-kpis">
+        <KPI big="96.97%" small="Claim-check accuracy" />
+        <KPI big="0" small="Unverifiable claims published" />
+        <KPI big="6+" small="Marketplaces supported" />
+        <KPI big="70" small="Automated tests passing" />
+      </section>
 
-        <motion.div
-          className="lp3-cta"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.05 }}
-        >
-          <button className="lp3-primary" onClick={onStart}>Start free</button>
-          <button className="lp3-ghost lg" onClick={onStart}>See it live ↓</button>
-        </motion.div>
+      {/* What we do — feature cards with icons */}
+      <section className="mk-section">
+        <SectionHead
+          kicker="What we do"
+          title="A complete, compliant listing workspace"
+          sub="Everything to write, verify and publish listings that hold up to UK scrutiny."
+        />
+        <div className="mk-grid-3">
+          <Feature icon={<IShield />} title="Compliance engine" text="Evidence-linked verification decides what you can claim, grounded in solicitor-reviewed UK rules." />
+          <Feature icon={<ISparkle />} title="AI listing generation" text="UK-localised titles, bullets, descriptions and keywords, grounded in your product evidence." />
+          <Feature icon={<IChart />} title="Competitor analysis" text="Quality and AI-readiness scores, market gaps, weaknesses and pricing strategy." />
+          <Feature icon={<IRobot />} title="AI visibility (GEO)" text="See how often AI assistants recommend your brand for buyer questions, tracked over time." />
+          <Feature icon={<ITrend />} title="Outcome learning" text="Learns which listing changes drive sales across opted-in sellers and feeds it back in." />
+          <Feature icon={<IScale />} title="Solicitor-reviewed" text="Every compliance rule is signed off by a solicitor before it reaches sellers." />
+        </div>
+      </section>
 
-        <motion.div
-          className="lp3-scrollhint"
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 1.6 }}
-        >
-          ↓ scroll
-        </motion.div>
-      </motion.div>
-    </section>
+      {/* Compliance engine spotlight with progress bars (data viz) */}
+      <section className="mk-section mk-split">
+        <div>
+          <SectionHead
+            kicker="The core engine"
+            title="Compliant by design"
+            sub="A deterministic verification layer decides every claim's status. Not a guess from a language model."
+            left
+          />
+          <ul className="mk-ticks">
+            <li><ICheck size={16} /> Upload certificates and test reports as evidence</li>
+            <li><ICheck size={16} /> Only confirmed, unexpired evidence can back a claim</li>
+            <li><ICheck size={16} /> Risk claims without evidence are blocked from publishing</li>
+            <li><ICheck size={16} /> Every UK rule held for solicitor sign-off</li>
+          </ul>
+        </div>
+        <div className="mk-card mk-pad">
+          <h4 className="mk-card-title">Claim coverage for a sample listing</h4>
+          <div style={{ marginTop: 14 }}>
+            <ProgressRow label="Certification" value={100} suffix="% verified" color="#7a1f2b" />
+            <ProgressRow label="Safety" value={100} suffix="% verified" color="#7a1f2b" />
+            <ProgressRow label="Health / cosmetic" value={55} suffix="% review" color="#a8803a" />
+            <ProgressRow label="Environmental" value={20} suffix="% blocked" color="#1a1a1a" />
+          </div>
+          <p className="mk-fineprint">Illustrative. Real coverage is computed from your uploaded evidence.</p>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="mk-section">
+        <SectionHead kicker="How it works" title="From evidence to published listing" />
+        <div className="mk-steps">
+          <Step n="01" icon={<IDoc />} t="Upload evidence" d="Add certificates, test reports and declarations of conformity." />
+          <Step n="02" icon={<ISparkle />} t="Generate listing" d="AI writes compliant, conversion-focused copy grounded in your evidence." />
+          <Step n="03" icon={<IShield />} t="Verify claims" d="Each claim is matched to evidence and marked verified, review or blocked." />
+          <Step n="04" icon={<IGlobe />} t="Publish safely" d="Unverifiable risk claims are blocked until fixed." />
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="mk-cta">
+        <h2>Ready to list with confidence?</h2>
+        <p>Create your workspace in under a minute.</p>
+        <button className="mk-btn solid lg light" onClick={() => nav("/login")}>
+          Get started free <IArrow size={16} />
+        </button>
+      </section>
+    </MarketingLayout>
   );
 }
 
-/* ---------------- Infinite marquee of marketplaces ---------------- */
-function MarqueeStrip() {
-  const items = ["Amazon", "Etsy", "eBay", "Shopify", "OnBuy", "TikTok Shop", "Not on the High Street"];
-  const row = [...items, ...items];
+/* ---- small building blocks ---- */
+function LegendRow({ c, k, v }: { c: string; k: string; v: string }) {
   return (
-    <div className="lp3-marquee">
-      <span className="lp3-marquee-label">Built for</span>
-      <div className="lp3-marquee-mask">
-        <motion.div
-          className="lp3-marquee-track"
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ repeat: Infinity, ease: "linear", duration: 22 }}
-        >
-          {row.map((m, i) => <span className="lp3-chip" key={i}>{m}</span>)}
-        </motion.div>
-      </div>
+    <div className="mk-legend-row">
+      <span className="mk-dot" style={{ background: c }} />
+      <strong>{k}</strong>
+      <span className="mk-muted">{v}</span>
     </div>
   );
 }
-
-/* ---------------- Sticky scroll-telling verification ---------------- */
-function StickyVerify() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-
-  const claims = [
-    { text: "UKCA certified", verdict: "ok", label: "Verified", meta: "Matched to certificate" },
-    { text: "Clinically proven", verdict: "warn", label: "Review", meta: "Partial evidence" },
-    { text: "Suitable for ages 3+", verdict: "bad", label: "Blocked", meta: "No evidence" },
-  ] as const;
-
-  const [active, setActive] = useState(0);
-  const isMobile = typeof window !== "undefined" && window.matchMedia("(max-width: 900px)").matches;
-  useEffect(() => {
-    if (isMobile) { setActive(claims.length); return; }  // reveal all; no sticky on mobile
-    return scrollYProgress.on("change", (v) => {
-      setActive(Math.min(claims.length, Math.floor(v * (claims.length + 0.4))));
-    });
-  }, [scrollYProgress, isMobile]);
-
+function KPI({ big, small }: { big: string; small: string }) {
   return (
-    <section ref={ref} className="lp3-sticky">
-      <div className="lp3-sticky-inner">
-        <div className="lp3-sticky-copy">
-          <span className="lp3-eyebrow">The engine</span>
-          <h2>Every claim, checked<br />before it ships.</h2>
-          <p>Scroll to watch the verification decide each claim from real evidence.</p>
-          <div className="lp3-sticky-dots">
-            {claims.map((_, i) => (
-              <span key={i} className={`lp3-dot ${i < active ? "on" : ""}`} />
-            ))}
-          </div>
-        </div>
-        <div className="lp3-sticky-card">
-          <div className="lp3-card-head">
-            <span className="d r" /><span className="d a" /><span className="d g" />
-            <span className="lp3-card-title">Claim verification</span>
-          </div>
-          <div className="lp3-card-body">
-            {claims.map((c, i) => {
-              const revealed = i < active;
-              return (
-                <motion.div
-                  key={c.text}
-                  className={`lp3-claim ${revealed ? `show ${c.verdict}` : ""}`}
-                  animate={{ opacity: revealed ? 1 : 0.35, scale: revealed ? 1 : 0.98 }}
-                  transition={{ type: "spring", stiffness: 200, damping: 22 }}
-                >
-                  <span className="lp3-claim-ic">
-                    {revealed ? (c.verdict === "ok" ? "✓" : c.verdict === "warn" ? "!" : "✕") : i + 1}
-                  </span>
-                  <div className="lp3-claim-main">
-                    <strong>"{c.text}"</strong>
-                    <span>{revealed ? c.meta : "Waiting…"}</span>
-                  </div>
-                  {revealed && <span className={`lp3-verdict ${c.verdict}`}>{c.label}</span>}
-                </motion.div>
-              );
-            })}
-          </div>
-          <div className="lp3-card-foot">🔒 Publishing gated until claims verify</div>
-        </div>
-      </div>
-    </section>
+    <div className="mk-kpi">
+      <div className="mk-kpi-big">{big}</div>
+      <div className="mk-kpi-small">{small}</div>
+    </div>
   );
 }
-
-/* ---------------- Count-up stats ---------------- */
-function StatsSection() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.4 });
+function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   return (
-    <section ref={ref} className="lp3-stats">
-      <CountStat run={inView} to={96.97} decimals={2} suffix="%" label="Claim-check accuracy" />
-      <CountStat run={inView} to={0} label="Unverifiable claims published" shield />
-      <CountStat run={inView} to={6} label="Marketplaces supported" />
-      <CountStat run={inView} to={70} label="Automated tests passing" />
-    </section>
+    <div className="mk-card mk-feature">
+      <div className="mk-feature-ic">{icon}</div>
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </div>
   );
 }
-
-function CountStat({ run, to, decimals = 0, suffix = "", label, shield }: {
-  run: boolean; to: number; decimals?: number; suffix?: string; label: string; shield?: boolean;
-}) {
-  const [v, setV] = useState(0);
-  useEffect(() => {
-    if (!run) return;
-    let raf = 0; const start = performance.now(); const ms = 1400;
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / ms);
-      setV(to * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [run, to]);
+function Step({ n, icon, t, d }: { n: string; icon: React.ReactNode; t: string; d: string }) {
   return (
-    <motion.div
-      className="lp3-stat"
-      initial={{ opacity: 0, y: 24 }}
-      animate={run ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5 }}
-    >
-      <div className="lp3-stat-num">
-        {shield ? "🛡" : v.toFixed(decimals)}<span>{suffix}</span>
-      </div>
-      <div className="lp3-stat-lab">{label}</div>
-    </motion.div>
-  );
-}
-
-/* ---------------- 3D tilt feature cards ---------------- */
-function TiltFeatures() {
-  const feats = [
-    { ic: "🛡", t: "Compliance engine", d: "Evidence-verified claims, UK rules." },
-    { ic: "✨", t: "AI listings", d: "UK-localised, conversion-focused copy." },
-    { ic: "📊", t: "Competitor analysis", d: "Scores, gaps, pricing moves." },
-    { ic: "🤖", t: "AI visibility", d: "How often AI recommends your brand." },
-    { ic: "📈", t: "What's working", d: "Learns what drives your sales." },
-    { ic: "⚖️", t: "Solicitor-reviewed", d: "Rules signed off before use." },
-  ];
-  return (
-    <section className="lp3-feats">
-      <SectionTitle>Everything to list with confidence</SectionTitle>
-      <div className="lp3-feat-grid">
-        {feats.map((f, i) => <TiltCard key={f.t} {...f} index={i} />)}
-      </div>
-    </section>
-  );
-}
-
-function TiltCard({ ic, t, d, index }: { ic: string; t: string; d: string; index: number }) {
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const srx = useSpring(rx, { stiffness: 300, damping: 20 });
-  const sry = useSpring(ry, { stiffness: 300, damping: 20 });
-
-  function onMove(e: React.MouseEvent<HTMLDivElement>) {
-    const r = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    ry.set(px * 14);
-    rx.set(-py * 14);
-  }
-  function reset() { rx.set(0); ry.set(0); }
-
-  return (
-    <motion.div
-      className="lp3-feat"
-      onMouseMove={onMove}
-      onMouseLeave={reset}
-      style={{ rotateX: srx, rotateY: sry, transformPerspective: 800 }}
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ delay: index * 0.06 }}
-    >
-      <div className="lp3-feat-ic">{ic}</div>
+    <div className="mk-step">
+      <div className="mk-step-top"><span className="mk-step-n">{n}</span><span className="mk-step-ic">{icon}</span></div>
       <h3>{t}</h3>
       <p>{d}</p>
-    </motion.div>
+    </div>
   );
 }
-
-function SectionTitle({ children }: { children: React.ReactNode }) {
+export function SectionHead({ kicker, title, sub, left }: { kicker: string; title: string; sub?: string; left?: boolean }) {
   return (
-    <motion.h2
-      className="lp3-h2"
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.6 }}
-      transition={{ duration: 0.5 }}
-    >
-      {children}
-    </motion.h2>
-  );
-}
-
-/* ---------------- Final CTA ---------------- */
-function FinalCTA({ onStart }: { onStart: () => void }) {
-  return (
-    <motion.section
-      className="lp3-final"
-      initial={{ opacity: 0, scale: 0.96 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true, amount: 0.5 }}
-      transition={{ duration: 0.6 }}
-    >
-      <h2>Ready to list with confidence?</h2>
-      <button className="lp3-primary lg" onClick={onStart}>Get started free</button>
-      <span className="lp3-note">No card required</span>
-    </motion.section>
+    <div className={`mk-head ${left ? "left" : ""}`}>
+      <span className="mk-kicker">{kicker}</span>
+      <h2>{title}</h2>
+      {sub && <p>{sub}</p>}
+    </div>
   );
 }

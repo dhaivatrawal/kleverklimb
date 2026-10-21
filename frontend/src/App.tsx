@@ -7,9 +7,17 @@ import AppLayout from "./components/AppLayout";
 import Login from "./pages/Login";
 import Onboarding from "./pages/Onboarding";
 
-// Landing (with Framer Motion scroll animations) is lazy-loaded so its weight
-// only loads for logged-out visitors, not the whole app.
+// Public marketing pages are lazy-loaded (not needed inside the app).
 const Landing = lazy(() => import("./pages/Landing"));
+const Services = lazy(() => import("./pages/marketing/Services"));
+const About = lazy(() => import("./pages/marketing/About"));
+const Reviews = lazy(() => import("./pages/marketing/Reviews"));
+const FAQs = lazy(() => import("./pages/marketing/FAQs"));
+const Contact = lazy(() => import("./pages/marketing/Contact"));
+
+function Marketing({ children }: { children: JSX.Element }) {
+  return <Suspense fallback={<div className="center-screen">Loading…</div>}>{children}</Suspense>;
+}
 import Dashboard from "./pages/Dashboard";
 import ListingList from "./pages/ListingList";
 import ListingWizard from "./pages/ListingWizard";
@@ -81,6 +89,11 @@ export default function App() {
       <WorkspaceProvider>
         <Routes>
           <Route path="/" element={<Root />} />
+          <Route path="/services" element={<Marketing><Services /></Marketing>} />
+          <Route path="/about" element={<Marketing><About /></Marketing>} />
+          <Route path="/reviews" element={<Marketing><Reviews /></Marketing>} />
+          <Route path="/faqs" element={<Marketing><FAQs /></Marketing>} />
+          <Route path="/contact" element={<Marketing><Contact /></Marketing>} />
           <Route path="/login" element={<Login />} />
           <Route path="/onboarding" element={<OnboardingGate />} />
           <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
