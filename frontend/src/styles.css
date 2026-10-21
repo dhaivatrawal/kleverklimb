@@ -16,21 +16,24 @@
   --line: #e7ebe3;
   --line-2: #eff2ec;
 
-  /* Brand */
-  --brand: #6fb738;
-  --brand-2: #93d64f;
-  --brand-ink: #4d8f28;
-  --brand-soft: #edf7e2;
-  --accent: #3a6bff;
-  --accent-soft: #eaf0ff;
+  /* Brand — indigo / violet with an electric cyan accent */
+  --brand: #6d5efc;
+  --brand-2: #8b7bff;
+  --brand-ink: #5546d6;
+  --brand-soft: #eceafe;
+  --accent: #06b6d4;
+  --accent-soft: #e0f7fb;
   --gold: #d7a13a;
   --warn: #c98416;
   --danger: #e5533c;
+  /* Semantic success stays green (verified state). */
+  --ok: #3ba55d;
+  --ok-soft: #e6f6ec;
 
   /* Gradients */
-  --grad-brand: linear-gradient(135deg, #7ac043 0%, #4d8f28 100%);
-  --grad-hero: linear-gradient(135deg, #12331a 0%, #1f5a2c 55%, #2f7a3a 100%);
-  --grad-accent: linear-gradient(135deg, #3a6bff 0%, #6f8bff 100%);
+  --grad-brand: linear-gradient(135deg, #8b7bff 0%, #6d5efc 50%, #06b6d4 100%);
+  --grad-hero: linear-gradient(135deg, #1a1740 0%, #2b2185 55%, #0e7490 100%);
+  --grad-accent: linear-gradient(135deg, #6d5efc 0%, #06b6d4 100%);
   --grad-sheen: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.5));
 
   /* Radius */
@@ -46,8 +49,8 @@
 
   --sidebar-w: 272px;
 
-  /* Display font: clean Inter stack (no rounded/cartoon display face). */
-  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Display font: Space Grotesk — bold, techy, modern. */
+  --font-display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 /* ---------- Dark theme ---------- */
@@ -68,12 +71,12 @@
   --line: #2a3340;
   --line-2: #222a37;
 
-  --brand: #7ac043;
-  --brand-2: #9fe05a;
-  --brand-ink: #9fe05a;          /* lighter so it reads on dark */
-  --brand-soft: rgba(122,192,67,0.15);
-  --accent: #6f8bff;
-  --accent-soft: rgba(58,107,255,0.16);
+  --brand: #8b7bff;
+  --brand-2: #a99bff;
+  --brand-ink: #a99bff;          /* lighter so it reads on dark */
+  --brand-soft: rgba(139,123,255,0.16);
+  --accent: #22d3ee;
+  --accent-soft: rgba(34,211,238,0.16);
   --gold: #e0b454;
   --warn: #e0b454;
   --danger: #ff6b55;
@@ -1054,10 +1057,15 @@ button:focus-visible { outline: 2px solid rgba(58,107,255,0.5); outline-offset: 
 .lp3 { position: relative; overflow-x: clip; }
 
 /* top scroll progress bar */
-.lp3-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; transform-origin: 0%; background: linear-gradient(90deg, #6fb738, #3a6bff); z-index: 100; }
+.lp3-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; transform-origin: 0%; background: linear-gradient(90deg, #8b7bff, #06b6d4); z-index: 100; }
 
 /* animated backdrop */
 .lp3-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.scene3d { position: absolute; inset: 0; opacity: 0.9; }
+.scene3d canvas { display: block; }
+:root[data-theme="dark"] .scene3d { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .scene3d { display: none; } }
+@media (max-width: 560px) { .scene3d { opacity: 0.55; } }
 .lp3-grid {
   position: absolute; inset: -2px;
   background-image:
@@ -1071,8 +1079,8 @@ button:focus-visible { outline: 2px solid rgba(58,107,255,0.5); outline-offset: 
 .lp3-aurora {
   position: absolute; top: -20%; left: 50%; width: 900px; height: 600px; transform: translateX(-50%);
   background:
-    radial-gradient(400px 300px at 25% 30%, rgba(111,183,56,0.28), transparent 60%),
-    radial-gradient(420px 320px at 75% 20%, rgba(58,107,255,0.22), transparent 60%);
+    radial-gradient(400px 300px at 25% 30%, rgba(139,123,255,0.30), transparent 60%),
+    radial-gradient(420px 320px at 75% 20%, rgba(6,182,212,0.22), transparent 60%);
   filter: blur(40px); animation: aurora-move 16s ease-in-out infinite alternate;
 }
 :root[data-theme="dark"] .lp3-aurora { opacity: 0.55; }
@@ -1098,7 +1106,7 @@ button:focus-visible { outline: 2px solid rgba(58,107,255,0.5); outline-offset: 
 .lp3-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--brand-ink); background: var(--brand-soft); padding: 8px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--brand) 25%, transparent); }
 .lp3-title { font-family: var(--font-display); font-size: clamp(44px, 8vw, 86px); line-height: 1; font-weight: 800; letter-spacing: -0.05em; margin: 22px 0 18px; }
 .lp3-title > span, .lp3-title .lp3-grad > span { display: inline-block; }
-.lp3-grad { background: linear-gradient(100deg, #6fb738, #3a6bff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.lp3-grad { background: linear-gradient(100deg, #8b7bff, #06b6d4); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .lp3-sub { font-size: clamp(16px, 2.4vw, 21px); color: var(--ink-2); margin: 0 auto 30px; max-width: 520px; }
 .lp3-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 .lp3-scrollhint { margin-top: 48px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }

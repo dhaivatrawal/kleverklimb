@@ -8,7 +8,10 @@ import {
   useMotionValue,
   useInView,
 } from "framer-motion";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, lazy, Suspense } from "react";
+
+// 3D WebGL background, lazy-loaded so Three.js only downloads on the landing.
+const Scene3D = lazy(() => import("../components/Scene3D"));
 
 /* ------------------------------------------------------------------ */
 /*  Crazy scroll-driven landing (Framer Motion + Tailwind, Vite-safe) */
@@ -25,10 +28,13 @@ export default function Landing() {
       {/* top scroll-progress bar */}
       <motion.div className="lp3-progress" style={{ scaleX: progress }} />
 
-      {/* animated backdrop */}
+      {/* animated backdrop: 3D scene + grid + aurora glow */}
       <div className="lp3-bg" aria-hidden>
         <div className="lp3-grid" />
         <div className="lp3-aurora" />
+        <Suspense fallback={null}>
+          <Scene3D />
+        </Suspense>
       </div>
 
       {/* nav */}
