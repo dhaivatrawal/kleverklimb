@@ -1055,17 +1055,58 @@ button:focus-visible { outline: 2px solid rgba(58,107,255,0.5); outline-offset: 
    Landing v3 — scroll-driven, Framer Motion powered
    ============================================================ */
 .lp3 { position: relative; overflow-x: clip; }
+/* Deep-space backdrop so the galaxy reads premium regardless of app theme. */
+.lp3 { background:
+    radial-gradient(1200px 700px at 50% -10%, #1a1740 0%, rgba(10,8,24,0) 60%),
+    linear-gradient(180deg, #0a0818 0%, #0c0a1c 100%);
+  color: #eef1f6; min-height: 100vh;
+}
 
 /* top scroll progress bar */
 .lp3-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; transform-origin: 0%; background: linear-gradient(90deg, #8b7bff, #06b6d4); z-index: 100; }
 
 /* animated backdrop */
 .lp3-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.scene3d { position: absolute; inset: 0; opacity: 0.9; }
+.scene3d { position: fixed; inset: 0; opacity: 1; }
 .scene3d canvas { display: block; }
-:root[data-theme="dark"] .scene3d { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .scene3d { display: none; } }
-@media (max-width: 560px) { .scene3d { opacity: 0.55; } }
+@media (max-width: 560px) { .scene3d { opacity: 0.7; } }
+
+/* Landing runs on a forced deep-space backdrop, so re-skin its surfaces to
+   glassy dark panels and light text regardless of the app's light/dark theme. */
+.lp3 { --lp-line: rgba(255,255,255,0.12); }
+.lp3 .lp3-grid {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+}
+.lp3 .lp3-logo { color: #fff; }
+.lp3 .lp3-logo span { color: #a99bff; }
+.lp3 .lp3-ghost { color: #eef1f6; border-color: var(--lp-line); background: rgba(255,255,255,0.04); }
+.lp3 .lp3-ghost:hover { border-color: #8b7bff; background: rgba(139,123,255,0.14); }
+.lp3 .lp3-sub { color: #b7bfcc; }
+.lp3 .lp3-scrollhint, .lp3 .lp3-marquee-label { color: #8a93a3; }
+.lp3 .lp3-chip { background: rgba(255,255,255,0.05); border-color: var(--lp-line); color: #cdd3de; }
+.lp3 .lp3-eyebrow { color: #a99bff; }
+.lp3 .lp3-sticky-copy h2, .lp3 .lp3-h2 { color: #fff; }
+.lp3 .lp3-sticky-copy p { color: #b7bfcc; }
+
+/* Glassy cards on the landing */
+.lp3 .lp3-sticky-card, .lp3 .lp3-stat, .lp3 .lp3-feat {
+  background: rgba(22,20,38,0.6); border: 1px solid var(--lp-line);
+  backdrop-filter: blur(12px); box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+}
+.lp3 .lp3-card-head { background: rgba(255,255,255,0.03); border-color: var(--lp-line); }
+.lp3 .lp3-card-title { color: #9aa0bd; }
+.lp3 .lp3-claim { background: rgba(255,255,255,0.04); }
+.lp3 .lp3-claim-main strong { color: #eef1f6; }
+.lp3 .lp3-card-body .lp3-claim-main span { color: #8a93a3; }
+.lp3 .lp3-stat-num { color: #fff; }
+.lp3 .lp3-stat-lab { color: #9aa0bd; }
+.lp3 .lp3-feat h3 { color: #fff; }
+.lp3 .lp3-feat p { color: #b7bfcc; }
+.lp3 .lp3-feat-ic { background: rgba(139,123,255,0.16); }
+.lp3 .lp3-dot { background: rgba(255,255,255,0.14); }
 .lp3-grid {
   position: absolute; inset: -2px;
   background-image:

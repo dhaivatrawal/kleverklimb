@@ -1,87 +1,150 @@
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, MeshDistortMaterial, Icosahedron, Torus, Points, PointMaterial } from "@react-three/drei";
+import { Stars } from "@react-three/drei";
 import { useRef, useMemo, Suspense } from "react";
 import * as THREE from "three";
 
 /**
- * Animated 3D background (WebGL via React Three Fiber).
- * Floating distorted shapes + a drifting particle field, in the brand palette.
- * Pointer-reactive, lazy-loaded, and purely decorative (aria-hidden).
+ * Premium galaxy background (WebGL via React Three Fiber):
+ *  - a generated spiral galaxy of thousands of coloured stars
+ *  - a deep drei starfield
+ *  - orbiting, self-rotating planets with soft atmosphere glow
+ * Pointer-reactive, lazy-loaded, decorative (aria-hidden).
  */
 
-function Particles() {
+/* ---------- Spiral galaxy particle system ---------- */
+function Galaxy() {
   const ref = useRef<THREE.Points>(null);
-  const positions = useMemo(() => {
-    const n = 900;
-    const arr = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      arr[i * 3] = (Math.random() - 0.5) * 16;
-      arr[i * 3 + 1] = (Math.random() - 0.5) * 12;
-      arr[i * 3 + 2] = (Math.random() - 0.5) * 10;
+
+  const { positions, colors } = useMemo(() => {
+    const COUNT = 9000;
+    const ARMS = 4;
+    const RADIUS = 9;
+    const SPIN = 1.1;
+    const RANDOMNESS = 0.5;
+    const RAND_POWER = 2.6;
+    const inside = new THREE.Color("#a99bff");  // violet core
+    const outside = new THREE.Color("#22d3ee");  // cyan edge
+
+    const pos = new Float32Array(COUNT * 3);
+    const col = new Float32Array(COUNT * 3);
+
+    for (let i = 0; i < COUNT; i++) {
+      const i3 = i * 3;
+      const radius = Math.pow(Math.random(), 0.7) * RADIUS;
+      const armAngle = ((i % ARMS) / ARMS) * Math.PI * 2;
+      const spinAngle = radius * SPIN;
+
+      const rx = Math.pow(Math.random(), RAND_POWER) * (Math.random() < 0.5 ? 1 : -1) * RANDOMNESS * radius;
+      const ry = Math.pow(Math.random(), RAND_POWER) * (Math.random() < 0.5 ? 1 : -1) * RANDOMNESS * radius * 0.4;
+      const rz = Math.pow(Math.random(), RAND_POWER) * (Math.random() < 0.5 ? 1 : -1) * RANDOMNESS * radius;
+
+      pos[i3] = Math.cos(armAngle + spinAngle) * radius + rx;
+      pos[i3 + 1] = ry;
+      pos[i3 + 2] = Math.sin(armAngle + spinAngle) * radius + rz;
+
+      const mixed = inside.clone().lerp(outside, radius / RADIUS);
+      col[i3] = mixed.r; col[i3 + 1] = mixed.g; col[i3 + 2] = mixed.b;
     }
-    return arr;
+    return { positions: pos, colors: col };
   }, []);
+
   useFrame((_, dt) => {
-    if (ref.current) {
-      ref.current.rotation.y += dt * 0.03;
-      ref.current.rotation.x += dt * 0.01;
-    }
+    if (ref.current) ref.current.rotation.y += dt * 0.045;
   });
+
   return (
-    <Points ref={ref} positions={positions} stride={3} frustumCulled={false}>
-      <PointMaterial transparent color="#8b7bff" size={0.035} sizeAttenuation depthWrite={false} opacity={0.7} />
-    </Points>
+    <points ref={ref} rotation={[Math.PI * 0.28, 0, 0]}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+        <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        size={0.055}
+        sizeAttenuation
+        depthWrite={false}
+        vertexColors
+        transparent
+        opacity={0.95}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
   );
 }
 
-function FloatingShapes() {
+/* ---------- A shaded, orbiting planet with atmosphere glow ---------- */
+function Planet({
+  radius, color, emissive, orbit, speed, tilt, startAngle, y = 0, ring,
+}: {
+  radius: number; color: string; emissive: string; orbit: number; speed: number;
+  tilt: number; startAngle: number; y?: number; ring?: boolean;
+}) {
   const group = useRef<THREE.Group>(null);
+  const mesh = useRef<THREE.Mesh>(null);
   useFrame((state) => {
-    if (group.current) {
-      // gentle pointer parallax
-      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, state.pointer.x * 0.3, 0.03);
-      group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, -state.pointer.y * 0.2, 0.03);
-    }
+    const t = state.clock.elapsedTime * speed + startAngle;
+    if (group.current) group.current.position.set(Math.cos(t) * orbit, y + Math.sin(t) * orbit * 0.25, Math.sin(t) * orbit);
+    if (mesh.current) mesh.current.rotation.y += 0.004;
   });
   return (
     <group ref={group}>
-      <Float speed={1.4} rotationIntensity={1.1} floatIntensity={1.6}>
-        <Icosahedron args={[1.25, 1]} position={[-3, 1, -1]}>
-          <MeshDistortMaterial color="#6d5efc" emissive="#3a2db0" emissiveIntensity={0.35} roughness={0.25} metalness={0.6} distort={0.35} speed={1.6} />
-        </Icosahedron>
-      </Float>
-
-      <Float speed={1.1} rotationIntensity={0.8} floatIntensity={1.2}>
-        <Icosahedron args={[0.9, 1]} position={[3.2, -1.2, -0.5]}>
-          <MeshDistortMaterial color="#22d3ee" emissive="#0e7490" emissiveIntensity={0.3} roughness={0.2} metalness={0.7} distort={0.4} speed={2} />
-        </Icosahedron>
-      </Float>
-
-      <Float speed={1.7} rotationIntensity={1.4} floatIntensity={1}>
-        <Torus args={[0.7, 0.22, 24, 80]} position={[2.2, 1.8, -2]}>
-          <meshStandardMaterial color="#9fe05a" emissive="#4d8f28" emissiveIntensity={0.25} roughness={0.3} metalness={0.5} />
-        </Torus>
-      </Float>
-
-      <Float speed={1.2} rotationIntensity={0.6} floatIntensity={1.3}>
-        <Icosahedron args={[0.5, 0]} position={[-2.4, -1.8, 0.5]}>
-          <meshStandardMaterial color="#f472b6" emissive="#be185d" emissiveIntensity={0.25} roughness={0.35} metalness={0.5} flatShading />
-        </Icosahedron>
-      </Float>
+      <mesh ref={mesh} rotation={[tilt, 0, 0]}>
+        <sphereGeometry args={[radius, 48, 48]} />
+        <meshStandardMaterial color={color} emissive={emissive} emissiveIntensity={0.35} roughness={0.55} metalness={0.25} />
+      </mesh>
+      {/* atmosphere glow */}
+      <mesh scale={1.22}>
+        <sphereGeometry args={[radius, 32, 32]} />
+        <meshBasicMaterial color={emissive} transparent opacity={0.14} side={THREE.BackSide} />
+      </mesh>
+      {ring && (
+        <mesh rotation={[Math.PI / 2.1, 0, 0]}>
+          <ringGeometry args={[radius * 1.5, radius * 2.2, 64]} />
+          <meshBasicMaterial color={color} transparent opacity={0.35} side={THREE.DoubleSide} />
+        </mesh>
+      )}
     </group>
   );
+}
+
+/* ---------- Pointer parallax wrapper ---------- */
+function Parallax({ children }: { children: React.ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame((state) => {
+    if (ref.current) {
+      ref.current.rotation.y = THREE.MathUtils.lerp(ref.current.rotation.y, state.pointer.x * 0.25, 0.03);
+      ref.current.rotation.x = THREE.MathUtils.lerp(ref.current.rotation.x, -state.pointer.y * 0.15, 0.03);
+    }
+  });
+  return <group ref={ref}>{children}</group>;
 }
 
 export default function Scene3D() {
   return (
     <div className="scene3d" aria-hidden>
-      <Canvas camera={{ position: [0, 0, 6], fov: 50 }} dpr={[1, 1.8]} gl={{ antialias: true, alpha: true }}>
+      <Canvas camera={{ position: [0, 2.2, 11], fov: 55 }} dpr={[1, 1.8]} gl={{ antialias: true, alpha: true }}>
         <Suspense fallback={null}>
-          <ambientLight intensity={0.6} />
-          <directionalLight position={[5, 5, 5]} intensity={1.1} />
-          <pointLight position={[-5, -3, 2]} intensity={0.8} color="#6d5efc" />
-          <FloatingShapes />
-          <Particles />
+          <ambientLight intensity={0.5} />
+          <pointLight position={[0, 0, 0]} intensity={2.4} color="#a99bff" distance={30} />
+          <directionalLight position={[6, 4, 6]} intensity={0.7} />
+
+          <Stars radius={70} depth={50} count={2600} factor={4} saturation={0} fade speed={0.6} />
+
+          <Parallax>
+            <Galaxy />
+            {/* glowing galactic core */}
+            <mesh>
+              <sphereGeometry args={[0.5, 32, 32]} />
+              <meshBasicMaterial color="#d8d0ff" />
+            </mesh>
+            <mesh scale={2.4}>
+              <sphereGeometry args={[0.5, 24, 24]} />
+              <meshBasicMaterial color="#8b7bff" transparent opacity={0.18} side={THREE.BackSide} />
+            </mesh>
+
+            <Planet radius={0.7} color="#6d5efc" emissive="#3a2db0" orbit={4.2} speed={0.18} tilt={0.4} startAngle={0} ring />
+            <Planet radius={0.45} color="#22d3ee" emissive="#0e7490" orbit={6.2} speed={0.12} tilt={0.2} startAngle={2.2} y={0.6} />
+            <Planet radius={0.3} color="#f472b6" emissive="#be185d" orbit={7.8} speed={0.09} tilt={0.5} startAngle={4.1} y={-0.4} />
+          </Parallax>
         </Suspense>
       </Canvas>
     </div>
