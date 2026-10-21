@@ -9,6 +9,7 @@ import {
   useInView,
 } from "framer-motion";
 import { useRef, useState, useEffect, lazy, Suspense } from "react";
+import SafeBoundary from "../components/SafeBoundary";
 
 // 3D WebGL background, lazy-loaded so Three.js only downloads on the landing.
 const Scene3D = lazy(() => import("../components/Scene3D"));
@@ -32,9 +33,11 @@ export default function Landing() {
       <div className="lp3-bg" aria-hidden>
         <div className="lp3-grid" />
         <div className="lp3-aurora" />
-        <Suspense fallback={null}>
-          <Scene3D />
-        </Suspense>
+        <SafeBoundary>
+          <Suspense fallback={null}>
+            <Scene3D />
+          </Suspense>
+        </SafeBoundary>
       </div>
 
       {/* nav */}
@@ -77,13 +80,15 @@ function Hero({ onStart }: { onStart: () => void }) {
     my.set(((e.clientY - r.top) / r.height) * 100);
   }
 
-  const spotlight = useTransform([mx, my], ([x, y]) =>
-    `radial-gradient(600px circle at ${x}% ${y}%, rgba(111,183,56,0.18), transparent 60%)`
+  // Single-value useTransform reading both motion values (the multi-value
+  // array signature isn't supported in framer-motion v14 and crashes at runtime).
+  const spotlight = useTransform(mx, (x) =>
+    `radial-gradient(600px circle at ${x}% ${my.get()}%, rgba(139,123,255,0.20), transparent 60%)`
   );
 
   return (
     <section ref={ref} onMouseMove={onMove} className="lp3-hero">
-      <motion.div className="lp3-spotlight" style={{ background: spotlight as unknown as string }} aria-hidden />
+      <motion.div className="lp3-spotlight" style={{ background: spotlight }} aria-hidden />
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
