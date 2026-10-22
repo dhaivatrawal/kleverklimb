@@ -1,5 +1,7 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useRef, useState, type ReactNode } from "react";
+import { useTheme } from "../ThemeContext";
+import { ISun, IMoon } from "./Icons";
 
 const LINKS = [
   { to: "/", label: "Home", end: true },
@@ -14,6 +16,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const { theme, toggle } = useTheme();
 
   function onMove(e: React.MouseEvent<HTMLDivElement>) {
     const el = rootRef.current;
@@ -46,6 +49,14 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="mk-nav-actions">
+            <button
+              className="mk-theme-toggle"
+              onClick={toggle}
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              title={theme === "dark" ? "Light mode" : "Dark mode"}
+            >
+              {theme === "dark" ? <ISun /> : <IMoon />}
+            </button>
             <button className="mk-btn ghost" onClick={() => nav("/login")}>Sign in</button>
             <button className="mk-btn solid" onClick={() => nav("/login")}>Get started</button>
             <button className="mk-burger" onClick={() => setOpen((o) => !o)} aria-label="Menu">

@@ -103,6 +103,9 @@
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
+/* Guard against the full-bleed 100vw marketing bands causing horizontal scroll.
+   Clipping on the root viewport (not on .mk) keeps position:sticky working. */
+html { overflow-x: clip; }
 
 body {
   margin: 0;
@@ -1242,7 +1245,7 @@ button:focus-visible { outline: 2px solid rgba(58,107,255,0.5); outline-offset: 
 /* ============================================================
    Marketing site — professional B&W + burgundy, no gradients
    ============================================================ */
-.mk { color: var(--ink); background: var(--bg); overflow-x: clip; position: relative; }
+.mk { color: var(--ink); background: var(--bg); position: relative; }
 
 /* Cursor-follow ambient glow (sits behind everything, pointer-driven) */
 .mk-cursor-glow {
@@ -1262,7 +1265,9 @@ button:focus-visible { outline: 2px solid rgba(58,107,255,0.5); outline-offset: 
 .mk-section, .mk-hero, .mk-logos, .mk-page-hero, .mk-footer-grid, .mk-footer-base { max-width: 1120px; margin-left: auto; margin-right: auto; }
 
 /* ---- Nav (floating, rounded, elevated pill) ---- */
-.mk-nav-shell { position: sticky; top: 14px; z-index: 50; padding: 0 16px; }
+.mk-nav-shell { position: sticky; top: 14px; z-index: 60; padding: 0 16px; }
+/* The sticky nav sits above every band regardless of DOM order. */
+.mk > .mk-nav-shell { z-index: 60; }
 .mk-nav { display: flex; align-items: center; gap: 24px; padding: 12px 20px; max-width: 1120px; margin: 0 auto; border-radius: 999px;
   background: rgba(26,24,22,0.72); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
   border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.28), 0 2px 8px rgba(0,0,0,0.18); }
@@ -1276,6 +1281,11 @@ button:focus-visible { outline: 2px solid rgba(58,107,255,0.5); outline-offset: 
 .mk-nav-actions .mk-btn.ghost { color: #fff; border-color: rgba(255,255,255,0.24); border-radius: 999px; }
 .mk-nav-actions .mk-btn.ghost:hover { border-color: #fff; background: rgba(255,255,255,0.08); }
 .mk-nav-actions .mk-btn.solid { border-radius: 999px; }
+.mk-theme-toggle { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 999px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22); color: #fff; cursor: pointer;
+  box-shadow: none; transition: background .15s, border-color .15s, transform .15s; flex: 0 0 auto; }
+.mk-theme-toggle:hover { background: rgba(255,255,255,0.16); border-color: #fff; transform: translateY(-1px); }
+.mk-theme-toggle:active { transform: translateY(0); }
 .mk-burger { display: none; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 999px; width: 40px; height: 40px; font-size: 18px; cursor: pointer; box-shadow: none; }
 
 /* ---- Buttons ---- */
