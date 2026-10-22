@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import MarketingLayout from "../components/MarketingLayout";
-import { DistributionDonut, ProgressRow } from "../components/Charts";
+import { ProgressRow } from "../components/Charts";
 import {
   IShield, ISparkle, IChart, IRobot, ITrend, IScale, ICheck, IDoc, IGlobe, IArrow,
 } from "../components/Icons";
@@ -36,30 +36,8 @@ export default function Landing() {
           </div>
         </div>
 
-        {/* Hero stat card with a real donut */}
-        <div className="mk-hero-card">
-          <div className="mk-hero-card-head">
-            <span>Claim verification</span>
-            <span className="mk-badge-ok"><ICheck size={13} /> Live</span>
-          </div>
-          <div className="mk-hero-card-body">
-            <DistributionDonut
-              size={150}
-              centerValue="97%"
-              centerLabel="accuracy"
-              segments={[
-                { label: "Verified", value: 62, color: "#7a1f2b" },
-                { label: "Review", value: 24, color: "#a8803a" },
-                { label: "Blocked", value: 14, color: "#1a1a1a" },
-              ]}
-            />
-            <div className="mk-hero-legend">
-              <LegendRow c="#7a1f2b" k="Verified" v="matched to evidence" />
-              <LegendRow c="#a8803a" k="Review" v="partial evidence" />
-              <LegendRow c="#1a1a1a" k="Blocked" v="no evidence" />
-            </div>
-          </div>
-        </div>
+        {/* Claim verification card (as requested) */}
+        <ClaimCard />
       </section>
 
       {/* Marketplaces */}
@@ -72,15 +50,56 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* KPI band */}
-      <section className="mk-section mk-kpis">
-        <KPI big="96.97%" small="Claim-check accuracy" />
-        <KPI big="0" small="Unverifiable claims published" />
-        <KPI big="6+" small="Marketplaces supported" />
-        <KPI big="70" small="Automated tests passing" />
+      {/* VALUE 1 — Before / after listing comparison */}
+      <section className="mk-section">
+        <SectionHead
+          kicker="See the difference"
+          title="A sharper, safer listing in minutes"
+          sub="Here's a real-world before and after for a pair of hiking socks."
+        />
+        <div className="mk-compare">
+          <div className="mk-compare-col before">
+            <div className="mk-compare-tag before">Before</div>
+            <h4>"Wool Socks - Warm Comfortable Hiking Walking Outdoor"</h4>
+            <ul>
+              <li><IX /> Keyword-stuffed title, no benefit</li>
+              <li><IX /> "Clinically proven antibacterial" — no evidence</li>
+              <li><IX /> No size guide or care info</li>
+              <li><IX /> Generic description, weak keywords</li>
+            </ul>
+          </div>
+          <div className="mk-compare-arrow"><IArrow size={22} /></div>
+          <div className="mk-compare-col after">
+            <div className="mk-compare-tag after">After</div>
+            <h4>"Merino Wool Hiking Socks — Blister-Resistant, Cushioned, UK 4–12"</h4>
+            <ul>
+              <li><ICheck size={15} /> Benefit-led, readable title</li>
+              <li><ICheck size={15} /> Only claims backed by your evidence</li>
+              <li><ICheck size={15} /> Size guide + wash care included</li>
+              <li><ICheck size={15} /> Buyer-intent keywords woven in</li>
+            </ul>
+          </div>
+        </div>
       </section>
 
-      {/* What we do — feature cards with icons */}
+      {/* VALUE 2 — Risky claims → safe alternatives (genuinely useful) */}
+      <section className="mk-section mk-tips-sec">
+        <SectionHead
+          kicker="Seller playbook"
+          title="Risky phrases — and what to write instead"
+          sub="Common claims that trip UK sellers up, with compliant alternatives you can use today."
+        />
+        <div className="mk-tips">
+          <TipRow risky="Clinically proven" safe="Formulated with [ingredient], supported by our test report" note="Only use 'clinically proven' if you hold a clinical study." />
+          <TipRow risky="100% safe / non-toxic" safe="Meets [EN/BS standard]; see our certificate" note="Absolute safety claims are hard to defend; cite the standard." />
+          <TipRow risky="Suitable for ages 3+" safe="Carries the required age warning and small-parts guidance" note="Age suitability needs toy-safety evidence behind it." />
+          <TipRow risky="Eco-friendly / sustainable" safe="Made with [x]% recycled material (verified)" note="Vague green claims breach CMA guidance; be specific." />
+          <TipRow risky="Cures / treats [condition]" safe="Describe the product honestly; avoid medical claims" note="Medical claims require MHRA-level substantiation." />
+          <TipRow risky="UKCA/CE certified (no proof)" safe="UKCA marked — Declaration of Conformity on file" note="Only state marks you can evidence with a DoC." />
+        </div>
+      </section>
+
+      {/* What we do — feature cards */}
       <section className="mk-section">
         <SectionHead
           kicker="What we do"
@@ -97,31 +116,30 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Compliance engine spotlight with progress bars (data viz) */}
+      {/* VALUE 3 — Listing health check (visual, useful) */}
       <section className="mk-section mk-split">
         <div>
           <SectionHead
-            kicker="The core engine"
-            title="Compliant by design"
-            sub="A deterministic verification layer decides every claim's status. Not a guess from a language model."
+            kicker="Listing health check"
+            title="Know exactly what to fix"
+            sub="Every listing gets a clear scorecard so you spend time on the changes that matter."
             left
           />
           <ul className="mk-ticks">
-            <li><ICheck size={16} /> Upload certificates and test reports as evidence</li>
-            <li><ICheck size={16} /> Only confirmed, unexpired evidence can back a claim</li>
-            <li><ICheck size={16} /> Risk claims without evidence are blocked from publishing</li>
-            <li><ICheck size={16} /> Every UK rule held for solicitor sign-off</li>
+            <li><ICheck size={16} /> Prioritised quick wins, not vague advice</li>
+            <li><ICheck size={16} /> Flags unverifiable claims before they cost you</li>
+            <li><ICheck size={16} /> Shows what strong competitors include that you don't</li>
           </ul>
         </div>
         <div className="mk-card mk-pad">
-          <h4 className="mk-card-title">Claim coverage for a sample listing</h4>
-          <div style={{ marginTop: 14 }}>
-            <ProgressRow label="Certification" value={100} suffix="% verified" color="#7a1f2b" />
-            <ProgressRow label="Safety" value={100} suffix="% verified" color="#7a1f2b" />
-            <ProgressRow label="Health / cosmetic" value={55} suffix="% review" color="#a8803a" />
-            <ProgressRow label="Environmental" value={20} suffix="% blocked" color="#1a1a1a" />
+          <h4 className="mk-card-title">Example listing scorecard</h4>
+          <div style={{ marginTop: 16 }}>
+            <ProgressRow label="Title quality" value={82} suffix="/100" color="#7a1f2b" />
+            <ProgressRow label="Keyword coverage" value={64} suffix="/100" color="#7a1f2b" />
+            <ProgressRow label="Compliance readiness" value={90} suffix="/100" color="#2f7d4f" />
+            <ProgressRow label="Missing attributes" value={40} suffix="/100" color="#a8803a" />
           </div>
-          <p className="mk-fineprint">Illustrative. Real coverage is computed from your uploaded evidence.</p>
+          <p className="mk-fineprint">Illustrative. Your real scorecard is generated from your listing.</p>
         </div>
       </section>
 
@@ -148,21 +166,50 @@ export default function Landing() {
   );
 }
 
-/* ---- small building blocks ---- */
-function LegendRow({ c, k, v }: { c: string; k: string; v: string }) {
+/* ---------- Claim verification card (matches the requested design) ---------- */
+export function ClaimCard() {
   return (
-    <div className="mk-legend-row">
-      <span className="mk-dot" style={{ background: c }} />
-      <strong>{k}</strong>
-      <span className="mk-muted">{v}</span>
+    <div className="claimcard">
+      <div className="claimcard-head">
+        <span className="cc-dot r" /><span className="cc-dot a" /><span className="cc-dot g" />
+        <span className="claimcard-title">Claim verification</span>
+      </div>
+      <div className="claimcard-body">
+        <ClaimRow verdict="ok" claim="UKCA certified" meta="Matched to certificate" label="Verified" />
+        <ClaimRow verdict="warn" claim="Clinically proven" meta="Partial evidence" label="Review" />
+        <ClaimRow verdict="bad" claim="Suitable for ages 3+" meta="No evidence" label="Blocked" />
+      </div>
+      <div className="claimcard-foot">🔒 Publishing gated until claims verify</div>
     </div>
   );
 }
-function KPI({ big, small }: { big: string; small: string }) {
+function ClaimRow({ verdict, claim, meta, label }: { verdict: "ok" | "warn" | "bad"; claim: string; meta: string; label: string }) {
   return (
-    <div className="mk-kpi">
-      <div className="mk-kpi-big">{big}</div>
-      <div className="mk-kpi-small">{small}</div>
+    <div className={`cc-claim ${verdict}`}>
+      <span className="cc-ic">{verdict === "ok" ? "✓" : verdict === "warn" ? "!" : "✕"}</span>
+      <div className="cc-main"><strong>"{claim}"</strong><span>{meta}</span></div>
+      <span className={`cc-verdict ${verdict}`}>{label}</span>
+    </div>
+  );
+}
+
+/* ---------- small building blocks ---------- */
+function IX({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+      <path d="M18 6L6 18M6 6l12 12" />
+    </svg>
+  );
+}
+function TipRow({ risky, safe, note }: { risky: string; safe: string; note: string }) {
+  return (
+    <div className="mk-tip">
+      <div className="mk-tip-risky"><span className="mk-tip-x"><IX size={13} /></span> "{risky}"</div>
+      <div className="mk-tip-arrow"><IArrow size={16} /></div>
+      <div className="mk-tip-safe">
+        <div className="mk-tip-safe-head"><span className="mk-tip-check"><ICheck size={13} /></span> {safe}</div>
+        <p>{note}</p>
+      </div>
     </div>
   );
 }
