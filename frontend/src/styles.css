@@ -1378,7 +1378,9 @@ button:focus-visible { outline: 2px solid rgba(58,107,255,0.5); outline-offset: 
 .mk-step p { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; margin: 0; }
 
 /* ---- CTA band ---- */
-.mk-cta { background: var(--ink); color: #fff; text-align: center; padding: 64px 24px; margin: 24px; border-radius: 22px; }
+/* Fixed dark charcoal so it reads in BOTH themes (do not use --ink; that is the
+   text colour and flips to near-white in dark mode, which blanked this panel). */
+.mk-cta { background: #1a1816; color: #fff; text-align: center; padding: 64px 24px; margin: 24px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.06); }
 .mk-cta h2 { font-family: var(--font-display); font-size: clamp(26px, 4vw, 38px); font-weight: 700; letter-spacing: -0.03em; margin: 0 0 10px; }
 .mk-cta p { color: rgba(255,255,255,0.7); margin: 0 0 24px; font-size: 16px; }
 
