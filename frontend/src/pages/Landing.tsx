@@ -22,6 +22,8 @@ function Reveal({ children, delay = 0, className }: { children: ReactNode; delay
   );
 }
 
+const MARKETPLACES = ["Amazon", "Etsy", "eBay", "Shopify", "OnBuy", "TikTok Shop"];
+
 export default function Landing() {
   const nav = useNavigate();
   return (
@@ -59,7 +61,14 @@ export default function Landing() {
           </motion.div>
         </div>
         <div className="hero2-marquee">
-          <span>Amazon</span><Dot /><span>Etsy</span><Dot /><span>eBay</span><Dot /><span>Shopify</span><Dot /><span>OnBuy</span><Dot /><span>TikTok Shop</span>
+          <span className="hero2-marquee-label">Built for</span>
+          <div className="marquee">
+            <div className="marquee-track">
+              {MARKETPLACES.concat(MARKETPLACES).map((m, i) => (
+                <span className="marquee-item" key={`${m}-${i}`}>{m}<Dot /></span>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 

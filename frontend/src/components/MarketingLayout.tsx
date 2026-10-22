@@ -1,5 +1,5 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 const LINKS = [
   { to: "/", label: "Home", end: true },
@@ -13,36 +13,47 @@ const LINKS = [
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  function onMove(e: React.MouseEvent<HTMLDivElement>) {
+    const el = rootRef.current;
+    if (!el) return;
+    el.style.setProperty("--mx", `${e.clientX}px`);
+    el.style.setProperty("--my", `${e.clientY}px`);
+  }
 
   return (
-    <div className="mk">
-      <header className="mk-nav">
-        <Link to="/" className="mk-logo" onClick={() => setOpen(false)}>
-          Klever<span>Klimb</span>
-        </Link>
+    <div className="mk" ref={rootRef} onMouseMove={onMove}>
+      <div className="mk-cursor-glow" aria-hidden="true" />
+      <div className="mk-nav-shell">
+        <header className="mk-nav">
+          <Link to="/" className="mk-logo" onClick={() => setOpen(false)}>
+            Klever<span>Klimb</span>
+          </Link>
 
-        <nav className={`mk-links ${open ? "open" : ""}`}>
-          {LINKS.map((l) => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              end={l.end}
-              className={({ isActive }) => `mk-link ${isActive ? "active" : ""}`}
-              onClick={() => setOpen(false)}
-            >
-              {l.label}
-            </NavLink>
-          ))}
-        </nav>
+          <nav className={`mk-links ${open ? "open" : ""}`}>
+            {LINKS.map((l) => (
+              <NavLink
+                key={l.to}
+                to={l.to}
+                end={l.end}
+                className={({ isActive }) => `mk-link ${isActive ? "active" : ""}`}
+                onClick={() => setOpen(false)}
+              >
+                {l.label}
+              </NavLink>
+            ))}
+          </nav>
 
-        <div className="mk-nav-actions">
-          <button className="mk-btn ghost" onClick={() => nav("/login")}>Sign in</button>
-          <button className="mk-btn solid" onClick={() => nav("/login")}>Get started</button>
-          <button className="mk-burger" onClick={() => setOpen((o) => !o)} aria-label="Menu">
-            {open ? "✕" : "☰"}
-          </button>
-        </div>
-      </header>
+          <div className="mk-nav-actions">
+            <button className="mk-btn ghost" onClick={() => nav("/login")}>Sign in</button>
+            <button className="mk-btn solid" onClick={() => nav("/login")}>Get started</button>
+            <button className="mk-burger" onClick={() => setOpen((o) => !o)} aria-label="Menu">
+              {open ? "✕" : "☰"}
+            </button>
+          </div>
+        </header>
+      </div>
 
       <main>{children}</main>
 

@@ -299,24 +299,14 @@ export default function CompetitorAnalysis() {
               <p className="muted" style={{ marginTop: 6 }}>🔒 {result.market_table_unavailable}</p>
             ) : (
               <>
-                <span className="pill warn" style={{ marginBottom: 12, display: "inline-flex" }}>{result.market_table_label}</span>
-                <div className="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Keyword / attribute</th>
-                        <th>Why it works</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {result.market_table.map((r, i) => (
-                        <tr key={i}>
-                          <td style={{ fontWeight: 600 }}>{r.keyword}</td>
-                          <td className="muted">{r.why_it_works}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <span className="pill warn" style={{ marginBottom: 14, display: "inline-flex" }}>{result.market_table_label}</span>
+                <div className="kw-grid">
+                  {result.market_table.map((r, i) => (
+                    <div className="kw-tile" key={i}>
+                      <span className="kw-chip">{r.keyword}</span>
+                      <p className="kw-why">{r.why_it_works}</p>
+                    </div>
+                  ))}
                 </div>
               </>
             )}

@@ -8,14 +8,13 @@ interface ThemeCtx {
   toggle: () => void;
 }
 
-const Ctx = createContext<ThemeCtx>({ theme: "light", toggle: () => {} });
+const Ctx = createContext<ThemeCtx>({ theme: "dark", toggle: () => {} });
 
 function initialTheme(): Theme {
   const saved = localStorage.getItem(KEY);
   if (saved === "dark" || saved === "light") return saved;
-  // Respect the OS preference on first visit.
-  if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) return "dark";
-  return "light";
+  // Dark is the default experience on first visit.
+  return "dark";
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
