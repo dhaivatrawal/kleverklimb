@@ -692,7 +692,7 @@ def _run_lightweight_migrations():
         "source_published_date": "VARCHAR",
         "source_accessed_date": "VARCHAR",
         "checked_by": "VARCHAR",
-        "checked_at": "DATETIME",
+        "checked_at": "TIMESTAMP",
         "check_note": "TEXT",
     }
     for col, typ in _rp_add.items():
@@ -709,7 +709,7 @@ def _run_lightweight_migrations():
         "source_url": "VARCHAR",
         "published_date": "VARCHAR",
         "accessed_date": "VARCHAR",
-        "extracted_at": "DATETIME",
+        "extracted_at": "TIMESTAMP",
         "extraction_run_id": "VARCHAR",
     }
     for col, typ in _td_add.items():

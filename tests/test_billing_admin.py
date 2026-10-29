@@ -267,3 +267,21 @@ def test_checkout_rejects_unknown_plan(api):
     with pytest.raises(HTTPException) as exc:
         main.billing_checkout({"plan": "bogus"}, current={"id": out["user"]["id"]})
     assert exc.value.status_code == 400
+
+
+# --- Migration SQL must work on Postgres as well as SQLite -----------------
+
+def test_migrations_use_portable_column_types():
+    """
+    Production runs on Postgres. SQLite accepts DATETIME, Postgres does not
+    (it needs TIMESTAMP), which crashed startup once. Keep ALTER TABLE column
+    types portable.
+    """
+    import pathlib
+    import re
+
+    src = (pathlib.Path(__file__).resolve().parent.parent / "app/db.py").read_text()
+    migrations = src[src.index("def _run_lightweight_migrations"):]
+    types = set(re.findall(r'"(?:[A-Za-z_]+)":\s*"([A-Z]+)(?:\s[^"]*)?"', migrations))
+    types |= set(re.findall(r"ADD COLUMN \w+ ([A-Z]+)", migrations))
+    assert "DATETIME" not in types, "use TIMESTAMP (Postgres has no DATETIME type)"
