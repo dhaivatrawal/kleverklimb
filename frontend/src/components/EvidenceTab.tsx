@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { ClaimsSummary, EvidenceDocument, ListingClaim } from "../types";
-import { DistributionDonut } from "./Charts";
+import { DistributionDonut, CHART_COLORS } from "./Charts";
 
 const CLAIM_TYPE_LABELS: Record<string, string> = {
   certification: "Certification",
@@ -19,9 +19,9 @@ const CLAIM_TYPE_LABELS: Record<string, string> = {
 };
 
 const STATUS_COLOUR: Record<string, React.CSSProperties> = {
-  supported: { background: "#edf7e2", color: "#4d8f28" },
-  needs_confirmation: { background: "#fbf1de", color: "#7a5a12" },
-  unsupported: { background: "#fdeeec", color: "#c0392b" },
+  supported: { background: "var(--ok-soft)", color: "var(--ok)" },
+  needs_confirmation: { background: "color-mix(in srgb, var(--warn) 16%, transparent)", color: "var(--warn)" },
+  unsupported: { background: "color-mix(in srgb, var(--danger) 14%, transparent)", color: "var(--danger)" },
 };
 
 const RISK_LABEL = (risk: boolean, status: string) =>
@@ -210,7 +210,7 @@ export default function EvidenceTab({
   return (
     <div>
       {/* How it works banner */}
-      <div style={{ background: "#f2f5ee", border: "1px solid var(--line)", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 13 }}>
+      <div style={{ background: "var(--surface-2)", border: "1px solid var(--line)", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 13 }}>
         <strong>How evidence verification works:</strong>
         <ol style={{ margin: "6px 0 0", paddingLeft: 20, lineHeight: 1.7 }}>
           <li><strong>Upload</strong> a certificate, test report, or declaration of conformity (PDF or image)</li>
@@ -230,24 +230,24 @@ export default function EvidenceTab({
             centerValue={summary.total}
             centerLabel="claims"
             segments={[
-              { label: "Supported", value: summary.supported, color: "#6fb738" },
-              { label: "Needs confirmation", value: summary.needs_confirmation, color: "#d7a13a" },
-              { label: "Unsupported", value: summary.unsupported, color: "#e5533c" },
+              { label: "Supported", value: summary.supported, color: CHART_COLORS.teal },
+              { label: "Needs confirmation", value: summary.needs_confirmation, color: CHART_COLORS.amber },
+              { label: "Unsupported", value: summary.unsupported, color: CHART_COLORS.rose },
             ]}
           />
           <div style={{ flex: 1, minWidth: 220 }}>
             <div style={{ display: "grid", gap: 8 }}>
-              <LegendRow color="#6fb738" label="Supported" value={summary.supported} />
-              <LegendRow color="#d7a13a" label="Need confirmation" value={summary.needs_confirmation} />
-              <LegendRow color="#e5533c" label="Unsupported" value={summary.unsupported} />
+              <LegendRow color={CHART_COLORS.teal} label="Supported" value={summary.supported} />
+              <LegendRow color={CHART_COLORS.amber} label="Need confirmation" value={summary.needs_confirmation} />
+              <LegendRow color={CHART_COLORS.rose} label="Unsupported" value={summary.unsupported} />
             </div>
             <div style={{ marginTop: 12 }}>
               {blockingCount > 0 ? (
-                <span style={{ background: "#fdeeec", color: "#c0392b", fontWeight: 700, padding: "5px 12px", borderRadius: 999, fontSize: 13, display: "inline-flex", gap: 6 }}>
+                <span style={{ background: "color-mix(in srgb, var(--danger) 14%, transparent)", color: "var(--danger)", fontWeight: 700, padding: "5px 12px", borderRadius: 999, fontSize: 13, display: "inline-flex", gap: 6 }}>
                   ⚠ {blockingCount} claim{blockingCount === 1 ? "" : "s"} block publishing
                 </span>
               ) : (
-                <span style={{ background: "#edf7e2", color: "#4d8f28", fontWeight: 700, padding: "5px 12px", borderRadius: 999, fontSize: 13, display: "inline-flex", gap: 6 }}>
+                <span style={{ background: "var(--ok-soft)", color: "var(--ok)", fontWeight: 700, padding: "5px 12px", borderRadius: 999, fontSize: 13, display: "inline-flex", gap: 6 }}>
                   ✓ No publish blockers
                 </span>
               )}
@@ -267,7 +267,7 @@ export default function EvidenceTab({
       </div>
 
       {msg && (
-        <div style={{ padding: "10px 14px", background: msg.startsWith("✓") ? "#edf7e2" : "#fbf1de", border: `1px solid ${msg.startsWith("✓") ? "#bfe3a0" : "#f0dcae"}`, borderRadius: 10, fontSize: 13, marginBottom: 14 }}>
+        <div style={{ padding: "10px 14px", background: msg.startsWith("✓") ? "var(--ok-soft)" : "color-mix(in srgb, var(--warn) 16%, transparent)", border: `1px solid ${msg.startsWith("✓") ? "var(--ok)" : "var(--warn)"}`, borderRadius: 10, fontSize: 13, marginBottom: 14 }}>
           {msg}
         </div>
       )}
@@ -323,24 +323,24 @@ export default function EvidenceTab({
               </thead>
               <tbody>
                 {shown.map((c) => (
-                  <tr key={c.id} style={c.can_undo ? { background: "rgba(58,107,255,0.04)" } : undefined}>
+                  <tr key={c.id} style={c.can_undo ? { background: "color-mix(in srgb, var(--brand) 6%, transparent)" } : undefined}>
                     <td className="muted" style={{ fontSize: 12 }}>{c.section}</td>
                     <td style={{ maxWidth: 260, fontSize: 13 }}>
                       {c.text}
                       {c.can_undo && (
-                        <span className="pill" style={{ marginLeft: 6, background: "#eaf0ff", color: "#3a6bff", fontSize: 10 }}>
+                        <span className="pill" style={{ marginLeft: 6, background: "var(--brand-soft)", color: "var(--brand-ink)", fontSize: 10 }}>
                           ↻ changed
                         </span>
                       )}
                       {c.blocks_publish && (
-                        <span style={{ display: "block", fontSize: 11, color: "#c0392b", marginTop: 2 }}>
+                        <span style={{ display: "block", fontSize: 11, color: "var(--danger)", marginTop: 2 }}>
                           ⚠ blocks publishing
                         </span>
                       )}
                     </td>
                     <td className="muted" style={{ fontSize: 12 }}>
                       {CLAIM_TYPE_LABELS[c.claim_type] ?? c.claim_type}
-                      {c.risk && <span style={{ color: "#c0392b", marginLeft: 4 }}>●</span>}
+                      {c.risk && <span style={{ color: "var(--danger)", marginLeft: 4 }}>●</span>}
                     </td>
                     <td>
                       <span style={{ ...STATUS_COLOUR[c.status], padding: "2px 8px", borderRadius: 999, fontSize: 12, fontWeight: 600 }}>

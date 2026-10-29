@@ -76,6 +76,17 @@ def _startup():
         rd_service.seed_demo_rule_proposals()
     except Exception:
         pass
+    # Seed the admin account (full access to every plan). Password comes from
+    # the ADMIN_PASSWORD env var; if unset, no admin is seeded.
+    try:
+        import logging
+        result = auth.seed_admin()
+        if result == "skipped":
+            logging.getLogger("kleverklimb").warning(
+                "ADMIN_PASSWORD is not set; admin account was not seeded."
+            )
+    except Exception:  # never block startup on seeding
+        pass
 
 
 # --- Meta ------------------------------------------------------------------
@@ -131,6 +142,7 @@ def _user_out(u: User) -> dict:
         "email": u.email,
         "full_name": u.full_name,
         "is_admin": bool(u.is_admin),
+        "plan": u.plan or "growth",
     }
 
 
@@ -141,10 +153,15 @@ def register(body: RegisterRequest):
     try:
         if session.query(User).filter(User.email == email).first():
             raise HTTPException(409, "An account with that email already exists")
+        valid_plans = {"starter", "growth", "pro", "agency"}
+        plan = (body.plan or "growth").strip().lower()
+        if plan not in valid_plans:
+            plan = "growth"
         user = User(
             email=email,
             password_hash=auth.hash_password(body.password),
             full_name=body.full_name,
+            plan=plan,
         )
         session.add(user)
         session.commit()
@@ -171,6 +188,56 @@ def login(body: LoginRequest):
 @app.get("/api/auth/me")
 def me(current=Depends(auth.get_current_user)):
     return current
+
+
+# --- Billing (demo: payments not live) -------------------------------------
+
+@app.get("/api/billing/config")
+def billing_config_endpoint():
+    """Public billing config: demo-mode flag, trial length. No auth needed."""
+    from app import payments
+    return payments.billing_config()
+
+
+@app.post("/api/billing/checkout")
+def billing_checkout(body: dict, current=Depends(auth.get_current_user)):
+    """
+    Start a checkout. Payments are not live, so this returns an 'unavailable'
+    session with a friendly message and takes no money.
+    """
+    from app import payments
+    plan = str(body.get("plan", "")).lower()
+    interval = str(body.get("interval", "monthly")).lower()
+    if plan not in payments.VALID_PLANS:
+        raise HTTPException(400, "Unknown plan")
+    if interval not in payments.VALID_INTERVALS:
+        interval = "monthly"
+    session = payments.get_payment_provider().create_checkout_session(
+        current["id"], plan, interval
+    )
+    return session.__dict__
+
+
+@app.post("/api/billing/select-plan")
+def billing_select_plan(body: dict, current=Depends(auth.get_current_user)):
+    """
+    Record the plan a user chose. In demo mode this just stores the choice
+    (everything is unlocked regardless); no payment is taken.
+    """
+    from app import payments
+    plan = str(body.get("plan", "")).lower()
+    if plan not in payments.VALID_PLANS:
+        raise HTTPException(400, "Unknown plan")
+    session = get_session()
+    try:
+        user = session.get(User, current["id"])
+        # The admin account always stays on the top plan with full access.
+        if not user.is_admin:
+            user.plan = plan
+            session.commit()
+        return _user_out(user)
+    finally:
+        session.close()
 
 
 @app.get("/api/meta/platforms")

@@ -6,7 +6,7 @@ interface AuthCtx {
   user: AuthUser | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, fullName?: string) => Promise<void>;
+  register: (email: string, password: string, fullName?: string, plan?: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -44,8 +44,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(res.user);
   }
 
-  async function register(email: string, password: string, fullName?: string) {
-    const res = await api.register(email, password, fullName);
+  async function register(email: string, password: string, fullName?: string, plan?: string) {
+    const res = await api.register(email, password, fullName, plan);
     setToken(res.access_token);
     setUser(res.user);
   }

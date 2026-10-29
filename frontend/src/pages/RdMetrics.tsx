@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { RuleProposal, RuleProposalGroup, RuleChange, TrainingDocument } from "../types";
-import { StackedBar, ScoreGauge } from "../components/Charts";
+import { StackedBar, ScoreGauge, CHART_COLORS } from "../components/Charts";
 
 /**
  * R&D Metrics — internal infrastructure view. Three parts:
@@ -24,11 +24,12 @@ const SOURCE_TYPES = [
   { id: "other", label: "Other" },
 ];
 
+// Theme-aware pill colours (CSS variables resolve per light/dark theme).
 const REVIEW_COLOUR: Record<string, React.CSSProperties> = {
-  checked: { background: "#edf7e2", color: "#4d8f28" },
-  legal_reviewed: { background: "#e6eefb", color: "#2b5bb3" },
-  retired: { background: "#eceaea", color: "#6f6a62" },
-  draft: { background: "#fbf1de", color: "#7a5a12" },
+  checked: { background: "var(--ok-soft)", color: "var(--ok)" },
+  legal_reviewed: { background: "var(--brand-soft)", color: "var(--brand-ink)" },
+  retired: { background: "var(--surface-3)", color: "var(--muted)" },
+  draft: { background: "color-mix(in srgb, var(--warn) 16%, transparent)", color: "var(--warn)" },
 };
 
 const REVIEW_LABEL: Record<string, string> = {
@@ -139,9 +140,9 @@ export default function RdMetrics() {
               height={Math.max(160, groups.length * 42)}
               categories={groups.map((g) => g.category)}
               series={[
-                { label: "Checked", color: "#6fb738", data: groups.map((g) => g.counts.checked + g.counts.legal_reviewed) },
-                { label: "Draft", color: "#d7a13a", data: groups.map((g) => g.counts.draft) },
-                { label: "Retired", color: "#9b958c", data: groups.map((g) => g.counts.retired) },
+                { label: "Checked", color: CHART_COLORS.teal, data: groups.map((g) => g.counts.checked + g.counts.legal_reviewed) },
+                { label: "Draft", color: CHART_COLORS.amber, data: groups.map((g) => g.counts.draft) },
+                { label: "Retired", color: CHART_COLORS.tick, data: groups.map((g) => g.counts.retired) },
               ]}
             />
           </div>
@@ -149,7 +150,7 @@ export default function RdMetrics() {
       )}
 
       {msg && (
-        <div style={{ padding: "10px 14px", background: msg.startsWith("✓") ? "#edf7e2" : "#fbf1de", border: `1px solid ${msg.startsWith("✓") ? "#bfe3a0" : "#f0dcae"}`, borderRadius: 10, fontSize: 13, marginBottom: 16 }}>
+        <div style={{ padding: "10px 14px", background: msg.startsWith("✓") ? "var(--ok-soft)" : "color-mix(in srgb, var(--warn) 14%, transparent)", border: `1px solid ${msg.startsWith("✓") ? "var(--ok)" : "var(--warn)"}`, borderRadius: 10, fontSize: 13, marginBottom: 16 }}>
           {msg}
         </div>
       )}
@@ -281,8 +282,8 @@ export default function RdMetrics() {
 
 function SummaryStat({ value, label, warn }: { value: number; label: string; warn?: boolean }) {
   return (
-    <div className="comp-metric" style={{ minWidth: 150, ...(warn ? { borderColor: "#f0dcae" } : {}) }}>
-      <div className="cm-val" style={warn ? { color: "#7a5a12" } : {}}>{value}</div>
+    <div className="comp-metric" style={{ minWidth: 150, ...(warn ? { borderColor: "var(--warn)" } : {}) }}>
+      <div className="cm-val" style={warn ? { color: "var(--warn)" } : {}}>{value}</div>
       <div className="cm-label">{label}</div>
     </div>
   );
@@ -507,8 +508,8 @@ function RuleRow({
 
   const conf = rule.confidence != null ? Math.round(rule.confidence * 100) : null;
   const rowBg =
-    rule.review_status === "checked" || rule.review_status === "legal_reviewed" ? "rgba(77,143,40,0.05)"
-    : rule.review_status === "retired" ? "rgba(155,149,140,0.06)"
+    rule.review_status === "checked" || rule.review_status === "legal_reviewed" ? "color-mix(in srgb, var(--ok) 7%, transparent)"
+    : rule.review_status === "retired" ? "color-mix(in srgb, var(--muted) 8%, transparent)"
     : undefined;
   const src = rule.source;
   return (
@@ -543,14 +544,14 @@ function RuleRow({
           )}
         </div>
         {!rule.has_source_and_page && (
-          <div style={{ fontSize: 11, color: "#c0392b", marginTop: 4 }}>
+          <div style={{ fontSize: 11, color: "var(--danger)", marginTop: 4 }}>
             ⚠ Needs a source document/URL and page before it can be checked.
           </div>
         )}
       </td>
       <td style={{ fontSize: 12, verticalAlign: "top" }}>
         {conf != null ? (
-          <span style={{ color: conf >= 85 ? "#4d8f28" : conf >= 70 ? "#7a5a12" : "#c0392b", fontWeight: 600 }}>{conf}%</span>
+          <span style={{ color: conf >= 85 ? "var(--ok)" : conf >= 70 ? "var(--warn)" : "var(--danger)", fontWeight: 600 }}>{conf}%</span>
         ) : "—"}
       </td>
       <td style={{ verticalAlign: "top" }}>
@@ -687,7 +688,7 @@ function UploadForm({ onUploaded }: { onUploaded: () => void }) {
           onChange={(e) => { const f = e.target.files?.[0]; if (f) doUpload(f); }} disabled={uploading} />
         {uploading && <span className="muted" style={{ fontSize: 13 }}>Uploading…</span>}
       </div>
-      {err && <div style={{ color: "#c0392b", fontSize: 12, marginTop: 8 }}>{err}</div>}
+      {err && <div style={{ color: "var(--danger)", fontSize: 12, marginTop: 8 }}>{err}</div>}
     </div>
   );
 }

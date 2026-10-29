@@ -1,13 +1,22 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import BrandPanel from "../components/BrandPanel";
+import { PLANS, TRIAL_DAYS, isPlanId } from "../pricing";
 
 export default function Login() {
   const { login, register } = useAuth();
   const nav = useNavigate();
+  const location = useLocation();
+  const [params] = useSearchParams();
 
-  const [mode, setMode] = useState<"login" | "register">("login");
+  // /signup opens in "create account" mode; ?plan=<id> records the chosen plan.
+  const onSignup = location.pathname === "/signup";
+  const planParam = params.get("plan");
+  const selectedPlan = isPlanId(planParam) ? planParam : null;
+  const planName = selectedPlan ? PLANS.find((p) => p.id === selectedPlan)?.name : null;
+
+  const [mode, setMode] = useState<"login" | "register">(onSignup ? "register" : "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -24,7 +33,7 @@ export default function Login() {
     setBusy(true);
     try {
       if (mode === "login") await login(email.trim(), password);
-      else await register(email.trim(), password, fullName.trim() || undefined);
+      else await register(email.trim(), password, fullName.trim() || undefined, selectedPlan ?? undefined);
       nav("/");
     } catch (err) {
       const msg = String(err);
@@ -55,6 +64,12 @@ export default function Login() {
             ? "Welcome back. Sign in to your workspaces."
             : "Set up an account to manage your listings."}
         </p>
+        {mode === "register" && planName && (
+          <div className="signup-plan-note">
+            Starting your <strong>{TRIAL_DAYS}-day free trial</strong> on the <strong>{planName}</strong> plan.
+            Demo version: payments are not live and every feature is unlocked.
+          </div>
+        )}
 
         <form onSubmit={submit}>
           {mode === "register" && (

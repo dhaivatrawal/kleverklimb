@@ -83,13 +83,13 @@ export default function CsvImport({ workspaceId, onImported }: { workspaceId: nu
       {preview && (
         <>
           {preview.detected_format && (
-            <div style={{ background: "#edf7e2", border: "1px solid #bfe3a0", borderRadius: 8, padding: "8px 12px", marginBottom: 12, fontSize: 13 }}>
+            <div style={{ background: "var(--ok-soft)", border: "1px solid var(--ok)", borderRadius: 8, padding: "8px 12px", marginBottom: 12, fontSize: 13 }}>
               ✓ Detected <strong>{FORMAT_LABELS[preview.detected_format] ?? preview.detected_format}</strong> export
               format — columns mapped automatically. Check the mapping below and adjust if needed.
             </div>
           )}
           {!preview.detected_format && (
-            <div style={{ background: "#fbf1de", border: "1px solid #f0dcae", borderRadius: 8, padding: "8px 12px", marginBottom: 12, fontSize: 13 }}>
+            <div style={{ background: "color-mix(in srgb, var(--warn) 16%, transparent)", border: "1px solid var(--warn)", borderRadius: 8, padding: "8px 12px", marginBottom: 12, fontSize: 13 }}>
               Unrecognised format — we guessed the column mapping from the headers.
               Please double-check it below before importing.
             </div>

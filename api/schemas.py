@@ -8,6 +8,7 @@ class RegisterRequest(BaseModel):
     email: str = Field(min_length=3)
     password: str = Field(min_length=8)
     full_name: str | None = None
+    plan: str | None = None
 
 
 class LoginRequest(BaseModel):
@@ -26,6 +27,7 @@ class UserOut(BaseModel):
     email: str
     full_name: str | None = None
     is_admin: bool = False
+    plan: str = "growth"
 
 
 class WorkspaceCreate(BaseModel):

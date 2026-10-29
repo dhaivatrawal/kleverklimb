@@ -28,13 +28,10 @@ export default function Dashboard() {
   if (!workspace) return null;
   const firstName = workspace.company_name.split(/\s+/)[0];
 
-  // Simple profile-completeness score to give the dashboard a premium gauge.
-  const fields = [
-    workspace.brand_name, workspace.category, workspace.usp,
-    workspace.communication_style, workspace.budget_tier, workspace.target_audience,
-  ];
-  const filled = fields.filter((f) => f && String(f).trim()).length;
-  const completeness = Math.round((filled / fields.length) * 100);
+  // Evidence-grounding coverage: how many of your listings are backed by
+  // confirmed evidence. This is the metric that matters for compliant selling,
+  // and unlike a profile-completeness bar it reflects real, ongoing work.
+  const groundedPct = count > 0 ? Math.round((evidenceGrounded / count) * 100) : 0;
 
   return (
     <div className="content">
@@ -60,23 +57,37 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="card" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10 }}>
-          <DistributionDonut
-            size={132}
-            centerValue={`${completeness}%`}
-            centerLabel="complete"
-            segments={[
-              { label: "Completed", value: filled, color: CHART_COLORS.brand },
-              { label: "To do", value: fields.length - filled, color: "rgba(20,27,38,0.07)" },
-            ]}
-          />
-          <div style={{ textAlign: "center" }}>
-            <div style={{ fontWeight: 700, fontSize: 14 }}>Brand profile</div>
-            <div className="muted" style={{ fontSize: 12 }}>
-              {completeness === 100 ? "Fully set up ✓" : "Complete it for sharper listings"}
+        {count > 0 ? (
+          <div className="card" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10 }}>
+            <DistributionDonut
+              size={132}
+              centerValue={`${groundedPct}%`}
+              centerLabel="grounded"
+              segments={[
+                { label: "Evidence-grounded", value: evidenceGrounded, color: CHART_COLORS.brand },
+                { label: "Not yet grounded", value: Math.max(count - evidenceGrounded, 0), color: "var(--surface-3)" },
+              ]}
+            />
+            <div style={{ textAlign: "center" }}>
+              <div style={{ fontWeight: 700, fontSize: 14 }}>Evidence grounding</div>
+              <div className="muted" style={{ fontSize: 12 }}>
+                {evidenceGrounded} of {count} listing{count === 1 ? "" : "s"} backed by confirmed evidence
+              </div>
             </div>
           </div>
-        </div>
+        ) : (
+          <div className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 10 }}>
+            <div className="eyebrow">Get started</div>
+            <div style={{ fontWeight: 700, fontSize: 15 }}>Build your first listing</div>
+            <p className="muted" style={{ fontSize: 13, margin: 0 }}>
+              Generate a compliant, UK-localised listing in a couple of minutes. Upload
+              evidence and KleverKlimb checks every claim before you publish.
+            </p>
+            <button className="primary" style={{ alignSelf: "flex-start" }} onClick={() => nav("/listing/new")}>
+              New listing →
+            </button>
+          </div>
+        )}
       </div>
 
       {/* KPI row */}
@@ -136,7 +147,7 @@ export default function Dashboard() {
 
         <div className="card tool-card" onClick={() => nav("/compliance-rules")}>
           <span className="pill grey" style={{ float: "right" }}>All plans</span>
-          <div className="tool-icon" style={{ background: "#fbf1de", color: "var(--warn)" }}>⚖️</div>
+          <div className="tool-icon" style={{ background: "var(--brand-soft)", color: "var(--warn)" }}>⚖️</div>
           <h2>Compliance Rules</h2>
           <p className="muted">
             The UK compliance rules and VAT guidance your listings are checked

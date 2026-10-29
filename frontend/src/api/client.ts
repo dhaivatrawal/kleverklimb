@@ -104,10 +104,10 @@ export const api = {
   health: () => req<{ status: string }>("/health"),
 
   // --- Auth ---
-  register: (email: string, password: string, fullName?: string) =>
+  register: (email: string, password: string, fullName?: string, plan?: string) =>
     req<AuthResponse>("/auth/register", {
       method: "POST",
-      body: JSON.stringify({ email, password, full_name: fullName }),
+      body: JSON.stringify({ email, password, full_name: fullName, plan }),
     }),
   login: (email: string, password: string) =>
     req<AuthResponse>("/auth/login", {
@@ -115,6 +115,14 @@ export const api = {
       body: JSON.stringify({ email, password }),
     }),
   me: () => req<AuthUser>("/auth/me"),
+
+  // --- Billing (demo: payments not live) ---
+  billingConfig: () =>
+    req<{ demo_mode: boolean; provider: string; all_features_unlocked: boolean; trial_days: number }>(
+      "/billing/config",
+    ),
+  selectPlan: (plan: string) =>
+    req<AuthUser>("/billing/select-plan", { method: "POST", body: JSON.stringify({ plan }) }),
 
   platforms: () => req<Meta[]>("/meta/platforms"),
   styles: () => req<Meta[]>("/meta/styles"),

@@ -9,16 +9,16 @@ import type { ListingClaim } from "../types";
 
 function claimStyle(status: string, risk: boolean): React.CSSProperties {
   if (status === "supported") {
-    return { borderBottom: "2px solid #6fb738", color: "#4d8f28", cursor: "help" };
+    return { borderBottom: "2px solid var(--ok)", color: "var(--ok)", cursor: "help" };
   }
   if (status === "needs_confirmation") {
-    return { borderBottom: "2px solid #d98c1f", color: "#7a5a12", cursor: "help" };
+    return { borderBottom: "2px solid var(--gold)", color: "var(--warn)", cursor: "help" };
   }
   // unsupported
   if (risk) {
-    return { borderBottom: "2px solid #e5533c", color: "#c0392b", cursor: "help" };
+    return { borderBottom: "2px solid var(--danger)", color: "var(--danger)", cursor: "help" };
   }
-  return { borderBottom: "2px dashed #d98c1f", color: "#7a5a12", cursor: "help" };
+  return { borderBottom: "2px dashed var(--gold)", color: "var(--warn)", cursor: "help" };
 }
 
 export function ClaimBadge({

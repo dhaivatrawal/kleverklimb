@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import MarketingLayout from "../../components/MarketingLayout";
-import { IShield, IScale, ITrend, ICheck, IArrow } from "../../components/Icons";
+import { IShield, IScale, ITrend, ICheck, IArrow, IMail, ILinkedIn } from "../../components/Icons";
 
 export default function About() {
   const nav = useNavigate();
@@ -44,6 +44,29 @@ export default function About() {
           <Principle t="Honest by default" d="We clearly label estimates, demos and pending-review items. No overstated claims." />
           <Principle t="UK-first" d="Built around UK marketplaces, UKCA/labelling rules and UK VAT from day one." />
           <Principle t="Privacy-respecting" d="Cross-seller learning is anonymised, opt-in and only shown to contributors." />
+        </div>
+      </section>
+
+      <section className="mk-section">
+        <div className="mk-head"><span className="mk-kicker">Founder</span><h2>Who's behind KleverKlimb</h2></div>
+        <div className="mk-founder">
+          <div className="mk-founder-avatar">DR</div>
+          <div className="mk-founder-body">
+            <h3>Dhaivat Rawal</h3>
+            <p className="mk-founder-role">Founder</p>
+            <p className="mk-body">
+              KleverKlimb is built and led by Dhaivat Rawal, combining AI engineering with a
+              compliance-first approach to help UK sellers list faster without cutting corners.
+            </p>
+            <div className="mk-founder-links">
+              <a className="mk-btn ghost sm" href="mailto:therawal13@gmail.com">
+                <IMail size={15} /> therawal13@gmail.com
+              </a>
+              <a className="mk-btn ghost sm" href="https://www.linkedin.com/in/dhaivat-rawal" target="_blank" rel="noreferrer">
+                <ILinkedIn size={15} /> LinkedIn
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 

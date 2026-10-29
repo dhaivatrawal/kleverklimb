@@ -110,6 +110,9 @@ class User(Base):
     password_hash = Column(String, nullable=False)
     full_name = Column(String)
     is_admin = Column(Integer, default=0)   # 1 = may access R&D infrastructure
+    # Selected plan id (starter | growth | pro | agency). In demo mode every plan
+    # unlocks every feature — this records the plan the user signed up on.
+    plan = Column(String, default="growth")
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
@@ -665,6 +668,15 @@ def _run_lightweight_migrations():
         if claim_cols and col not in claim_cols:
             with engine.begin() as conn:
                 conn.execute(text(f"ALTER TABLE listing_claims ADD COLUMN {col} TEXT"))
+
+    # Plan column on users (demo-mode billing; everything unlocked regardless).
+    try:
+        user_cols = {c["name"] for c in inspector.get_columns("users")}
+    except Exception:
+        user_cols = set()
+    if user_cols and "plan" not in user_cols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE users ADD COLUMN plan VARCHAR DEFAULT 'growth'"))
 
     # Compliance review-model update: source-link provenance + check metadata on
     # rule_proposals, and source provenance on training_documents.

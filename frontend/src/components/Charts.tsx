@@ -24,24 +24,27 @@ ChartJS.register(
   Legend
 );
 
-// Shared brand palette for charts.
-export const CHART_COLORS = {
-  brand: "#6fb738",
-  brandInk: "#4d8f28",
-  accent: "#3a6bff",
-  violet: "#8b7bff",
-  teal: "#38d39f",
-  amber: "#d7a13a",
-  rose: "#e5533c",
-  grid: "rgba(20,27,38,0.06)",
-  tick: "#8b94a3",
-};
-
 /** True when the app is in dark mode (data-theme on <html>). */
 function isDark(): boolean {
   return typeof document !== "undefined" &&
     document.documentElement.getAttribute("data-theme") === "dark";
 }
+
+// Shared chart palette: burgundy + neutrals + muted status colours, matching
+// the site theme. Canvas can't read CSS variables, so each colour is a getter
+// that returns the right value for the current theme (lighter in dark mode so
+// it keeps contrast on charcoal).
+export const CHART_COLORS = {
+  get brand() { return isDark() ? "#c85c6a" : "#7a1f2b"; },
+  get brandInk() { return isDark() ? "#e39aa4" : "#7a1f2b"; },
+  get accent() { return isDark() ? "#cfc9c1" : "#3d3a35"; },   // neutral charcoal / stone
+  get violet() { return isDark() ? "#b9a3c4" : "#6b4f7a"; },
+  get teal() { return isDark() ? "#57b07f" : "#2f7d4f"; },     // "good" green
+  get amber() { return isDark() ? "#d9b066" : "#a8803a"; },
+  get rose() { return isDark() ? "#e8705f" : "#c0392b"; },
+  get grid() { return isDark() ? "rgba(255,255,255,0.08)" : "rgba(20,20,20,0.06)"; },
+  get tick() { return isDark() ? "#9b958c" : "#6f6a62"; },
+};
 
 /** Grid + tick colours that adapt to the current theme. */
 export function axisColors() {
@@ -212,14 +215,14 @@ export function SalesTrend({
           {
             label: "Est. weekly units",
             data: units,
-            borderColor: "#6fb738",
-            backgroundColor: "rgba(111,183,56,0.14)",
+            borderColor: CHART_COLORS.brand,
+            backgroundColor: isDark() ? "rgba(200,92,106,0.16)" : "rgba(122,31,43,0.12)",
             fill: true,
             tension: 0.35,
             pointRadius: units.map((_, i) => (surgeByIndex.has(i) ? 7 : 2)),
             pointHoverRadius: units.map((_, i) => (surgeByIndex.has(i) ? 9 : 4)),
             pointBackgroundColor: units.map((_, i) =>
-              surgeByIndex.has(i) ? "#e5533c" : "#6fb738"
+              surgeByIndex.has(i) ? CHART_COLORS.rose : CHART_COLORS.brand
             ),
           },
         ],
@@ -271,7 +274,7 @@ export function ScoreBar({
           {
             label: "Score (0-100)",
             data: [listingQuality, aiReadiness, projected],
-            backgroundColor: ["#5b8cff", "#38d39f", "#8b7bff"],
+            backgroundColor: [CHART_COLORS.accent, CHART_COLORS.teal, CHART_COLORS.brand],
             borderRadius: 6,
           },
         ],

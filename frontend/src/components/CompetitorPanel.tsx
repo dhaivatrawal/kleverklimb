@@ -419,9 +419,9 @@ function CompetitorCard({
             <div style={{ marginTop: 14 }}>
               <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Sentiment</h4>
               <div className="sentiment-bar">
-                <span style={{ width: `${(profile.sentiment.positive ?? 0) * 100}%`, background: "#6fb738" }} />
-                <span style={{ width: `${(profile.sentiment.neutral ?? 0) * 100}%`, background: "#d7c98a" }} />
-                <span style={{ width: `${(profile.sentiment.negative ?? 0) * 100}%`, background: "#e5533c" }} />
+                <span style={{ width: `${(profile.sentiment.positive ?? 0) * 100}%`, background: "var(--ok)" }} />
+                <span style={{ width: `${(profile.sentiment.neutral ?? 0) * 100}%`, background: "var(--gold)" }} />
+                <span style={{ width: `${(profile.sentiment.negative ?? 0) * 100}%`, background: "var(--danger)" }} />
               </div>
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
                 {Math.round((profile.sentiment.positive ?? 0) * 100)}% positive ·{" "}

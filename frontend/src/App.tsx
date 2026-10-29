@@ -14,6 +14,8 @@ const About = lazy(() => import("./pages/marketing/About"));
 const Reviews = lazy(() => import("./pages/marketing/Reviews"));
 const FAQs = lazy(() => import("./pages/marketing/FAQs"));
 const Contact = lazy(() => import("./pages/marketing/Contact"));
+const Pricing = lazy(() => import("./pages/marketing/Pricing"));
+const Checkout = lazy(() => import("./pages/marketing/Checkout"));
 
 function Marketing({ children }: { children: JSX.Element }) {
   return <Suspense fallback={<div className="center-screen">Loading…</div>}>{children}</Suspense>;
@@ -94,7 +96,10 @@ export default function App() {
           <Route path="/reviews" element={<Marketing><Reviews /></Marketing>} />
           <Route path="/faqs" element={<Marketing><FAQs /></Marketing>} />
           <Route path="/contact" element={<Marketing><Contact /></Marketing>} />
+          <Route path="/pricing" element={<Marketing><Pricing /></Marketing>} />
+          <Route path="/checkout" element={<Marketing><Checkout /></Marketing>} />
           <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Login />} />
           <Route path="/onboarding" element={<OnboardingGate />} />
           <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
           <Route path="/listing" element={<Protected><ListingList /></Protected>} />

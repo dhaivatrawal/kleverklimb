@@ -6,6 +6,7 @@ import { ISun, IMoon } from "./Icons";
 const LINKS = [
   { to: "/", label: "Home", end: true },
   { to: "/services", label: "Services" },
+  { to: "/pricing", label: "Pricing" },
   { to: "/about", label: "About" },
   { to: "/reviews", label: "Reviews" },
   { to: "/faqs", label: "FAQs" },
@@ -77,6 +78,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
           <div className="mk-footer-col">
             <h4>Product</h4>
             <Link to="/services">Services</Link>
+            <Link to="/pricing">Pricing</Link>
             <Link to="/reviews">Reviews</Link>
             <Link to="/faqs">FAQs</Link>
           </div>

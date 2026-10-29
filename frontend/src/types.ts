@@ -486,6 +486,7 @@ export interface AuthUser {
   email: string;
   full_name: string | null;
   is_admin: boolean;
+  plan?: string;
 }
 
 export interface AuthResponse {

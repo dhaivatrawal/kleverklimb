@@ -95,6 +95,7 @@ def get_current_user(
             "email": user.email,
             "full_name": user.full_name,
             "is_admin": bool(user.is_admin),
+            "plan": user.plan or "growth",
         }
     finally:
         session.close()
@@ -105,6 +106,54 @@ def require_admin(current=Depends(get_current_user)) -> dict:
     if not current.get("is_admin"):
         raise HTTPException(status_code=403, detail="Admin access required")
     return current
+
+
+def seed_admin() -> str:
+    """
+    Ensure the admin account exists with full access to every plan and feature.
+
+    The password is read from the ADMIN_PASSWORD environment variable and is
+    never hardcoded. If it is unset, nothing is seeded. Idempotent: safe to run
+    on every startup. Returns a short status string ("created", "updated",
+    "unchanged" or "skipped").
+    """
+    password = settings.ADMIN_PASSWORD
+    email = (settings.ADMIN_EMAIL or "").strip().lower()
+    if not password or not email:
+        return "skipped"
+
+    session = get_session()
+    try:
+        user = session.query(User).filter(User.email == email).first()
+        if user is None:
+            session.add(User(
+                email=email,
+                password_hash=hash_password(password),
+                full_name="KleverKlimb Admin",
+                is_admin=1,
+                plan="agency",
+            ))
+            session.commit()
+            return "created"
+
+        changed = False
+        if not user.is_admin:
+            user.is_admin = 1
+            changed = True
+        if user.plan != "agency":
+            user.plan = "agency"
+            changed = True
+        # Keep the env var as the source of truth, but only rehash when the
+        # stored hash no longer matches (avoids a new salt on every restart).
+        if not verify_password(password, user.password_hash):
+            user.password_hash = hash_password(password)
+            changed = True
+        if changed:
+            session.commit()
+            return "updated"
+        return "unchanged"
+    finally:
+        session.close()
 
 
 def assert_owns_workspace(workspace_id: int, user_id: int) -> None:

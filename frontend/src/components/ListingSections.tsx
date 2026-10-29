@@ -131,20 +131,11 @@ export function ListingSections({ listing }: { listing: ListingResult }) {
                   border: "1px solid var(--line)",
                   borderRadius: 10,
                   padding: "10px 12px",
-                  background: "rgba(77,143,40,0.05)",
+                  background: "color-mix(in srgb, var(--ok) 6%, transparent)",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
-                  <span
-                    style={{
-                      background: "#edf7e2",
-                      color: "#4d8f28",
-                      padding: "2px 9px",
-                      borderRadius: 999,
-                      fontSize: 11,
-                      fontWeight: 700,
-                    }}
-                  >
+                  <span className="st-badge good">
                     {RULE_STATUS_LABEL[r.review_status] ?? "Checked against official guidance"}
                   </span>
                   <SourceChip source={r.source} reviewStatus={r.review_status} lastChecked={r.checked_at} />

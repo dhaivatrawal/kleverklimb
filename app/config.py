@@ -47,5 +47,18 @@ class Settings:
     # but must carry a visible "Sample data" watermark in the UI.
     DEMO_MODE = os.getenv("DEMO_MODE", "false").lower() in ("1", "true", "yes", "on")
 
+    # --- Billing / plans ---
+    # Payments are not live yet. While BILLING_DEMO_MODE is on (default), every
+    # plan unlocks every feature and no paywall is applied. Separate from
+    # DEMO_MODE above, which only governs sample competitor data.
+    BILLING_DEMO_MODE = os.getenv("BILLING_DEMO_MODE", "true").lower() in ("1", "true", "yes", "on")
+
+    # --- Seeded admin account ---
+    # The admin gets full access to every plan and feature. The password MUST
+    # come from the environment (never hardcoded). If ADMIN_PASSWORD is unset,
+    # no admin is seeded (and a warning is logged).
+    ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@kleverklimb.com")
+    ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+
 
 settings = Settings()

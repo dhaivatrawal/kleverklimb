@@ -46,7 +46,7 @@ export default function WhyThisListingPanel({ listingId }: { listingId: number }
                 <li key={i} style={{ fontSize: 13, marginBottom: 8 }}>
                   <strong>{p.change_feature.replace(/_/g, " ")}</strong>
                   {" — "}
-                  <span style={{ color: effect >= 0 ? "#4d8f28" : "#c0392b" }}>
+                  <span style={{ color: effect >= 0 ? "var(--ok)" : "var(--danger)" }}>
                     {sign}{(effect * 100).toFixed(0)}% effect
                   </span>
                   {" "}

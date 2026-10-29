@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 import MarketingLayout from "../components/MarketingLayout";
-import { ProgressRow } from "../components/Charts";
+import { ProgressRow, CHART_COLORS } from "../components/Charts";
 import {
   IShield, ISparkle, IChart, IRobot, ITrend, IScale, ICheck, IDoc, IGlobe, IArrow,
 } from "../components/Icons";
@@ -164,10 +164,10 @@ export default function Landing() {
           <Reveal delay={0.12} className="split2-right">
             <div className="scorecard2">
               <div className="scorecard2-head">Listing scorecard <span>sample</span></div>
-              <ProgressRow label="Title quality" value={82} suffix="/100" color="#7a1f2b" />
-              <ProgressRow label="Keyword coverage" value={64} suffix="/100" color="#7a1f2b" />
-              <ProgressRow label="Compliance readiness" value={90} suffix="/100" color="#2f7d4f" />
-              <ProgressRow label="Missing attributes" value={40} suffix="/100" color="#a8803a" />
+              <ProgressRow label="Title quality" value={82} suffix="/100" color={CHART_COLORS.brand} />
+              <ProgressRow label="Keyword coverage" value={64} suffix="/100" color={CHART_COLORS.brand} />
+              <ProgressRow label="Compliance readiness" value={90} suffix="/100" color={CHART_COLORS.teal} />
+              <ProgressRow label="Missing attributes" value={40} suffix="/100" color={CHART_COLORS.amber} />
             </div>
           </Reveal>
         </div>

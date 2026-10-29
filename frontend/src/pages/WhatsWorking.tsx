@@ -4,15 +4,13 @@ import { api } from "../api/client";
 import { useWorkspace } from "../WorkspaceContext";
 import type { WhatsWorking as WW } from "../types";
 import CsvImport from "../components/CsvImport";
-
-const GRID = "rgba(20,27,38,0.06)";
-const TICK = "#8b94a3";
+import { CHART_COLORS, axisColors } from "../components/Charts";
 
 const CONF_STYLE: Record<string, React.CSSProperties> = {
-  not_enough_data: { background: "#f2f5ee", color: "#8b94a3" },
-  low: { background: "#fbf1de", color: "#7a5a12" },
-  medium: { background: "#edf7e2", color: "#4d8f28" },
-  high: { background: "#edf7e2", color: "#2a6018", fontWeight: 700 },
+  not_enough_data: { background: "var(--surface-3)", color: "var(--muted)" },
+  low: { background: "color-mix(in srgb, var(--warn) 16%, transparent)", color: "var(--warn)" },
+  medium: { background: "var(--ok-soft)", color: "var(--ok)" },
+  high: { background: "var(--ok-soft)", color: "var(--ok)", fontWeight: 700 },
 };
 
 export default function WhatsWorking() {
@@ -107,15 +105,15 @@ export default function WhatsWorking() {
                   datasets: [{
                     label: "Units",
                     data: [...mpValues, data.total_units_30d],
-                    backgroundColor: [...mpLabels.map(() => "#6fb738"), "#2f6bff"],
+                    backgroundColor: [...mpLabels.map(() => CHART_COLORS.brand), CHART_COLORS.accent],
                     borderRadius: 6,
                   }],
                 }}
                 options={{
                   responsive: true,
                   scales: {
-                    y: { grid: { color: GRID }, ticks: { color: TICK } },
-                    x: { grid: { display: false }, ticks: { color: TICK } },
+                    y: { grid: { color: axisColors().grid }, ticks: { color: axisColors().tick } },
+                    x: { grid: { display: false }, ticks: { color: axisColors().tick } },
                   },
                   plugins: { legend: { display: false } },
                 }}
@@ -170,7 +168,7 @@ export default function WhatsWorking() {
                         <td>{row.after_units}</td>
                         <td>
                           {row.own_effect != null ? (
-                            <span style={{ color: row.own_effect >= 0 ? "#4d8f28" : "#c0392b", fontWeight: 600 }}>
+                            <span style={{ color: row.own_effect >= 0 ? "var(--ok)" : "var(--danger)", fontWeight: 600 }}>
                               {row.own_effect >= 0 ? "+" : ""}{(row.own_effect * 100).toFixed(0)}%
                             </span>
                           ) : "—"}
@@ -252,7 +250,7 @@ export default function WhatsWorking() {
                         <td className="muted">{p.marketplace ?? "all"}</td>
                         <td>
                           {p.available ? (
-                            <span style={{ color: (p.mean_effect ?? 0) >= 0 ? "#4d8f28" : "#c0392b", fontWeight: 600 }}>
+                            <span style={{ color: (p.mean_effect ?? 0) >= 0 ? "var(--ok)" : "var(--danger)", fontWeight: 600 }}>
                               {(p.mean_effect ?? 0) >= 0 ? "+" : ""}{((p.mean_effect ?? 0) * 100).toFixed(0)}%
                             </span>
                           ) : (

@@ -50,3 +50,8 @@ export const ISun = ({ size }: P) => (
 export const IMoon = ({ size }: P) => (
   <svg {...base(size)}><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z" /></svg>
 );
+export const ILinkedIn = ({ size }: P) => (
+  <svg width={size ?? 24} height={size ?? 24} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM10 9h3.8v1.7h.05c.53-.95 1.83-1.95 3.77-1.95 4 0 4.75 2.5 4.75 5.75V21h-4v-5c0-1.2-.02-2.75-1.9-2.75-1.9 0-2.2 1.3-2.2 2.65V21h-4z" />
+  </svg>
+);
