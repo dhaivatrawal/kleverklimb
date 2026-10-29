@@ -21,6 +21,7 @@ import type {
   PublishResult,
   RuleProposal,
   RuleProposalGroup,
+  RuleChange,
   ApprovedRule,
   ImageComplianceItem,
   TrainingDocument,
@@ -277,7 +278,13 @@ export const api = {
 
   // --- R&D infrastructure: training docs + rule proposals ---
   rdListTrainingDocs: () => req<TrainingDocument[]>("/rd/training-documents"),
-  rdUploadTrainingDoc: (file: File, meta: { title?: string; source_type?: string; category?: string; notes?: string }) => {
+  rdUploadTrainingDoc: (
+    file: File,
+    meta: {
+      title?: string; source_type?: string; category?: string; notes?: string;
+      issuing_body?: string; source_url?: string; published_date?: string; accessed_date?: string;
+    },
+  ) => {
     const form = new FormData();
     form.append("file", file);
     const q = new URLSearchParams();
@@ -285,6 +292,10 @@ export const api = {
     if (meta.source_type) q.set("source_type", meta.source_type);
     if (meta.category) q.set("category", meta.category);
     if (meta.notes) q.set("notes", meta.notes);
+    if (meta.issuing_body) q.set("issuing_body", meta.issuing_body);
+    if (meta.source_url) q.set("source_url", meta.source_url);
+    if (meta.published_date) q.set("published_date", meta.published_date);
+    if (meta.accessed_date) q.set("accessed_date", meta.accessed_date);
     const qs = q.toString();
     return upload<TrainingDocument>(`/rd/training-documents/upload${qs ? "?" + qs : ""}`, form);
   },
@@ -299,14 +310,14 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ review_status: reviewStatus, reviewed_by: reviewedBy, note }),
     }),
-  rdTrain: (docIds?: number[]) =>
-    req<{ run_id: string; queued_count: number; queued_at: string; note: string }>("/rd/train", {
+  rdQueueExtraction: (docIds?: number[]) =>
+    req<{ run_id: string; queued_count: number; queued_at: string; note: string }>("/rd/extract", {
       method: "POST", body: JSON.stringify({ doc_ids: docIds ?? null }),
     }),
   rdListRuleProposals: () => req<RuleProposal[]>("/rd/rule-proposals"),
   rdListRuleProposalsGrouped: () => req<RuleProposalGroup[]>("/rd/rule-proposals/grouped"),
   approvedRules: (category?: string) =>
-    req<{ approved_rules: ApprovedRule[] }>(
+    req<{ approved_rules: ApprovedRule[]; disclaimer: string }>(
       `/compliance/approved-rules${category ? `?category=${encodeURIComponent(category)}` : ""}`,
     ),
   rdReviewRuleProposal: (proposalId: number, reviewStatus: string, reviewedBy: string, note?: string) =>
@@ -314,6 +325,12 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ review_status: reviewStatus, reviewed_by: reviewedBy, note }),
     }),
+  rdUpdateRuleProposal: (proposalId: number, fields: Record<string, unknown>) =>
+    req<RuleProposal>(`/rd/rule-proposals/${proposalId}`, {
+      method: "PATCH", body: JSON.stringify(fields),
+    }),
+  rdRuleProposalHistory: (proposalId: number) =>
+    req<RuleChange[]>(`/rd/rule-proposals/${proposalId}/history`),
 
   analyze: (workspaceId: number, yourText: string, competitorTexts: string[] | null) =>
     req<AnalysisResult>(`/workspaces/${workspaceId}/analysis`, {

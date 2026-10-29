@@ -1,37 +1,41 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
-import type { RuleProposal, RuleProposalGroup, TrainingDocument } from "../types";
+import type { RuleProposal, RuleProposalGroup, RuleChange, TrainingDocument } from "../types";
 import { StackedBar, ScoreGauge } from "../components/Charts";
 
 /**
- * R&D Metrics — internal infrastructure view for innovator-visa assessors and
- * a reviewing solicitor. Three parts:
- *   1. Training documents — upload / update / delete source material, see each
- *      file's lifecycle timeline and solicitor review status, and queue a
- *      (demo) training run. Training is NOT executed from the web app.
- *   2. AI rule proposals — a table of candidate compliance rules the model has
- *      produced, with full provenance and solicitor review controls.
+ * R&D Metrics — internal infrastructure view. Three parts:
+ *   1. Source documents (guidance library) — upload / update / delete official
+ *      UK government guidance (GOV.UK, OPSS, CMA, HMRC), see each file's
+ *      lifecycle timeline and review status, and queue a rule-extraction run.
+ *      Extraction is NOT executed from the web app.
+ *   2. AI rule proposals — candidate compliance rules extracted from the source
+ *      documents, with full provenance. The team marks each rule "checked"
+ *      against its source (or retires it); legal review is added later.
  *   3. Evaluation metrics — accuracy of the claim-verification model.
  */
 
 const SOURCE_TYPES = [
+  { id: "govuk_guidance", label: "GOV.UK guidance" },
+  { id: "opss_guidance", label: "OPSS guidance" },
+  { id: "cma_guidance", label: "CMA guidance" },
   { id: "regulation", label: "Regulation / statute" },
-  { id: "hmrc_guidance", label: "HMRC / gov guidance" },
   { id: "standard", label: "Standard (BS/EN/ISO)" },
-  { id: "solicitor_memo", label: "Solicitor memo" },
   { id: "other", label: "Other" },
 ];
 
 const REVIEW_COLOUR: Record<string, React.CSSProperties> = {
-  approved: { background: "#edf7e2", color: "#4d8f28" },
-  rejected: { background: "#fdeeec", color: "#c0392b" },
-  pending_solicitor_review: { background: "#fbf1de", color: "#7a5a12" },
+  checked: { background: "#edf7e2", color: "#4d8f28" },
+  legal_reviewed: { background: "#e6eefb", color: "#2b5bb3" },
+  retired: { background: "#eceaea", color: "#6f6a62" },
+  draft: { background: "#fbf1de", color: "#7a5a12" },
 };
 
 const REVIEW_LABEL: Record<string, string> = {
-  approved: "Approved",
-  rejected: "Rejected",
-  pending_solicitor_review: "Pending solicitor review",
+  checked: "Checked against guidance",
+  legal_reviewed: "Legal reviewed",
+  retired: "Retired",
+  draft: "Draft",
 };
 
 function fmtDate(iso: string | null): string {
@@ -41,7 +45,7 @@ function fmtDate(iso: string | null): string {
   return d.toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-type StatusFilter = "all" | "pending_solicitor_review" | "approved" | "rejected";
+type StatusFilter = "all" | "draft" | "checked" | "legal_reviewed" | "retired";
 
 export default function RdMetrics() {
   const [docs, setDocs] = useState<TrainingDocument[]>([]);
@@ -49,8 +53,8 @@ export default function RdMetrics() {
   const [evalData, setEvalData] = useState<Record<string, unknown>>({});
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
-  const [training, setTraining] = useState(false);
-  const [reviewer, setReviewer] = useState("Solicitor (demo)");
+  const [extracting, setExtracting] = useState(false);
+  const [reviewer, setReviewer] = useState("KleverKlimb team");
   const [filter, setFilter] = useState<StatusFilter>("all");
 
   async function refresh() {
@@ -68,46 +72,47 @@ export default function RdMetrics() {
     refresh().finally(() => setLoading(false));
   }, []);
 
-  async function runTraining() {
-    setTraining(true);
+  async function runExtraction() {
+    setExtracting(true);
     setMsg(null);
     try {
-      const res = await api.rdTrain();
-      setMsg(`✓ Training queued — run ${res.run_id} (${res.queued_count} documents). ${res.note}`);
+      const res = await api.rdQueueExtraction();
+      setMsg(`✓ Extraction queued — run ${res.run_id} (${res.queued_count} documents). ${res.note}`);
       await refresh();
     } catch (e) {
       setMsg(String(e));
     } finally {
-      setTraining(false);
+      setExtracting(false);
     }
   }
 
-  const pendingDocs = docs.filter((d) => d.review_status === "pending_solicitor_review").length;
+  const draftDocs = docs.filter((d) => d.review_status === "draft").length;
   const totalRules = groups.reduce((n, g) => n + g.counts.total, 0);
-  const pendingRules = groups.reduce((n, g) => n + g.counts.pending, 0);
-  const approvedRules = groups.reduce((n, g) => n + g.counts.approved, 0);
-  const rejectedRules = groups.reduce((n, g) => n + g.counts.rejected, 0);
+  const draftRules = groups.reduce((n, g) => n + g.counts.draft, 0);
+  const checkedRules = groups.reduce((n, g) => n + g.counts.checked + g.counts.legal_reviewed, 0);
+  const retiredRules = groups.reduce((n, g) => n + g.counts.retired, 0);
 
   return (
     <div className="content">
       <div className="page-eyebrow">R&D infrastructure · internal</div>
       <div className="page-title">R&D Metrics</div>
       <p className="muted" style={{ marginTop: -14, marginBottom: 18, maxWidth: 760 }}>
-        How the UK compliance-rule model is trained and audited. Upload source documents
-        (regulations, HMRC guidance, standards, solicitor memos), queue a training run,
-        and review the rules the AI proposes. Every rule is held in{" "}
-        <strong>pending solicitor review</strong> until a solicitor approves it — nothing here is
-        shown to sellers before sign-off. This view will later sit behind separate R&D
-        authentication.
+        How UK compliance rules are built and audited. Rules are{" "}
+        <strong>extracted from official UK government guidance documents</strong> (GOV.UK, OPSS,
+        CMA and similar). Upload a source document, queue a rule-extraction run, then check each
+        extracted rule against its source. A rule is only shown to sellers once it is{" "}
+        <strong>checked</strong> (team) or <strong>legal&nbsp;reviewed</strong>. Expert legal
+        review is added later once the business has revenue. This view will later sit behind
+        separate R&D authentication.
       </p>
 
       {/* Summary strip */}
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 18 }}>
-        <SummaryStat value={docs.length} label="Training documents" />
-        <SummaryStat value={totalRules} label="AI rule proposals" />
-        <SummaryStat value={approvedRules} label="Approved (live to sellers)" />
-        <SummaryStat value={rejectedRules} label="Rejected (excluded)" />
-        <SummaryStat value={pendingDocs + pendingRules} label="Awaiting solicitor" warn={pendingDocs + pendingRules > 0} />
+        <SummaryStat value={docs.length} label="Source documents" />
+        <SummaryStat value={totalRules} label="Extracted rules" />
+        <SummaryStat value={checkedRules} label="Checked (live to sellers)" />
+        <SummaryStat value={retiredRules} label="Retired (excluded)" />
+        <SummaryStat value={draftDocs + draftRules} label="Awaiting check" warn={draftDocs + draftRules > 0} />
       </div>
 
       {/* Review-progress overview: gauge + per-category stacked bar */}
@@ -116,27 +121,27 @@ export default function RdMetrics() {
           <div className="card" style={{ display: "flex", gap: 18, alignItems: "center" }}>
             <ScoreGauge
               size={120}
-              value={totalRules ? Math.round((approvedRules / totalRules) * 100) : 0}
-              label="reviewed"
+              value={totalRules ? Math.round((checkedRules / totalRules) * 100) : 0}
+              label="checked"
             />
             <div>
-              <div style={{ fontWeight: 700, fontSize: 15 }}>Review progress</div>
+              <div style={{ fontWeight: 700, fontSize: 15 }}>Check progress</div>
               <p className="muted" style={{ fontSize: 13, margin: "4px 0 0" }}>
-                {approvedRules} of {totalRules} proposals approved and live to sellers.
-                {pendingRules > 0 && ` ${pendingRules} still awaiting solicitor sign-off.`}
+                {checkedRules} of {totalRules} rules checked against their source and live to sellers.
+                {draftRules > 0 && ` ${draftRules} still awaiting a check.`}
               </p>
             </div>
           </div>
           <div className="card">
             <h2 style={{ marginBottom: 2 }}>Rules by category</h2>
-            <p className="oc-sub" style={{ marginTop: 0 }}>Approved · pending · rejected per category.</p>
+            <p className="oc-sub" style={{ marginTop: 0 }}>Checked · draft · retired per category.</p>
             <StackedBar
               height={Math.max(160, groups.length * 42)}
               categories={groups.map((g) => g.category)}
               series={[
-                { label: "Approved", color: "#6fb738", data: groups.map((g) => g.counts.approved) },
-                { label: "Pending", color: "#d7a13a", data: groups.map((g) => g.counts.pending) },
-                { label: "Rejected", color: "#e5533c", data: groups.map((g) => g.counts.rejected) },
+                { label: "Checked", color: "#6fb738", data: groups.map((g) => g.counts.checked + g.counts.legal_reviewed) },
+                { label: "Draft", color: "#d7a13a", data: groups.map((g) => g.counts.draft) },
+                { label: "Retired", color: "#9b958c", data: groups.map((g) => g.counts.retired) },
               ]}
             />
           </div>
@@ -164,26 +169,26 @@ export default function RdMetrics() {
         </span>
       </div>
 
-      {/* 1. Training documents */}
+      {/* 1. Source documents (guidance library) */}
       <section style={{ marginBottom: 28 }}>
-        <SectionHeader n={1} title="Training documents" subtitle="Source material used to train the compliance-rule model" />
+        <SectionHeader n={1} title="Source documents" subtitle="Official UK government guidance (GOV.UK, OPSS, CMA, HMRC) that rules are extracted from" />
         <UploadForm onUploaded={() => refresh().then(() => setMsg("✓ Document uploaded."))} />
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "16px 0 8px", flexWrap: "wrap", gap: 8 }}>
           <h4 style={{ margin: 0, fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
             {docs.length} document{docs.length === 1 ? "" : "s"}
           </h4>
-          <button onClick={runTraining} disabled={training || docs.length === 0} className="secondary">
-            {training ? "Queuing…" : "▶ Run training"}
+          <button onClick={runExtraction} disabled={extracting || docs.length === 0} className="secondary">
+            {extracting ? "Queuing…" : "▶ Run extraction"}
           </button>
         </div>
         <p className="muted" style={{ fontSize: 12, marginTop: 0, marginBottom: 10 }}>
-          "Run training" queues the documents for the offline R&D training job — it does not run
-          a model inside this web app.
+          "Run extraction" queues the documents for the offline R&D extraction job that proposes
+          candidate rules from the guidance — it does not run a model inside this web app.
         </p>
 
         {docs.length === 0 ? (
-          <div className="card"><p className="muted" style={{ margin: 0 }}>No training documents yet. Upload one above.</p></div>
+          <div className="card"><p className="muted" style={{ margin: 0 }}>No source documents yet. Upload one above.</p></div>
         ) : (
           <div className="table-wrap">
             <table>
@@ -194,7 +199,7 @@ export default function RdMetrics() {
                   <th>Category</th>
                   <th>Status</th>
                   <th>Timeline</th>
-                  <th>Solicitor review</th>
+                  <th>Review</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -210,15 +215,15 @@ export default function RdMetrics() {
 
       {/* 2. AI rule proposals — grouped by category, all statuses in one view */}
       <section style={{ marginBottom: 28 }}>
-        <SectionHeader n={2} title="AI rule proposals" subtitle="Candidate compliance rules grouped by category. Approved rules go live to sellers; rejected ones are excluded from listing generation." />
+        <SectionHeader n={2} title="AI rule proposals" subtitle="Candidate rules extracted from the source documents, grouped by category. Checked rules go live to sellers; retired ones are excluded from listing generation." />
 
         {/* Status filter — one view, filter instead of separate tables */}
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
           {([
             ["all", `All (${totalRules})`],
-            ["pending_solicitor_review", `Pending (${pendingRules})`],
-            ["approved", `Approved (${approvedRules})`],
-            ["rejected", `Rejected (${rejectedRules})`],
+            ["draft", `Draft (${draftRules})`],
+            ["checked", `Checked (${checkedRules})`],
+            ["retired", `Retired (${retiredRules})`],
           ] as [StatusFilter, string][]).map(([key, label]) => (
             <button
               key={key}
@@ -236,7 +241,12 @@ export default function RdMetrics() {
           groups
             .map((g) => ({
               ...g,
-              rules: filter === "all" ? g.rules : g.rules.filter((r) => r.review_status === filter),
+              rules:
+                filter === "all"
+                  ? g.rules
+                  : filter === "checked"
+                  ? g.rules.filter((r) => r.review_status === "checked" || r.review_status === "legal_reviewed")
+                  : g.rules.filter((r) => r.review_status === filter),
             }))
             .filter((g) => g.rules.length > 0)
             .map((g) => (
@@ -340,7 +350,7 @@ function DocRow({
     } catch (e) { setMsg(String(e)); } finally { setBusy(false); }
   }
   async function remove() {
-    if (!window.confirm("Delete this training document? This cannot be undone.")) return;
+    if (!window.confirm("Delete this source document? This cannot be undone.")) return;
     setBusy(true);
     try {
       await api.rdDeleteTrainingDoc(doc.id);
@@ -384,8 +394,8 @@ function DocRow({
           ) : (
             <>
               <div style={{ display: "flex", gap: 4 }}>
-                <button className="mini" onClick={() => review("approved")} disabled={busy}>Approve</button>
-                <button className="ghost mini" onClick={() => review("rejected")} disabled={busy}>Reject</button>
+                <button className="mini" onClick={() => review("checked")} disabled={busy}>Mark as checked</button>
+                <button className="ghost mini" onClick={() => review("retired")} disabled={busy}>Retire</button>
               </div>
               <div style={{ display: "flex", gap: 4 }}>
                 <button className="ghost mini" onClick={() => setEditing(true)} disabled={busy}>Edit</button>
@@ -424,9 +434,10 @@ function CategoryGroup({
         <strong style={{ fontSize: 14, flex: 1 }}>{group.category}</strong>
         {/* At-a-glance status counts for the whole category */}
         <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          {c.approved > 0 && <CountPill status="approved" n={c.approved} />}
-          {c.pending > 0 && <CountPill status="pending_solicitor_review" n={c.pending} />}
-          {c.rejected > 0 && <CountPill status="rejected" n={c.rejected} />}
+          {c.checked > 0 && <CountPill status="checked" n={c.checked} />}
+          {c.legal_reviewed > 0 && <CountPill status="legal_reviewed" n={c.legal_reviewed} />}
+          {c.draft > 0 && <CountPill status="draft" n={c.draft} />}
+          {c.retired > 0 && <CountPill status="retired" n={c.retired} />}
         </span>
       </div>
 
@@ -436,8 +447,7 @@ function CategoryGroup({
             <thead>
               <tr>
                 <th>Proposed rule</th>
-                <th>Legal basis</th>
-                <th>Source</th>
+                <th>Source (compare)</th>
                 <th>Confidence</th>
                 <th>Review</th>
                 <th>Action</th>
@@ -458,7 +468,7 @@ function CategoryGroup({
 function CountPill({ status, n }: { status: string; n: number }) {
   return (
     <span style={{ ...REVIEW_COLOUR[status], padding: "2px 8px", borderRadius: 999, fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>
-      {n} {REVIEW_LABEL[status]?.replace(" solicitor review", "")}
+      {n} {REVIEW_LABEL[status] ?? status}
     </span>
   );
 }
@@ -472,61 +482,149 @@ function RuleRow({
   setMsg: (m: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [history, setHistory] = useState<RuleChange[] | null>(null);
+
   async function review(status: string) {
     setBusy(true);
     try {
       await api.rdReviewRuleProposal(rule.id, status, reviewer);
       await onChange();
-    } catch (e) { setMsg(String(e)); } finally { setBusy(false); }
+    } catch (e) {
+      // Surface the backend's clear "needs a source + page" error to the reviewer.
+      setMsg(String(e).replace(/^Error:\s*/, ""));
+    } finally { setBusy(false); }
   }
+
+  async function toggleHistory() {
+    const next = !showHistory;
+    setShowHistory(next);
+    if (next && history === null) {
+      try { setHistory(await api.rdRuleProposalHistory(rule.id)); }
+      catch { setHistory([]); }
+    }
+  }
+
   const conf = rule.confidence != null ? Math.round(rule.confidence * 100) : null;
-  // Tint the row subtly by status so all three read clearly in one view.
   const rowBg =
-    rule.review_status === "approved" ? "rgba(77,143,40,0.05)"
-    : rule.review_status === "rejected" ? "rgba(192,57,43,0.05)"
+    rule.review_status === "checked" || rule.review_status === "legal_reviewed" ? "rgba(77,143,40,0.05)"
+    : rule.review_status === "retired" ? "rgba(155,149,140,0.06)"
     : undefined;
+  const src = rule.source;
   return (
+    <>
     <tr style={rowBg ? { background: rowBg } : undefined}>
-      <td style={{ maxWidth: 320, fontSize: 13 }}>
+      {/* Extracted rule text + rationale + legal basis */}
+      <td style={{ maxWidth: 300, fontSize: 13, verticalAlign: "top" }}>
         {rule.rule_text}
         {rule.rationale && <div className="muted" style={{ fontSize: 11, marginTop: 3 }}>{rule.rationale}</div>}
+        {rule.legal_basis && <div className="muted" style={{ fontSize: 11, marginTop: 3 }}>⚖ {rule.legal_basis}</div>}
       </td>
-      <td className="muted" style={{ fontSize: 12, maxWidth: 160 }}>{rule.legal_basis || "—"}</td>
-      <td style={{ fontSize: 12 }}>
-        {rule.source_url ? (
-          <a href={rule.source_url} target="_blank" rel="noreferrer">source ↗</a>
-        ) : "—"}
+      {/* Source shown side by side so the reviewer can compare before checking */}
+      <td style={{ maxWidth: 300, fontSize: 12, verticalAlign: "top" }}>
+        <div style={{ fontWeight: 600 }}>{src?.source_title || "—"}</div>
+        <div className="muted" style={{ fontSize: 11 }}>
+          {[src?.issuing_body, src?.source_page ? `p.${src.source_page}` : null, src?.source_published_date]
+            .filter(Boolean).join(" · ") || "No source yet"}
+        </div>
+        {src?.source_quote && (
+          <div style={{ fontSize: 11, fontStyle: "italic", margin: "4px 0", color: "var(--ink-2)", borderLeft: "2px solid var(--brand)", paddingLeft: 8 }}>
+            “{src.source_quote}”
+          </div>
+        )}
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {src?.document_url && (
+            <a href={docFileHref(src.document_url, src.source_page)} target="_blank" rel="noreferrer" style={{ fontSize: 11 }}>
+              View document
+            </a>
+          )}
+          {src?.source_url && (
+            <a href={src.source_url} target="_blank" rel="noreferrer" style={{ fontSize: 11 }}>official source ↗</a>
+          )}
+        </div>
+        {!rule.has_source_and_page && (
+          <div style={{ fontSize: 11, color: "#c0392b", marginTop: 4 }}>
+            ⚠ Needs a source document/URL and page before it can be checked.
+          </div>
+        )}
       </td>
-      <td style={{ fontSize: 12 }}>
+      <td style={{ fontSize: 12, verticalAlign: "top" }}>
         {conf != null ? (
           <span style={{ color: conf >= 85 ? "#4d8f28" : conf >= 70 ? "#7a5a12" : "#c0392b", fontWeight: 600 }}>{conf}%</span>
         ) : "—"}
       </td>
-      <td>
+      <td style={{ verticalAlign: "top" }}>
         <ReviewPill status={rule.review_status} />
-        {rule.reviewed_by && <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>by {rule.reviewed_by}</div>}
+        {rule.checked_by && <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>by {rule.checked_by}</div>}
+        <button className="linklike" onClick={toggleHistory} style={{ fontSize: 11, marginTop: 4 }}>
+          {showHistory ? "Hide history" : "History"}
+        </button>
       </td>
-      <td>
-        <div style={{ display: "flex", gap: 4 }}>
-          {rule.review_status !== "approved" && (
-            <button className="mini" onClick={() => review("approved")} disabled={busy}>Approve</button>
+      <td style={{ verticalAlign: "top" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          {rule.review_status !== "checked" && (
+            <button
+              className="mini"
+              onClick={() => review("checked")}
+              disabled={busy || !rule.has_source_and_page}
+              title={rule.has_source_and_page ? "Mark this rule as checked against its source" : "Add a source and page first"}
+            >
+              Mark as checked
+            </button>
           )}
-          {rule.review_status !== "rejected" && (
-            <button className="ghost mini" onClick={() => review("rejected")} disabled={busy}>Reject</button>
+          {rule.review_status !== "retired" && (
+            <button className="ghost mini" onClick={() => review("retired")} disabled={busy}>Retire</button>
           )}
-          {rule.review_status !== "pending_solicitor_review" && (
-            <button className="ghost mini" onClick={() => review("pending_solicitor_review")} disabled={busy}>Reset</button>
+          {rule.review_status !== "draft" && (
+            <button className="ghost mini" onClick={() => review("draft")} disabled={busy}>Reset to draft</button>
           )}
         </div>
       </td>
     </tr>
+    {showHistory && (
+      <tr>
+        <td colSpan={5} style={{ background: "var(--surface-2)", fontSize: 12 }}>
+          <strong style={{ fontSize: 12 }}>Change history</strong>
+          {history === null ? (
+            <span className="muted"> loading…</span>
+          ) : history.length === 0 ? (
+            <span className="muted"> no changes recorded.</span>
+          ) : (
+            <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+              {history.map((h) => (
+                <li key={h.id} style={{ marginBottom: 2 }}>
+                  <span className="muted">{fmtDate(h.created_at)}</span>{" · "}
+                  {h.changed_by || "—"}{" · "}
+                  {h.change_type === "status_change"
+                    ? `status ${h.old_value} → ${h.new_value}`
+                    : h.change_type === "edit"
+                    ? `edited ${h.field}`
+                    : h.change_type}
+                  {h.note ? ` — ${h.note}` : ""}
+                </li>
+              ))}
+            </ul>
+          )}
+        </td>
+      </tr>
+    )}
+    </>
   );
+}
+
+function docFileHref(documentUrl: string, page: string | null): string {
+  const origin = (import.meta.env.VITE_API_BASE ?? "http://localhost:8000/api").replace(/\/api$/, "");
+  const base = documentUrl.startsWith("http") ? documentUrl : origin + documentUrl;
+  return page ? `${base}#page=${String(page).split(/[-,\s]/)[0]}` : base;
 }
 
 function UploadForm({ onUploaded }: { onUploaded: () => void }) {
   const [title, setTitle] = useState("");
-  const [sourceType, setSourceType] = useState("regulation");
+  const [sourceType, setSourceType] = useState("govuk_guidance");
   const [category, setCategory] = useState("");
+  const [issuingBody, setIssuingBody] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [publishedDate, setPublishedDate] = useState("");
   const [uploading, setUploading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -535,9 +633,15 @@ function UploadForm({ onUploaded }: { onUploaded: () => void }) {
     setUploading(true);
     setErr(null);
     try {
-      await api.rdUploadTrainingDoc(file, { title: title || file.name, source_type: sourceType, category });
+      await api.rdUploadTrainingDoc(file, {
+        title: title || file.name, source_type: sourceType, category,
+        issuing_body: issuingBody, source_url: sourceUrl, published_date: publishedDate,
+      });
       setTitle("");
       setCategory("");
+      setIssuingBody("");
+      setSourceUrl("");
+      setPublishedDate("");
       if (fileRef.current) fileRef.current.value = "";
       onUploaded();
     } catch (e) {
@@ -547,25 +651,35 @@ function UploadForm({ onUploaded }: { onUploaded: () => void }) {
     }
   }
 
+  const cell = { width: "100%", padding: "7px 9px", border: "1px solid var(--line)", borderRadius: 8 } as const;
   return (
     <div className="card" style={{ padding: 16 }}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, marginBottom: 12 }}>
         <label style={{ fontSize: 12 }}>
-          <div className="muted" style={{ marginBottom: 4 }}>Title</div>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Toy Safety Regs 2011"
-            style={{ width: "100%", padding: "7px 9px", border: "1px solid var(--line)", borderRadius: 8 }} />
+          <div className="muted" style={{ marginBottom: 4 }}>Document title</div>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Toy safety (GOV.UK)" style={cell} />
         </label>
         <label style={{ fontSize: 12 }}>
           <div className="muted" style={{ marginBottom: 4 }}>Source type</div>
-          <select value={sourceType} onChange={(e) => setSourceType(e.target.value)}
-            style={{ width: "100%", padding: "7px 9px", border: "1px solid var(--line)", borderRadius: 8 }}>
+          <select value={sourceType} onChange={(e) => setSourceType(e.target.value)} style={cell}>
             {SOURCE_TYPES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
         </label>
         <label style={{ fontSize: 12 }}>
+          <div className="muted" style={{ marginBottom: 4 }}>Issuing body</div>
+          <input value={issuingBody} onChange={(e) => setIssuingBody(e.target.value)} placeholder="e.g. OPSS, CMA, GOV.UK" style={cell} />
+        </label>
+        <label style={{ fontSize: 12 }}>
           <div className="muted" style={{ marginBottom: 4 }}>Category (optional)</div>
-          <input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g. Toys & Games"
-            style={{ width: "100%", padding: "7px 9px", border: "1px solid var(--line)", borderRadius: 8 }} />
+          <input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g. Toys & Games" style={cell} />
+        </label>
+        <label style={{ fontSize: 12 }}>
+          <div className="muted" style={{ marginBottom: 4 }}>Official source URL</div>
+          <input value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} placeholder="https://www.gov.uk/…" style={cell} />
+        </label>
+        <label style={{ fontSize: 12 }}>
+          <div className="muted" style={{ marginBottom: 4 }}>Published / version date</div>
+          <input value={publishedDate} onChange={(e) => setPublishedDate(e.target.value)} placeholder="e.g. 2023-08-01" style={cell} />
         </label>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>

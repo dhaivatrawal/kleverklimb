@@ -273,18 +273,29 @@ one view — most tools do one or the other.
 
 ---
 
-### 3.10 UK Compliance Engine 🟡 DEMO (sample table, solicitor-ready)
+### 3.10 UK Compliance Engine 🟡 DEMO (source-linked, team-checked)
 **What it does:** Surfaces category-based UK compliance flags + VAT-threshold
-guidance + missing-cert detection.
+guidance + missing-cert detection. Rules are **extracted from official UK
+government guidance documents** (GOV.UK, OPSS, CMA and similar), and each rule
+links back to its source.
 
 **Coverage (sample, 10–15 rows):** Electronics & Tech (UKCA, WEEE, plug safety),
 Beauty & Health (Responsible Person, INCI labelling), Toys (UKCA, choking
 warnings), Apparel (fibre labelling, nightwear flammability), Food & Drink
 (allergens, date marking), Home & Kitchen (furniture fire safety, food-contact).
 
-**Technical (`uk_rules.py`):** lookup table (never AI-invented judgments), each
-entry with a `pending_solicitor_review` status shown in-UI; VAT threshold
-(£90k) check. Structured for a solicitor to replace with vetted content.
+**Technical (`uk_rules.py`):** lookup table (never AI-invented judgments — all
+decisions are deterministic). Each rule carries a review status
+(`draft` → `checked` → `legal_reviewed`, or `retired`) and full source provenance
+(title, issuing body, URL, page, short quote, dates). Only `checked` and
+`legal_reviewed` rules are shown to sellers. AI proposes candidate rules from the
+guidance; the KleverKlimb team checks each one against its source before release,
+and expert legal review is added later. A rule cannot be marked `checked` without
+a source and page. VAT threshold (£90k) check via `vat_rules.py`.
+
+**Disclaimer (exact wording, shown everywhere):** "Based on official UK government
+guidance. This is not legal advice. Check the requirements for your own products
+with your own solicitor."
 
 **Comparison angle:** **No mainstream listing tool does UK-specific compliance
 prompting.** This is a distinctive UK-market feature and a clear defensible niche.
@@ -321,7 +332,7 @@ integration few generators offer.
 | Competitor discovery from brand context | ✅ product-level | ❌ | ⚠️ ASIN entry | ⚠️ |
 | Per-unit + subscription price comparison | ✅ auto-extracted | ❌ | ⚠️ | ⚠️ |
 | Sales/estimates | 🟡 demo→licensed | ❌ | ✅ (paid models) | ✅ (paid models) |
-| UK compliance flags/VAT | ✅ (solicitor-ready) | ❌ | ❌ | ❌ |
+| UK compliance flags/VAT | ✅ (source-linked, team-checked) | ❌ | ❌ | ❌ |
 | Direct publish via official API | 🟡 built, API-ready | ❌ | ⚠️ some | ❌ |
 | Closed loop (generate→analyse→publish→learn) | ✅ | ❌ | ❌ | ❌ |
 

@@ -3,8 +3,8 @@ UK VAT rule evaluator — PURE, deterministic, no LLM.
 
 Replaces the old single-threshold `check_vat_threshold`. Loads draft rule
 entries from rules/uk/vat.yaml and returns which apply to a seller's situation,
-each carrying its review_status so the UI can show "Pending accountant or
-solicitor review". This is not tax advice.
+each carrying its review_status. VAT guidance is based on official HMRC/GOV.UK
+sources. This is not tax advice.
 """
 from __future__ import annotations
 
@@ -87,8 +87,8 @@ def evaluate_vat(
     return {
         "applicable": applicable,
         "disclaimer": (
-            "Not tax advice. VAT rules shown are DRAFT and pending accountant or "
-            "solicitor review. Verify your position with HMRC or an accountant."
+            "Not tax advice. VAT rules are based on official HMRC/GOV.UK "
+            "guidance. Verify your position with HMRC or your accountant."
         ),
         "all_draft": all(a["review_status"] == "draft" for a in applicable) if applicable else True,
     }

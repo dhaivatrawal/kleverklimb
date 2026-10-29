@@ -326,11 +326,17 @@ export default function CompetitorAnalysis() {
           <div className="card">
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 4 }}>
               <h2 style={{ margin: 0 }}>UK compliance</h2>
-              <span className="pill warn">
-                {result.compliance.review_status === "pending_solicitor_review"
-                  ? "Sample data — pending solicitor review"
+              <span className="pill">
+                {result.compliance.review_status === "checked"
+                  ? "Checked against official guidance"
+                  : result.compliance.review_status === "legal_reviewed"
+                  ? "Reviewed by a legal professional"
                   : result.compliance.review_status}
               </span>
+            </div>
+            <div className="compliance-disclaimer">
+              <span>ℹ️</span>
+              <span>Based on official UK government guidance. This is not legal advice. Check the requirements for your own products with your own solicitor.</span>
             </div>
             {result.compliance.flags.length > 0 ? (
               <ul className="insight-list" style={{ marginTop: 12 }}>
@@ -356,7 +362,7 @@ export default function CompetitorAnalysis() {
                   <h4 style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em", margin: 0 }}>
                     VAT considerations
                   </h4>
-                  <span className="pill warn">Draft — pending accountant/solicitor review</span>
+                  <span className="pill warn">Draft — verify with HMRC or your accountant</span>
                 </div>
                 <ul className="insight-list" style={{ marginTop: 10 }}>
                   {result.compliance.vat.applicable.map((v) => (

@@ -403,23 +403,40 @@ export interface TrainingTimelineEvent {
   done: boolean;
 }
 
+export interface RuleSource {
+  source_title: string | null;
+  issuing_body: string | null;
+  source_url: string | null;
+  source_page: string | null;
+  source_quote: string | null;
+  source_published_date: string | null;
+  source_accessed_date: string | null;
+  source_document_id?: number | null;
+  document_url?: string | null;
+}
+
 export interface TrainingDocument {
   id: number;
   title: string;
   original_filename: string;
   source_type: string | null;
+  issuing_body: string | null;
   jurisdiction: string | null;
   category: string | null;
   notes: string | null;
-  status: string; // uploaded | queued_for_training | trained | superseded
+  source_url: string | null;
+  published_date: string | null;
+  accessed_date: string | null;
+  status: string; // uploaded | queued_for_extraction | extracted | superseded
   uploaded_at: string | null;
   queued_at: string | null;
-  trained_at: string | null;
-  trained_run_id: string | null;
-  review_status: string; // pending_solicitor_review | approved | rejected
+  extracted_at: string | null;
+  extraction_run_id: string | null;
+  review_status: string; // draft | checked | legal_reviewed | retired
   reviewed_by: string | null;
   reviewed_at: string | null;
   review_note: string | null;
+  document_url?: string | null;
   timeline: TrainingTimelineEvent[];
 }
 
@@ -429,15 +446,38 @@ export interface RuleProposal {
   rule_text: string;
   rationale: string | null;
   source_document_id: number | null;
+  source_title: string | null;
+  issuing_body: string | null;
   source_url: string | null;
+  source_page: string | null;
+  source_quote: string | null;
+  source_published_date: string | null;
+  source_accessed_date: string | null;
+  source: RuleSource;
+  has_source_and_page: boolean;
   legal_basis: string | null;
   confidence: number | null;
   model_version: string | null;
   status: string; // draft | proposed | published | archived
-  review_status: string; // pending_solicitor_review | approved | rejected
+  review_status: string; // draft | checked | legal_reviewed | retired
+  seller_visible: boolean;
+  checked_by: string | null;
+  checked_at: string | null;
+  check_note: string | null;
   reviewed_by: string | null;
   reviewed_at: string | null;
   review_note: string | null;
+  created_at: string | null;
+}
+
+export interface RuleChange {
+  id: number;
+  changed_by: string | null;
+  change_type: string;
+  field: string | null;
+  old_value: string | null;
+  new_value: string | null;
+  note: string | null;
   created_at: string | null;
 }
 
@@ -455,9 +495,10 @@ export interface AuthResponse {
 }
 
 export interface RuleProposalGroupCounts {
-  pending: number;
-  approved: number;
-  rejected: number;
+  draft: number;
+  checked: number;
+  legal_reviewed: number;
+  retired: number;
   total: number;
 }
 
@@ -473,9 +514,10 @@ export interface ApprovedRule {
   rule_text: string;
   legal_basis: string | null;
   source_url: string | null;
-  reviewed_by: string | null;
-  reviewed_at: string | null;
   review_status: string;
+  checked_by: string | null;
+  checked_at: string | null;
+  source: RuleSource;
 }
 
 export interface ImageComplianceItem {

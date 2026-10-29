@@ -359,15 +359,21 @@ class ListingClaim(Base):
 
 class TrainingDocument(Base):
     """
-    R&D infrastructure — a source document (regulation PDF, HMRC guidance,
-    standards extract, solicitor memo) uploaded to train/ground the UK
-    compliance rule model. Separate from EvidenceDocument (which is seller
-    product evidence). These are reviewed by a solicitor before the rules
-    they inform are published to users.
+    R&D infrastructure — an official source document (GOV.UK / OPSS / CMA
+    guidance PDF, regulation, standards extract) uploaded to the guidance
+    library. AI extracts candidate rules from these documents; it is NOT a
+    training process. Separate from EvidenceDocument (which is seller product
+    evidence).
 
-    NOTE: training is NOT executed from the running web app. The "Run training"
-    button records an intent/timestamp; the actual training job runs offline in
-    the R&D infrastructure (behind separate auth, added later).
+    The founder checks each extracted rule against this source before release;
+    expert legal review is added later once the business has revenue.
+
+    NOTE: extraction is NOT executed from the running web app. The "Run
+    extraction" action records an intent/timestamp; the actual extraction job
+    runs offline in the R&D infrastructure (behind separate auth, added later).
+
+    Table name kept as "training_documents" for backward compatibility with
+    existing rows; conceptually these are SOURCE / GUIDANCE documents.
     """
     __tablename__ = "training_documents"
 
@@ -376,18 +382,23 @@ class TrainingDocument(Base):
     file_hash = Column(String, nullable=False)
     original_filename = Column(String, nullable=False)
     title = Column(String)                           # human label
-    source_type = Column(String)                     # regulation | hmrc_guidance | standard | solicitor_memo | other
+    source_type = Column(String)                     # regulation | govuk_guidance | opss_guidance | cma_guidance | standard | other
+    issuing_body = Column(String)                     # e.g. OPSS, CMA, GOV.UK, HMRC
     jurisdiction = Column(String, default="United Kingdom")
     category = Column(String)                         # which rule category it informs
     notes = Column(Text)
+    # Provenance of the source document itself
+    source_url = Column(String)                       # official source URL the PDF came from
+    published_date = Column(String)                   # publication / version date of the document
+    accessed_date = Column(String)                    # date we downloaded / uploaded it
     # Timeline / lifecycle
-    status = Column(String, default="uploaded")       # uploaded | queued_for_training | trained | superseded
+    status = Column(String, default="uploaded")       # uploaded | queued_for_extraction | extracted | superseded
     uploaded_at = Column(DateTime, default=datetime.utcnow)
     queued_at = Column(DateTime)
-    trained_at = Column(DateTime)
-    trained_run_id = Column(String)                   # id of the (offline) training run
-    # Solicitor review
-    review_status = Column(String, default="pending_solicitor_review")  # pending_solicitor_review | approved | rejected
+    extracted_at = Column(DateTime)
+    extraction_run_id = Column(String)                # id of the (offline) extraction run
+    # Team check (founder checks each source against its rules; legal review later)
+    review_status = Column(String, default="draft")   # draft | checked | legal_reviewed | retired
     reviewed_by = Column(String)
     reviewed_at = Column(DateTime)
     review_note = Column(Text)
@@ -395,27 +406,60 @@ class TrainingDocument(Base):
 
 class RuleProposal(Base):
     """
-    An AI-generated candidate compliance rule derived from training documents.
-    Every proposal must be reviewed/approved by a solicitor before it is shown
-    to real users. This table is the auditable record of how the AI is building
-    rules — what it proposed, from which source, with what confidence.
+    A candidate compliance rule extracted by AI from an official UK government
+    guidance document in the source library. The founder checks each rule
+    against its source before release; expert legal review is added later.
+
+    This table is the auditable record of how rules are built — what was
+    extracted, from which source document, page and quote, with what
+    confidence. The LLM never decides pass/fail; it only proposes text.
     """
     __tablename__ = "rule_proposals"
 
     id = Column(Integer, primary_key=True)
     category = Column(String, nullable=False)         # e.g. "Toys & Games"
     rule_text = Column(Text, nullable=False)          # the plain-text advisory
-    rationale = Column(Text)                          # why the AI proposed this
+    rationale = Column(Text)                          # why the rule was extracted
+    # --- Source link / provenance (shown to sellers via the Source chip) ---
     source_document_id = Column(Integer, ForeignKey("training_documents.id"), nullable=True)
-    source_url = Column(String)                       # authoritative gov/standard link
+    source_title = Column(String)                     # title of the source document
+    issuing_body = Column(String)                     # e.g. OPSS, CMA, GOV.UK, HMRC
+    source_url = Column(String)                       # official source URL
+    source_page = Column(String)                      # page number(s), e.g. "12" or "12-14"
+    source_quote = Column(Text)                       # short quote from source (<= 25 words)
+    source_published_date = Column(String)            # publication / version date of the source
+    source_accessed_date = Column(String)             # date we accessed / uploaded the source
     legal_basis = Column(String)                      # regulation/act referenced
     confidence = Column(Float)                        # model confidence 0..1
     model_version = Column(String)                    # which model/prompt produced it
     status = Column(String, default="draft")          # draft | proposed | published | archived
-    review_status = Column(String, default="pending_solicitor_review")  # pending_solicitor_review | approved | rejected
+    # --- Review (team check now; legal review later) ---
+    review_status = Column(String, default="draft")   # draft | checked | legal_reviewed | retired
+    checked_by = Column(String)                       # name of the person who checked it
+    checked_at = Column(DateTime)                     # when it was checked against the source
+    check_note = Column(Text)                         # optional note from the check
+    # Back-compat review fields (kept so existing rows/readers don't break)
     reviewed_by = Column(String)
     reviewed_at = Column(DateTime)
     review_note = Column(Text)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class RuleChange(Base):
+    """
+    Append-only change history for a compliance rule proposal: who changed it,
+    when, and what changed. Gives the R&D area a full audit trail.
+    """
+    __tablename__ = "rule_changes"
+
+    id = Column(Integer, primary_key=True)
+    rule_id = Column(Integer, ForeignKey("rule_proposals.id"), nullable=False)
+    changed_by = Column(String)                       # who made the change
+    change_type = Column(String)                      # e.g. status_change | edit | created
+    field = Column(String)                            # field changed (if applicable)
+    old_value = Column(Text)
+    new_value = Column(Text)
+    note = Column(Text)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
@@ -621,6 +665,77 @@ def _run_lightweight_migrations():
         if claim_cols and col not in claim_cols:
             with engine.begin() as conn:
                 conn.execute(text(f"ALTER TABLE listing_claims ADD COLUMN {col} TEXT"))
+
+    # Compliance review-model update: source-link provenance + check metadata on
+    # rule_proposals, and source provenance on training_documents.
+    try:
+        rp_cols = {c["name"] for c in inspector.get_columns("rule_proposals")}
+    except Exception:
+        rp_cols = set()
+    _rp_add = {
+        "source_title": "VARCHAR",
+        "issuing_body": "VARCHAR",
+        "source_page": "VARCHAR",
+        "source_quote": "TEXT",
+        "source_published_date": "VARCHAR",
+        "source_accessed_date": "VARCHAR",
+        "checked_by": "VARCHAR",
+        "checked_at": "DATETIME",
+        "check_note": "TEXT",
+    }
+    for col, typ in _rp_add.items():
+        if rp_cols and col not in rp_cols:
+            with engine.begin() as conn:
+                conn.execute(text(f"ALTER TABLE rule_proposals ADD COLUMN {col} {typ}"))
+
+    try:
+        td_cols = {c["name"] for c in inspector.get_columns("training_documents")}
+    except Exception:
+        td_cols = set()
+    _td_add = {
+        "issuing_body": "VARCHAR",
+        "source_url": "VARCHAR",
+        "published_date": "VARCHAR",
+        "accessed_date": "VARCHAR",
+        "extracted_at": "DATETIME",
+        "extraction_run_id": "VARCHAR",
+    }
+    for col, typ in _td_add.items():
+        if td_cols and col not in td_cols:
+            with engine.begin() as conn:
+                conn.execute(text(f"ALTER TABLE training_documents ADD COLUMN {col} {typ}"))
+
+    # Migrate legacy solicitor review_status values to the new review model:
+    #   approved -> checked, pending_solicitor_review -> draft, rejected -> retired.
+    # Idempotent: only rows still holding a legacy value are touched.
+    _status_map = {
+        "approved": "checked",
+        "pending_solicitor_review": "draft",
+        "rejected": "retired",
+    }
+    for table, present in (("rule_proposals", rp_cols), ("training_documents", td_cols)):
+        if not present or "review_status" not in present:
+            continue
+        for old, new in _status_map.items():
+            with engine.begin() as conn:
+                conn.execute(
+                    text(
+                        f"UPDATE {table} SET review_status = :new "
+                        f"WHERE review_status = :old"
+                    ),
+                    {"new": new, "old": old},
+                )
+    # For rule_proposals, backfill checked_by/checked_at from the legacy
+    # reviewed_* fields where a row is now 'checked' but has no check metadata.
+    if rp_cols and "checked_by" in rp_cols:
+        with engine.begin() as conn:
+            conn.execute(
+                text(
+                    "UPDATE rule_proposals SET checked_by = reviewed_by, "
+                    "checked_at = reviewed_at WHERE review_status = 'checked' "
+                    "AND checked_by IS NULL"
+                )
+            )
 
 
 def get_session():

@@ -439,9 +439,9 @@ def get_listing(listing_id: int):
         "quantity": l.quantity,
         "images": l.images,
         "created_at": l.created_at.isoformat() if l.created_at else None,
-        # Solicitor-approved compliance rules for this category, so the box shows
+        # Seller-visible compliance rules for this category, so the box shows
         # consistently whether the listing was just generated or re-opened later.
-        "approved_compliance_rules": rd_service.approved_rules_for_category(ws_category),
+        "approved_compliance_rules": rd_service.seller_visible_rules_for_category(ws_category),
     }
     session.close()
     return out
@@ -670,7 +670,7 @@ def rdmetrics():
     return out
 
 
-# --- R&D infrastructure: training documents + rule proposals ---------------
+# --- R&D infrastructure: source documents + rule proposals -----------------
 
 @app.get("/api/rd/training-documents")
 def rd_list_training_documents(current=Depends(auth.require_admin)):
@@ -684,6 +684,10 @@ async def rd_upload_training_document(
     source_type: str | None = None,
     category: str | None = None,
     notes: str | None = None,
+    issuing_body: str | None = None,
+    source_url: str | None = None,
+    published_date: str | None = None,
+    accessed_date: str | None = None,
     current=Depends(auth.require_admin),
 ):
     data = await file.read()
@@ -691,9 +695,34 @@ async def rd_upload_training_document(
         return rd_service.upload_training_document(
             data, file.filename or "upload",
             title=title, source_type=source_type, category=category, notes=notes,
+            issuing_body=issuing_body, source_url=source_url,
+            published_date=published_date, accessed_date=accessed_date,
         )
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(400, str(exc))
+
+
+@app.get("/api/rd/training-documents/{doc_id}/file")
+def rd_get_training_document_file(doc_id: int):
+    """
+    Serve the uploaded source PDF so the Source drawer can open it (the browser
+    may append #page=N). Public so seller-facing source links resolve without an
+    admin token; only the stored file is returned, nothing sensitive.
+    """
+    import os as _os
+    from fastapi.responses import FileResponse
+
+    doc = rd_service.get_training_document(doc_id)
+    if doc is None:
+        raise HTTPException(404, "Source document not found")
+    abs_path = _os.path.join(rd_service.TRAINING_DIR, doc.file_path)
+    if not _os.path.exists(abs_path):
+        raise HTTPException(404, "File missing on disk")
+    return FileResponse(
+        abs_path,
+        filename=doc.original_filename,
+        media_type="application/pdf" if abs_path.lower().endswith(".pdf") else None,
+    )
 
 
 @app.patch("/api/rd/training-documents/{doc_id}")
@@ -725,15 +754,23 @@ def rd_review_training_document(doc_id: int, body: dict, current=Depends(auth.re
         raise HTTPException(400, str(exc))
 
 
-@app.post("/api/rd/train")
-def rd_queue_training(body: dict = {}, current=Depends(auth.require_admin)):
+@app.post("/api/rd/extract")
+def rd_queue_extraction(body: dict = {}, current=Depends(auth.require_admin)):
     """
-    Queue a training run. Does NOT execute training in the web process — it
-    records intent and returns a run id. Real training runs offline in the R&D
-    infrastructure (separate auth, added later).
+    Queue a rule-extraction run over the source documents. Does NOT execute
+    extraction in the web process — it records intent and returns a run id.
+    Real extraction runs offline in the R&D infrastructure (separate auth,
+    added later).
     """
     doc_ids = body.get("doc_ids")
-    return rd_service.queue_training(doc_ids)
+    return rd_service.queue_extraction(doc_ids)
+
+
+# Backward-compatible alias for the old /rd/train path.
+@app.post("/api/rd/train")
+def rd_queue_training_legacy(body: dict = {}, current=Depends(auth.require_admin)):
+    doc_ids = body.get("doc_ids")
+    return rd_service.queue_extraction(doc_ids)
 
 
 @app.get("/api/rd/rule-proposals")
@@ -758,6 +795,22 @@ def rd_review_rule_proposal(proposal_id: int, body: dict, current=Depends(auth.r
         )
     except ValueError as exc:
         raise HTTPException(400, str(exc))
+
+
+@app.patch("/api/rd/rule-proposals/{proposal_id}")
+def rd_update_rule_proposal(proposal_id: int, body: dict, current=Depends(auth.require_admin)):
+    """Edit a rule's text or source-link fields (records change history)."""
+    try:
+        changed_by = body.pop("changed_by", None)
+        return rd_service.update_rule_proposal(proposal_id, body, changed_by=changed_by)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc))
+
+
+@app.get("/api/rd/rule-proposals/{proposal_id}/history")
+def rd_rule_proposal_history(proposal_id: int, current=Depends(auth.require_admin)):
+    """Full change history for a rule (who, when, what changed)."""
+    return rd_service.rule_change_history(proposal_id)
 
 
 @app.post("/api/listings/{listing_id}/outcomes")
@@ -1073,14 +1126,26 @@ def listing_versions(listing_id: int):
 @app.get("/api/compliance/rules")
 def get_compliance_rules():
     """Return all compliance rules + VAT rules so the UI can display them."""
-    from app.uk_rules import UK_RULES_TABLE, COMPLIANCE_REVIEW_STATUS
+    from app.uk_rules import (
+        UK_RULES_TABLE, COMPLIANCE_REVIEW_STATUS, COMPLIANCE_DISCLAIMER,
+        source_meta_for_category,
+    )
     from app import vat_rules
 
     rules_out = {}
     for category, entries in UK_RULES_TABLE.items():
+        meta = source_meta_for_category(category)
         rules_out[category] = {
             "flags": [{"text": text, "url": url} for text, url in entries],
             "review_status": COMPLIANCE_REVIEW_STATUS.get(category, "draft"),
+            "source": {
+                "source_title": meta["source_title"],
+                "issuing_body": meta["issuing_body"],
+                "source_page": meta["source_page"],
+                "source_quote": meta["source_quote"],
+                "source_published_date": meta["source_published_date"],
+                "source_accessed_date": meta["source_accessed_date"],
+            },
         }
 
     vat_result = vat_rules.evaluate_vat(
@@ -1091,15 +1156,21 @@ def get_compliance_rules():
         "categories": list(UK_RULES_TABLE.keys()),
         "rules": rules_out,
         "vat_rules": vat_result.get("applicable", []),
-        "disclaimer": vat_result.get("disclaimer", ""),
+        "vat_disclaimer": vat_result.get("disclaimer", ""),
+        # Canonical seller-facing compliance disclaimer (exact wording).
+        "disclaimer": COMPLIANCE_DISCLAIMER,
     }
 
 
 @app.get("/api/compliance/approved-rules")
 def get_approved_rules(category: str | None = None):
     """
-    Solicitor-APPROVED compliance rules only — the ones sellers are allowed to
-    see. Used by the listing output (tagged 'Approved'). Pending and rejected
-    proposals are never returned here.
+    Seller-visible compliance rules only — those checked by the team against
+    their official source (status 'checked') or reviewed by a legal
+    professional ('legal_reviewed'). Draft and retired rules are never returned.
     """
-    return {"approved_rules": rd_service.approved_rules_for_category(category)}
+    from app.uk_rules import COMPLIANCE_DISCLAIMER
+    return {
+        "approved_rules": rd_service.seller_visible_rules_for_category(category),
+        "disclaimer": COMPLIANCE_DISCLAIMER,
+    }

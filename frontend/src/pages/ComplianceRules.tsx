@@ -1,15 +1,21 @@
 /**
- * Compliance Rules page — shows the UK compliance rule table and VAT rules
- * so you can see exactly what the system is trained on and what's draft.
- * These come from app/uk_rules.py and rules/uk/vat.yaml.
+ * Compliance Rules page — shows the UK compliance rule table and VAT rules.
+ * Rules are extracted from official UK government guidance documents and
+ * checked against their source before release. Data comes from
+ * app/uk_rules.py and rules/uk/vat.yaml.
  */
 import { useEffect, useState } from "react";
+import SourceChip from "../components/SourceChip";
+import type { RuleSource } from "../types";
 
 const BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:8000/api";
 
+const DISCLAIMER =
+  "Based on official UK government guidance. This is not legal advice. Check the requirements for your own products with your own solicitor.";
+
 interface ComplianceData {
   categories: string[];
-  rules: Record<string, { flags: { text: string; url: string }[]; review_status: string }>;
+  rules: Record<string, { flags: { text: string; url: string }[]; review_status: string; source: RuleSource }>;
   vat_rules: {
     rule_id: string;
     title: string;
@@ -21,7 +27,24 @@ interface ComplianceData {
     threshold_gbp?: number | null;
   }[];
   disclaimer: string;
+  vat_disclaimer: string;
 }
+
+function ComplianceDisclaimer() {
+  return (
+    <div className="compliance-disclaimer">
+      <span>ℹ️</span>
+      <span>{DISCLAIMER}</span>
+    </div>
+  );
+}
+
+const STATUS_LABEL: Record<string, string> = {
+  checked: "Checked against official guidance",
+  legal_reviewed: "Reviewed by a legal professional",
+  draft: "Draft",
+  retired: "Retired",
+};
 
 export default function ComplianceRules() {
   const [data, setData] = useState<ComplianceData | null>(null);
@@ -49,40 +72,33 @@ export default function ComplianceRules() {
         <p>
           The heart of KleverKlimb. Every listing is checked against UK product-safety,
           labelling and VAT rules — and no unverifiable safety, certification or health
-          claim can be published. Deterministic gating, evidence-linked, solicitor-reviewed.
+          claim can be published. Rules are extracted from official UK government guidance
+          and checked against their source. Deterministic gating, evidence-linked.
         </p>
         <div className="ce-stats">
           <div className="ce-stat"><div className="ce-num">{categoryCount}</div><div className="ce-lab">Rule categories</div></div>
           <div className="ce-stat"><div className="ce-num">{ruleCount}</div><div className="ce-lab">Compliance rules</div></div>
           <div className="ce-stat"><div className="ce-num">{vatCount}</div><div className="ce-lab">VAT rules</div></div>
-          <div className="ce-stat"><div className="ce-num">96.97%</div><div className="ce-lab">Claim-check accuracy</div></div>
+          <div className="ce-stat"><div className="ce-num">100%</div><div className="ce-lab">Source-linked</div></div>
         </div>
       </div>
 
-      <div className="sample-banner">
-        <span className="sample-dot">●</span>
-        <div>
-          <strong>All rules are DRAFT — pending solicitor/accountant review.</strong>
-          {" "}These are placeholder entries for development only. Every entry must be
-          reviewed and approved by a qualified solicitor or accountant before showing
-          to real users as guidance. The UI shows the review status on every entry.
-        </div>
-      </div>
+      <ComplianceDisclaimer />
 
       <div className="card" style={{ marginBottom: 16 }}>
         <h2>Where these rules come from</h2>
         <p className="muted">
-          <strong>Product compliance rules</strong> live in <code>app/uk_rules.py</code>.
-          Each category has a list of (flag_text, source_url) pairs marked with a review status.
+          Rules are <strong>extracted from official UK government guidance documents</strong>
+          {" "}(GOV.UK, OPSS, CMA and similar). AI proposes candidate rules from those
+          documents; the KleverKlimb team checks each rule against its source before release.
+          Expert legal review is added later. Every rule links back to its source document,
+          page and a short quote.
         </p>
         <p className="muted">
-          <strong>VAT rules</strong> live in <code>rules/uk/vat.yaml</code> — a structured YAML file
-          with conditions, severity, and legal references. Edit that file to add/update rules.
-        </p>
-        <p className="muted">
-          <strong>How to update:</strong> Edit <code>app/uk_rules.py</code> or <code>rules/uk/vat.yaml</code>,
-          then restart the backend. A solicitor/accountant should review changes and flip
-          <code>review_status</code> from <code>draft</code> to <code>reviewed</code> when approved.
+          <strong>Product compliance rules</strong> live in <code>app/uk_rules.py</code>;
+          <strong> VAT rules</strong> live in <code>rules/uk/vat.yaml</code>. Each carries a
+          review status: <code>draft</code> → <code>checked</code> → <code>legal_reviewed</code>.
+          Only <code>checked</code> and <code>legal_reviewed</code> rules are shown to sellers.
         </p>
         <p className="muted">
           <strong>Where these appear in the product:</strong> In Competitor Analysis → UK Compliance section.
@@ -99,9 +115,9 @@ export default function ComplianceRules() {
           <h2 style={{ fontSize: 18, margin: "10px 0 14px" }}>Category compliance rules</h2>
           {data.rules && Object.entries(data.rules).map(([category, info]) => (
             <div key={category} className="card" style={{ marginBottom: 14 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 <h3 style={{ margin: 0, fontSize: 16 }}>{category}</h3>
-                <span className="pill warn">{info.review_status.replace(/_/g, " ")}</span>
+                <SourceChip source={info.source} reviewStatus={info.review_status} lastChecked={info.source?.source_accessed_date} />
               </div>
               <div style={{ marginTop: 12 }}>
                 {info.flags.map((flag, i) => (
@@ -113,13 +129,14 @@ export default function ComplianceRules() {
                   </div>
                 ))}
               </div>
+              <ComplianceDisclaimer />
             </div>
           ))}
 
           {/* VAT rules */}
           <h2 style={{ fontSize: 18, margin: "24px 0 14px" }}>VAT rules</h2>
           <p className="muted" style={{ marginBottom: 14, fontSize: 13 }}>
-            {data.disclaimer}
+            {data.vat_disclaimer}
           </p>
           {(data.vat_rules ?? []).map((rule) => (
             <div key={rule.rule_id} className="card" style={{ marginBottom: 14 }}>

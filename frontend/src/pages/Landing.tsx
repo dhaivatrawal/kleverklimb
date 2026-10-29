@@ -112,7 +112,7 @@ export default function Landing() {
             { icon: <IChart />, title: "Competitor analysis", text: "Quality scores, market gaps, weaknesses and pricing." },
             { icon: <IRobot />, title: "AI visibility (GEO)", text: "How often AI assistants recommend your brand." },
             { icon: <ITrend />, title: "Outcome learning", text: "Learns which changes actually drive your sales." },
-            { icon: <IScale />, title: "Solicitor-reviewed", text: "Every compliance rule signed off before use." },
+            { icon: <IScale />, title: "Source-linked rules", text: "Every rule traces to official UK government guidance." },
           ].map((f, i) => (
             <Reveal key={f.title} delay={i * 0.05}>
               <div className="feat2">

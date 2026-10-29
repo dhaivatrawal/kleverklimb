@@ -150,6 +150,39 @@ adding `user_id` to `Workspace` without touching child tables.
 **`publish_records`** — publish attempt history
 `id, listing_id(FK), workspace_id(FK), marketplace, status, external_id, detail, is_demo, created_at`
 
+### Compliance R&D tables (source-linked rule library)
+
+Rules are **extracted from official UK government guidance documents** (GOV.UK,
+OPSS, CMA and similar) uploaded as PDFs — we never "train" on them. AI proposes
+candidate rules; the KleverKlimb team checks each against its source before
+release; expert legal review is added later. All pass/fail decisions are
+deterministic — the LLM only proposes text.
+
+**`training_documents`** — the guidance library (official source documents)
+`id, file_path, file_hash, original_filename, title, source_type(govuk_guidance|opss_guidance|cma_guidance|regulation|standard|other), issuing_body, jurisdiction, category, notes, source_url, published_date, accessed_date, status(uploaded|queued_for_extraction|extracted|superseded), uploaded_at, queued_at, extracted_at, extraction_run_id, review_status, reviewed_by, reviewed_at, review_note`
+
+**`rule_proposals`** — candidate rules extracted from a source document
+`id, category, rule_text, rationale, source_document_id(FK), source_title, issuing_body, source_url, source_page, source_quote(≤25 words), source_published_date, source_accessed_date, legal_basis, confidence, model_version, status, review_status, checked_by, checked_at, check_note, reviewed_by, reviewed_at, review_note, created_at`
+- **Review status** (both tables): `draft` (extracted, not yet checked) →
+  `checked` (team checked it against the source) → `legal_reviewed` (legal
+  professional; future) · or `retired`. Legacy values migrate automatically:
+  `approved→checked`, `pending_solicitor_review→draft`, `rejected→retired`.
+- **Seller visibility:** only `checked` and `legal_reviewed` rules are shown to
+  sellers; `draft` rules are visible only in the internal R&D area.
+- **Check gate:** a rule cannot move to `checked`/`legal_reviewed` without a
+  source document (or URL) **and** a page number; the API returns a clear error.
+- **Source chip:** every seller-facing rule/advisory/compliance result shows a
+  "Source" drawer (title, issuing body, URL, page, quote, dates) with "View
+  document" (opens the PDF at `#page=N`) and "Open official source" buttons.
+
+**`rule_changes`** — append-only change history for rules
+`id, rule_id(FK), changed_by, change_type(status_change|edit|created), field, old_value, new_value, note, created_at`
+
+**Seller-facing disclaimer (exact wording)** — shown on the compliance page, on
+rule results and in the listing compliance note:
+> Based on official UK government guidance. This is not legal advice. Check the
+> requirements for your own products with your own solicitor.
+
 ### Legacy engine tables (original core, still present)
 `sellers`, `products`, `visibility_checks`, `listing_edits`, `gap_diagnostics` —
 the original visibility/gap engine; retained and bridgeable to workspaces.

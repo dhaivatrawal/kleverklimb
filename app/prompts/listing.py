@@ -65,10 +65,10 @@ def build(ws, inputs: dict, style_prefix: str = "", compliance_block: str = "") 
 
 def compliance_rules_block(rules: list[dict] | None) -> str:
     """
-    Format solicitor-APPROVED compliance rules into a prompt block. These are
-    the rules the listing must respect (labelling, warnings, suitability). They
-    guide the compliance_note and any required on-listing wording — but they do
-    NOT license unproven claims (evidence rules still apply).
+    Format checked UK compliance rules into a prompt block. These rules are
+    extracted from official UK government guidance and checked against the
+    source. They guide the compliance_note and any required on-listing wording —
+    but they do NOT license unproven claims (evidence rules still apply).
     """
     if not rules:
         return ""
@@ -77,10 +77,14 @@ def compliance_rules_block(rules: list[dict] | None) -> str:
         basis = f" [{r.get('legal_basis')}]" if r.get("legal_basis") else ""
         lines.append(f"- {r.get('rule_text', '').strip()}{basis}")
     return (
-        "\nAPPROVED UK COMPLIANCE RULES (solicitor-reviewed) — keep these in mind. "
-        "Where relevant to this product, reflect them in the listing wording and "
-        "summarise the applicable ones in compliance_note. Do not contradict them. "
-        "They do not permit any claim that lacks confirmed evidence:\n"
+        "\nUK COMPLIANCE RULES (based on official UK government guidance, checked "
+        "against the source) — keep these in mind. Where relevant to this product, "
+        "reflect them in the listing wording and summarise the applicable ones in "
+        "compliance_note. Do not contradict them. They do not permit any claim that "
+        "lacks confirmed evidence. When you write compliance_note, end it with "
+        'exactly: "Based on official UK government guidance. This is not legal '
+        'advice. Check the requirements for your own products with your own '
+        'solicitor.":\n'
         + "\n".join(lines)
         + "\n"
     )

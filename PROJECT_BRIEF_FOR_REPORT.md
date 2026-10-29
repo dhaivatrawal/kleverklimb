@@ -19,8 +19,9 @@ a seller publish an unverifiable safety/certification/health/environmental claim
 the final decision made by deterministic, auditable logic rather than a language model;
 and (B) a **cross-marketplace outcome-learning layer** that pools anonymised results
 across opted-in sellers to learn what listing changes actually drive sales, forming a
-data-network-effect "moat." A UK compliance-rules layer and an R&D rule-training
-workflow (with a built-in solicitor-review gate) sit alongside these.
+data-network-effect "moat." A UK compliance-rules layer and an R&D rule-extraction
+workflow (rules extracted from official UK government guidance and checked against their
+source, with expert legal review added later) sit alongside these.
 
 ---
 
@@ -194,30 +195,53 @@ unsupported claim, which, when accepted, is applied to the listing and marked
   runs. Scoped honestly as *visibility inside AI model responses*, not live search-engine
   rankings (with a seam to add a real search API later).
 
-### 5.6 UK compliance-rules engine + R&D rule-training workflow
+### 5.6 UK compliance-rules engine + R&D rule-extraction workflow
+- **Where rules come from:** rules are **extracted from official UK government guidance
+  documents** (GOV.UK, OPSS, CMA and similar) that we upload as PDFs. AI proposes candidate
+  rules from those documents; the KleverKlimb team checks each rule against its source before
+  release; **expert legal review is added later** once the business has revenue. We never say
+  the AI is "trained" on documents, and we never claim rules are "100% accurate" or "legally
+  verified".
 - **Rules engine:** `app/uk_rules.py` is a deliberate static lookup table (category →
   advisory + authoritative source URL) across Electronics, Beauty & Health, Toys, Apparel,
-  Food, Home & Kitchen. Every category defaults to `pending_solicitor_review`. The AI never
-  decides what applies. `app/vat_rules.py` is a pure, no-LLM VAT evaluator that reads draft
-  rules from `rules/uk/vat.yaml`, distinguishes UK-established vs overseas vs
-  marketplace-deemed-supplier cases, flags approaching the £90,000 threshold, and always
-  returns a "not tax/legal advice, pending review" disclaimer.
-- **R&D rule-training system:** `app/rd_service.py` manages two record types:
-  - `TrainingDocument` — source material (regulations, HMRC guidance, standards extracts,
-    solicitor memos) with a lifecycle timeline (uploaded → queued → trained) and a
-    **solicitor review status** (pending / approved / rejected).
-  - `RuleProposal` — an AI-generated candidate compliance rule carrying full provenance:
-    rationale, source document, authoritative URL, legal basis (e.g. "Toys (Safety)
-    Regulations 2011"), model confidence, model version, and a solicitor review status.
-  - A **"Run training" action records intent and a run id only — it does not execute a
-    training job inside the web app.** The real training runs offline in R&D infrastructure
-    that will sit behind separate authentication. This is deliberate and should be presented
-    as a governance decision, not a limitation.
-  - **Governance gate:** nothing is marked `published` (shown to sellers) until a solicitor
-    approves it. This is enforced at the data-model level and surfaced in the R&D Metrics UI.
-- **Frontend:** `ComplianceRules.tsx` (seller-facing advisories) and `RdMetrics.tsx` (the
-  internal R&D view: training documents with timelines, the AI rule-proposal table, solicitor
-  approve/reject controls, and the model-evaluation metrics).
+  Food, Home & Kitchen, each with source provenance (title, issuing body, page, quote, dates).
+  The AI never decides what applies — all decisions are deterministic. `app/vat_rules.py` is a
+  pure, no-LLM VAT evaluator that reads rules from `rules/uk/vat.yaml`, distinguishes
+  UK-established vs overseas vs marketplace-deemed-supplier cases, flags approaching the
+  £90,000 threshold, and returns a "not tax advice" disclaimer.
+- **Review model:** every rule carries a review status with four values:
+  - `draft` — extracted by AI, not yet checked
+  - `checked` — checked by the KleverKlimb team against the source document
+  - `legal_reviewed` — reviewed by a legal professional (future; unused for now)
+  - `retired`
+  Only `checked` and `legal_reviewed` rules are shown to sellers; `draft` rules are visible
+  only in the internal R&D area. Each check records `checked_by`, `checked_at` and an optional
+  note. A rule **cannot be moved to `checked` without a source document (or URL) and a page
+  number** — the UI explains why.
+- **Source links:** each rule stores and shows its source document title, issuing body
+  (e.g. OPSS, CMA, GOV.UK), official source URL, page number(s), a short quote (≤25 words),
+  publication/version date, and the date we accessed/uploaded it — plus a link to view the
+  uploaded PDF (opening at the right page with `#page=N` where supported).
+- **R&D rule-extraction system:** `app/rd_service.py` manages:
+  - `TrainingDocument` (the guidance library) — an official source document with provenance
+    (issuing body, source URL, publication/access dates), a lifecycle timeline
+    (uploaded → queued → extracted) and a review status.
+  - `RuleProposal` — a candidate rule extracted from a source document, with full provenance
+    and the review status above.
+  - `RuleChange` — an append-only change history (who, when, what changed) for every rule.
+  - A **"Run extraction" action records intent and a run id only — it does not execute an
+    extraction job inside the web app.** The real extraction runs offline in R&D
+    infrastructure that will sit behind separate authentication. This is a governance
+    decision, not a limitation.
+- **Seller-facing disclaimer (exact wording):** "Based on official UK government guidance.
+  This is not legal advice. Check the requirements for your own products with your own
+  solicitor." It appears on the compliance page, on rule results, and in the listing
+  compliance note.
+- **Frontend:** `ComplianceRules.tsx` (seller-facing advisories with a "Source" chip/drawer,
+  status badges and the disclaimer) and `RdMetrics.tsx` (the internal R&D view: source
+  documents with timelines, the rule-proposal table with the source shown side by side for
+  comparison, "Mark as checked"/"Retire" controls, per-rule change history, and the
+  model-evaluation metrics).
 
 ### 5.7 Publishing (Amazon SP-API — demo vs live seam)
 - **Service:** `app/publisher.py`; **tables:** `PublishConnection`, `PublishRecord`.
@@ -241,7 +265,8 @@ Grouped by purpose. Tables most relevant to the two innovations are flagged.
   **`ListingVersion`** (snapshot + `change_features`), **`ListingOutcome`** (recorded sales).
 - **Evidence verification (Innovation A):** **`EvidenceDocument`**, **`ListingClaim`**,
   `ProductRecord`.
-- **Compliance R&D:** `TrainingDocument`, `RuleProposal` (both carry a solicitor review status).
+- **Compliance R&D:** `TrainingDocument` (guidance library), `RuleProposal` (both carry a
+  review status: draft / checked / legal_reviewed / retired), and `RuleChange` (change history).
 - **Publishing:** `PublishConnection`, `PublishRecord`.
 - **Discovery / visibility:** `GeoVisibilityRun`, `Competitor`, `CompetitorAnalysis`.
 - **Legacy visibility core:** `Seller`, `Product`, `VisibilityCheck`, `ListingEdit`, `GapDiagnostic`.
@@ -305,16 +330,17 @@ structured R&D process rather than ad-hoc building.
 
 - **Live now (local/demo environment):** full listing generation, evidence upload + claim
   verification + publish gating, outcome recording + learning, competitor analysis, GEO
-  visibility, compliance advisories, the R&D rule-training UI with solicitor review, and
-  demo-mode Amazon publishing.
-- **Deliberately placeholder:** training execution is queued-only (real training runs offline
-  behind separate R&D auth); live Amazon SP-API publishing is a credential-gated stub; the
-  R&D area will later sit behind its own authentication.
+  visibility, compliance advisories, the R&D rule-extraction UI with team checking against
+  source documents, and demo-mode Amazon publishing.
+- **Deliberately placeholder:** rule extraction is queued-only (real extraction runs offline
+  behind separate R&D auth); expert legal review of rules is added later once there is
+  revenue; live Amazon SP-API publishing is a credential-gated stub; the R&D area will later
+  sit behind its own authentication.
 - **Pre-production gaps to be candid about:** no end-user authentication yet (all data is
   workspace-scoped so auth drops in cleanly), SQLite rather than a managed Postgres,
   single-node deployment, and GDPR/data-processing documentation still to be formalised.
-  Compliance advisories and rule proposals are explicitly marked "pending solicitor review"
-  until signed off.
+  Compliance rules are shown to sellers only once they are `checked` against their official
+  source (or `legal_reviewed`), and every rule carries a "not legal advice" disclaimer.
 
 ---
 

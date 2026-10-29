@@ -4,7 +4,7 @@ import { SectionHead } from "../Landing";
 import { IShield, ISparkle, IChart, IRobot, ITrend, IScale, ICheck, IArrow } from "../../components/Icons";
 
 const SERVICES = [
-  { icon: <IShield />, t: "Compliance verification engine", d: "Upload evidence; our deterministic engine decides which claims you can make and blocks unverifiable risk claims from publishing.", points: ["Evidence-linked claim matching", "Solicitor-reviewed UK rule library", "Publish gating for risk claims"] },
+  { icon: <IShield />, t: "Compliance verification engine", d: "Upload evidence; our deterministic engine decides which claims you can make and blocks unverifiable risk claims from publishing.", points: ["Evidence-linked claim matching", "Rules from official UK government guidance", "Publish gating for risk claims"] },
   { icon: <ISparkle />, t: "AI listing generation", d: "Conversion-focused, UK-localised listings for every major marketplace, grounded in your confirmed evidence.", points: ["Titles, bullets, descriptions, keywords", "UK spelling and £ pricing", "Marketplace-aware formatting"] },
   { icon: <IChart />, t: "Competitor & market analysis", d: "Understand where you stand and where the gaps are, with clear scores and prioritised next steps.", points: ["Listing quality & AI-readiness scores", "Market gaps and competitor weaknesses", "Pricing strategy guidance"] },
   { icon: <IRobot />, t: "AI visibility (GEO)", d: "Measure how often AI assistants recommend your brand for real buyer questions and track it over time.", points: ["Share-of-recommendation score", "Query-by-query breakdown", "Trend history"] },

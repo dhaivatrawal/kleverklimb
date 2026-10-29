@@ -140,7 +140,8 @@ export default function Dashboard() {
           <h2>Compliance Rules</h2>
           <p className="muted">
             The UK compliance rules and VAT guidance your listings are checked
-            against — every entry solicitor-reviewed.
+            against — every rule extracted from official UK government guidance
+            and checked against its source.
           </p>
           <span className="tool-link">View rules <span className="arr">→</span></span>
         </div>

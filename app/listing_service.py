@@ -19,12 +19,22 @@ from app.prompts import style as style_prompt
 
 
 def _approved_rules(category: str | None) -> list[dict]:
-    """Solicitor-approved compliance rules for a category (safe to show sellers)."""
+    """Seller-visible compliance rules for a category (checked against the
+    official source, or legal-reviewed — safe to show sellers)."""
     try:
         from app import rd_service
-        return rd_service.approved_rules_for_category(category)
+        return rd_service.seller_visible_rules_for_category(category)
     except Exception:
         return []
+
+
+def _with_disclaimer(note: str | None) -> str:
+    """Ensure the compliance note always ends with the exact disclaimer."""
+    from app.uk_rules import COMPLIANCE_DISCLAIMER
+    note = (note or "").strip()
+    if COMPLIANCE_DISCLAIMER in note:
+        return note
+    return (note + "\n\n" + COMPLIANCE_DISCLAIMER).strip() if note else COMPLIANCE_DISCLAIMER
 
 
 def _compliance_block(category: str | None) -> str:
@@ -257,7 +267,7 @@ def generate_grounded(workspace_id: int, listing_id: int, inputs: dict) -> dict:
     listing.bullets = bullets or listing.bullets
     listing.description = data.get("description", listing.description)
     listing.keyword_block = data.get("keyword_block", listing.keyword_block)
-    listing.compliance_note = data.get("compliance_note", listing.compliance_note)
+    listing.compliance_note = _with_disclaimer(data.get("compliance_note", listing.compliance_note))
     listing.prompt_version = VERSION_V2
     listing.evidence_grounded = 1
     listing.listing_version = (listing.listing_version or 1) + 1
@@ -343,6 +353,9 @@ def generate_listing(workspace_id: int, inputs: dict) -> dict:
         if img_note:
             compliance_note = (img_note + ("\n\n" + compliance_note if compliance_note else "")).strip()
 
+    # Always end the seller-facing compliance note with the exact disclaimer.
+    compliance_note = _with_disclaimer(compliance_note)
+
     listing = Listing(
         workspace_id=workspace_id,
         product_name=inputs.get("product_name"),
@@ -370,8 +383,8 @@ def generate_listing(workspace_id: int, inputs: dict) -> dict:
         "personalized": bool(prefix),
         "prompt_version": active_version,
         "patterns_applied": [p["change_feature"] for p in patterns] if patterns else [],
-        # Solicitor-approved compliance rules for this category (tagged in UI).
-        # Only approved rules reach sellers; pending/rejected are excluded.
+        # Seller-visible compliance rules for this category (tagged in UI).
+        # Only checked / legal-reviewed rules reach sellers; draft/retired excluded.
         "approved_compliance_rules": _approved_rules(ws_category),
         # Per-requirement ✓/✗ checklist derived from the uploaded product photos.
         "image_compliance_checklist": inputs.get("image_compliance") or [],

@@ -1,6 +1,15 @@
 import { useMemo, useState } from "react";
 import { api } from "../api/client";
 import type { ListingResult } from "../types";
+import SourceChip from "./SourceChip";
+
+const COMPLIANCE_DISCLAIMER =
+  "Based on official UK government guidance. This is not legal advice. Check the requirements for your own products with your own solicitor.";
+
+const RULE_STATUS_LABEL: Record<string, string> = {
+  checked: "Checked against official guidance",
+  legal_reviewed: "Reviewed by a legal professional",
+};
 
 // Rough marketplace length guidance (chars) for the Title, so word count is
 // meaningful. Extend per marketplace as needed.
@@ -101,6 +110,10 @@ export function ListingSections({ listing }: { listing: ListingResult }) {
         <div className="section-block">
           <h4>UK compliance note</h4>
           <p className="muted">{listing.compliance_note}</p>
+          <div className="compliance-disclaimer">
+            <span>ℹ️</span>
+            <span>{COMPLIANCE_DISCLAIMER}</span>
+          </div>
         </div>
       )}
 
@@ -108,7 +121,7 @@ export function ListingSections({ listing }: { listing: ListingResult }) {
         <div className="section-block">
           <h4>UK compliance rules for this category</h4>
           <p className="muted" style={{ marginTop: -4, fontSize: 12 }}>
-            Solicitor-approved rules relevant to your product category.
+            Rules extracted from official UK government guidance, relevant to your product category.
           </p>
           <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
             {listing.approved_compliance_rules.map((r) => (
@@ -132,24 +145,20 @@ export function ListingSections({ listing }: { listing: ListingResult }) {
                       fontWeight: 700,
                     }}
                   >
-                    ✓ Approved
+                    {RULE_STATUS_LABEL[r.review_status] ?? "Checked against official guidance"}
                   </span>
-                  {r.reviewed_by && (
-                    <span className="muted" style={{ fontSize: 11 }}>reviewed by {r.reviewed_by}</span>
-                  )}
+                  <SourceChip source={r.source} reviewStatus={r.review_status} lastChecked={r.checked_at} />
                 </div>
                 <p style={{ margin: 0, fontSize: 13 }}>{r.rule_text}</p>
-                {(r.legal_basis || r.source_url) && (
-                  <p className="muted" style={{ margin: "4px 0 0", fontSize: 11 }}>
-                    {r.legal_basis}
-                    {r.legal_basis && r.source_url ? " · " : ""}
-                    {r.source_url && (
-                      <a href={r.source_url} target="_blank" rel="noreferrer">source ↗</a>
-                    )}
-                  </p>
+                {r.legal_basis && (
+                  <p className="muted" style={{ margin: "4px 0 0", fontSize: 11 }}>{r.legal_basis}</p>
                 )}
               </div>
             ))}
+          </div>
+          <div className="compliance-disclaimer">
+            <span>ℹ️</span>
+            <span>{COMPLIANCE_DISCLAIMER}</span>
           </div>
         </div>
       )}

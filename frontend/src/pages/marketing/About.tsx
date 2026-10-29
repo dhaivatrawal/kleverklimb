@@ -26,8 +26,9 @@ export default function About() {
           </p>
           <p className="mk-body">
             We separate the language model from the decision. The AI drafts and reads documents; a
-            deterministic, auditable layer decides what can actually be claimed, and a solicitor
-            reviews every rule before it reaches you.
+            deterministic, auditable layer decides what can actually be claimed. Our rules are
+            extracted from official UK government guidance and checked against the source before
+            they reach you, with expert legal review added as we grow.
           </p>
         </div>
         <div className="mk-card mk-pad mk-values">
