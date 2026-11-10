@@ -105,7 +105,7 @@ def extract_fields(doc_id: int) -> dict:
     prompt = ev_prompts.build_evidence_extract(raw_text, os.path.basename(doc.file_path))
 
     try:
-        raw = ask(default_provider(), prompt)
+        raw = ask(default_provider(), prompt, temperature=0.0)
         fields = _parse_json(raw, {})
     except Exception as exc:  # noqa: BLE001
         session.close()
@@ -171,7 +171,7 @@ def extract_claims(listing_id: int) -> list[dict]:
     prompt = build_claim_extract(listing.title or "", bullets_text, listing.description or "")
 
     try:
-        raw = ask(default_provider(), prompt)
+        raw = ask(default_provider(), prompt, temperature=0.0)
         rows = _parse_json(raw, [])
     except Exception as exc:  # noqa: BLE001
         session.close()
@@ -248,6 +248,24 @@ def match_claims(listing_id: int) -> list[dict]:
         expires = None
         if d.expires_on:
             expires = d.expires_on if isinstance(d.expires_on, dt_date) else None
+        # Build a readable summary of the evidence to pass to the match prompt.
+        # This gives the LLM much more signal than just the 3 metadata fields.
+        summary_parts: list[str] = []
+        ej = d.extracted_json or {}
+        if d.scope:
+            summary_parts.append(f"Scope: {d.scope}")
+        elif ej.get("scope"):
+            summary_parts.append(f"Scope: {ej['scope']}")
+        if ej.get("standard"):
+            summary_parts.append(f"Standards tested: {ej['standard']}")
+        # Pull raw text from the stored file for richer context (first 800 chars).
+        abs_path = os.path.join(EVIDENCE_DIR, d.file_path)
+        try:
+            file_snippet = _read_file_text(abs_path)[:800]
+            if file_snippet:
+                summary_parts.append(f"Document text excerpt:\n{file_snippet}")
+        except Exception:
+            pass
         return {
             "id": d.id,
             "confirmed": bool(d.confirmed),
@@ -256,6 +274,7 @@ def match_claims(listing_id: int) -> list[dict]:
             "scope": d.scope or "",
             "standard": d.standard or "",
             "doc_type": d.doc_type or "",
+            "evidence_text": "\n".join(summary_parts),
         }
 
     docs_pure = [_doc_for_pure(d) for d in evidence_docs_raw]
@@ -272,9 +291,10 @@ def match_claims(listing_id: int) -> list[dict]:
             prompt = build_claim_match(
                 claim.text, claim.claim_type,
                 cand["scope"], cand["standard"], cand["doc_type"],
+                evidence_text=cand.get("evidence_text", ""),
             )
             try:
-                raw = ask(default_provider(), prompt)
+                raw = ask(default_provider(), prompt, temperature=0.0)
                 parsed = _parse_json(raw, {})
                 supports = str(parsed.get("supports", "no")).lower()
                 reason = parsed.get("reason", "")
@@ -309,7 +329,7 @@ def rewrite_claim(claim_id: int) -> dict:
     from app.prompts.evidence import build_claim_rewrite
     prompt = build_claim_rewrite(claim.text, claim.claim_type, claim.section)
     try:
-        rewritten = ask(default_provider(), prompt).strip()
+        rewritten = ask(default_provider(), prompt, temperature=0.0).strip()
     except Exception as exc:
         session.close()
         return {"error": str(exc)}

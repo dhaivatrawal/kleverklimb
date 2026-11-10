@@ -13,19 +13,20 @@ class ProviderNotConfigured(RuntimeError):
     """Raised when a provider is called but its API key isn't set."""
 
 
-def ask_openai(prompt: str) -> str:
+def ask_openai(prompt: str, temperature: float = 0.0) -> str:
     if not settings.OPENAI_API_KEY:
         raise ProviderNotConfigured("OPENAI_API_KEY is not set")
     from openai import OpenAI
     client = OpenAI(api_key=settings.OPENAI_API_KEY)
     response = client.chat.completions.create(
         model="gpt-4o-mini",
+        temperature=temperature,
         messages=[{"role": "user", "content": prompt}],
     )
     return response.choices[0].message.content
 
 
-def ask_perplexity(prompt: str) -> str:
+def ask_perplexity(prompt: str, temperature: float = 0.0) -> str:
     if not settings.PERPLEXITY_API_KEY:
         raise ProviderNotConfigured("PERPLEXITY_API_KEY is not set")
     import requests
@@ -34,6 +35,7 @@ def ask_perplexity(prompt: str) -> str:
         headers={"Authorization": f"Bearer {settings.PERPLEXITY_API_KEY}"},
         json={
             "model": "sonar",
+            "temperature": temperature,
             "messages": [{"role": "user", "content": prompt}],
         },
         timeout=30,
@@ -42,7 +44,7 @@ def ask_perplexity(prompt: str) -> str:
     return resp.json()["choices"][0]["message"]["content"]
 
 
-def ask_gemini(prompt: str, max_retries: int = 3) -> str:
+def ask_gemini(prompt: str, temperature: float = 0.0, max_retries: int = 3) -> str:
     if not settings.GEMINI_API_KEY:
         raise ProviderNotConfigured("GEMINI_API_KEY is not set")
     import time
@@ -67,7 +69,8 @@ def ask_gemini(prompt: str, max_retries: int = 3) -> str:
     for attempt in range(max_retries):
         resp = requests.post(
             url,
-            json={"contents": [{"parts": [{"text": prompt}]}]},
+            json={"contents": [{"parts": [{"text": prompt}]}],
+                  "generationConfig": {"temperature": temperature}},
             timeout=60,
         )
         # 429 (rate limit) and 5xx (transient server issues) are worth retrying;
@@ -93,7 +96,7 @@ def ask_gemini(prompt: str, max_retries: int = 3) -> str:
     raise last_exc if last_exc else RuntimeError("Gemini call failed")
 
 
-def ask_anthropic(prompt: str, max_retries: int = 3) -> str:
+def ask_anthropic(prompt: str, temperature: float = 0.0, max_retries: int = 3) -> str:
     if not settings.ANTHROPIC_API_KEY:
         raise ProviderNotConfigured("ANTHROPIC_API_KEY is not set")
     import time
@@ -111,6 +114,7 @@ def ask_anthropic(prompt: str, max_retries: int = 3) -> str:
             json={
                 "model": settings.ANTHROPIC_MODEL,
                 "max_tokens": 1024,
+                "temperature": temperature,
                 "messages": [{"role": "user", "content": prompt}],
             },
             timeout=60,
@@ -145,7 +149,7 @@ def ask_anthropic(prompt: str, max_retries: int = 3) -> str:
 
 
 def ask_anthropic_vision(prompt: str, images: list[tuple[str, bytes]],
-                         max_retries: int = 3) -> str:
+                         temperature: float = 0.0, max_retries: int = 3) -> str:
     """
     Send one or more images plus a text prompt to Claude's vision model and
     return the text answer. `images` is a list of (media_type, raw_bytes),
@@ -182,6 +186,7 @@ def ask_anthropic_vision(prompt: str, images: list[tuple[str, bytes]],
             json={
                 "model": settings.ANTHROPIC_MODEL,
                 "max_tokens": 1500,
+                "temperature": temperature,
                 "messages": [{"role": "user", "content": content}],
             },
             timeout=90,
@@ -256,8 +261,8 @@ def default_provider() -> str:
     return available[0]
 
 
-def ask(provider: str, prompt: str) -> str:
-    """Route a prompt to the given provider. Raises if the key is missing."""
+def ask(provider: str, prompt: str, temperature: float = 0.0) -> str:
+    """Route a prompt to the given provider with the given temperature. Raises if the key is missing."""
     if provider not in PROVIDERS:
         raise ValueError(f"Unknown provider: {provider}")
-    return PROVIDERS[provider](prompt)
+    return PROVIDERS[provider](prompt, temperature=temperature)
