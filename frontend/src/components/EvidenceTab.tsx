@@ -48,11 +48,22 @@ export default function EvidenceTab({
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   async function refresh() {
-    const [s, e] = await Promise.all([
+    const [result, e] = await Promise.all([
       api.getClaimsSummary(listingId).catch(() => null),
       api.listEvidence(workspaceId, listingId).catch(() => [] as EvidenceDocument[]),
     ]);
-    if (s) setSummary(s as ClaimsSummary);
+    if (result) {
+      setSummary(result.summary as ClaimsSummary);
+      // Only overwrite claims state from server if the user hasn't just run
+      // extract/match (those set state directly from their return value).
+      setClaims((prev) => {
+        // If the server has claims and state is empty, load them.
+        if (prev.length === 0 && result.claims.length > 0) return result.claims as ListingClaim[];
+        // If server has MORE claims than current state (re-extract happened), refresh.
+        if (result.claims.length > prev.length) return result.claims as ListingClaim[];
+        return prev;
+      });
+    }
     setEvidence(e as EvidenceDocument[]);
   }
 
@@ -111,8 +122,11 @@ export default function EvidenceTab({
     setMsg(null);
     try {
       const rows = await api.extractClaims(listingId);
-      if (Array.isArray(rows)) setClaims(rows as ListingClaim[]);
-      await refresh();
+      // Always replace claims with the fresh extraction result.
+      setClaims(Array.isArray(rows) ? rows as ListingClaim[] : []);
+      // Reload summary counts from server.
+      const result = await api.getClaimsSummary(listingId).catch(() => null);
+      if (result) setSummary(result.summary as ClaimsSummary);
       setMsg(`✓ ${Array.isArray(rows) ? rows.length : 0} claims extracted from listing.`);
     } catch (e) {
       setMsg(String(e));
@@ -126,7 +140,9 @@ export default function EvidenceTab({
     setMsg("Matching claims against evidence… this may take 30–60 seconds for many claims.");
     try {
       const rows = await api.matchClaims(listingId);
-      if (Array.isArray(rows)) setClaims(rows as ListingClaim[]);
+      setClaims(Array.isArray(rows) ? rows as ListingClaim[] : []);
+      const result = await api.getClaimsSummary(listingId).catch(() => null);
+      if (result) setSummary(result.summary as ClaimsSummary);
       await refresh();
       setMsg("✓ Claims matched against evidence.");
     } catch (e) {
@@ -417,9 +433,9 @@ export default function EvidenceTab({
                           className="ghost mini"
                           title="Re-extract fields with updated AI (fixes missing 'Supports' types)"
                           onClick={async () => {
-                            setMsg("Re-extracting fields with updated AI…");
+                            setMsg("Re-extracting and re-confirming document with updated AI…");
                             try {
-                              await api.extractEvidenceFields(d.id);
+                              await api.reextractEvidenceFields(d.id);
                               startPolling(d.id);
                             } catch (e) { setMsg(String(e)); }
                           }}

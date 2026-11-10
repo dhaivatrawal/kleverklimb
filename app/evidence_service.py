@@ -23,7 +23,7 @@ from app.claim_logic import (
     is_risk_type,
     select_candidates,
 )
-from app.db import EvidenceDocument, Listing, ListingClaim, get_session
+from app.db import EvidenceDocument, Listing, ListingClaim, engine, get_session
 from app.prompts import evidence as ev_prompts
 
 EVIDENCE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "evidence")
@@ -196,12 +196,13 @@ def extract_claims(listing_id: int) -> list[dict]:
     if not isinstance(rows, list):
         rows = []
 
-    # Remove old claims for this version.
+    # Remove ALL old claims for this listing regardless of version — a fresh
+    # extraction replaces everything. This prevents stale version-N claims from
+    # showing alongside fresh version-N+1 claims after a listing edit.
     from sqlalchemy import delete as sql_delete
     session.execute(
         sql_delete(ListingClaim).where(
             ListingClaim.listing_id == listing_id,
-            ListingClaim.listing_version == version,
         )
     )
 
@@ -259,30 +260,49 @@ def match_claims(listing_id: int) -> list[dict]:
     )
 
     # For confirmed documents with an empty claim_types_supported, re-run extraction
-    # inline so stale docs (confirmed before the extraction prompt was improved) are
-    # automatically fixed.  This runs synchronously here, not in a background task.
+    # inline so stale docs are automatically fixed before matching.
+    # We refresh the ORM objects from DB after the commit to avoid stale reads.
     for d in evidence_docs_raw:
         if d.confirmed and not (d.claim_types_supported or []):
             try:
                 abs_path = os.path.join(EVIDENCE_DIR, d.file_path)
                 raw_text = _read_file_text(abs_path)
+                if not raw_text:
+                    continue
                 from app.prompts.evidence import build_evidence_extract
                 prompt = build_evidence_extract(raw_text, os.path.basename(d.file_path))
                 import copy
                 raw_resp = ask(default_provider(), prompt, temperature=0.0)
                 new_fields = _parse_json(raw_resp, {})
                 if new_fields and isinstance(new_fields, dict):
-                    d.extracted_json = copy.deepcopy(new_fields)
                     types = new_fields.get("claim_types_supported") or []
                     if types:
-                        d.claim_types_supported = types
-                    if not d.doc_type and new_fields.get("doc_type"):
-                        d.doc_type = new_fields["doc_type"]
-                    if not d.standard and new_fields.get("standard"):
-                        d.standard = new_fields["standard"]
-                    if not d.scope and new_fields.get("scope"):
-                        d.scope = new_fields["scope"]
-                    session.commit()
+                        # Write via a fresh query to avoid SQLAlchemy stale-object issues.
+                        with engine.begin() as conn:
+                            from sqlalchemy import text as sql_text
+                            import json as _json
+                            conn.execute(
+                                sql_text(
+                                    "UPDATE evidence_documents SET "
+                                    "claim_types_supported=:types, "
+                                    "doc_type=COALESCE(NULLIF(doc_type,''), :dt), "
+                                    "standard=COALESCE(NULLIF(standard,''), :std), "
+                                    "scope=COALESCE(NULLIF(scope,''), :scope), "
+                                    "extracted_json=:ej "
+                                    "WHERE id=:id"
+                                ),
+                                {
+                                    "types": _json.dumps(types),
+                                    "dt": new_fields.get("doc_type") or "",
+                                    "std": new_fields.get("standard") or "",
+                                    "scope": new_fields.get("scope") or "",
+                                    "ej": _json.dumps(new_fields),
+                                    "id": d.id,
+                                },
+                            )
+                        # Expire the in-memory object so the next attribute access
+                        # reloads from DB.
+                        session.expire(d)
             except Exception:
                 pass  # never block matching because re-extraction failed
 
@@ -467,6 +487,25 @@ def blocking_claims(listing_id: int) -> list[dict]:
     ]
     session.close()
     return blocked
+
+
+def get_claims(listing_id: int) -> list[dict]:
+    """Return claims for the current listing version (for loading on page open)."""
+    session = get_session()
+    listing = session.get(Listing, listing_id)
+    version = (listing.listing_version or 1) if listing else 1
+    claims = (
+        session.query(ListingClaim)
+        .filter(
+            ListingClaim.listing_id == listing_id,
+            ListingClaim.listing_version == version,
+        )
+        .order_by(ListingClaim.id)
+        .all()
+    )
+    out = [_claim_dict(c) for c in claims]
+    session.close()
+    return out
 
 
 def claims_summary(listing_id: int) -> dict:

@@ -270,7 +270,9 @@ export const api = {
   matchClaims: (listingId: number) =>
     req<ListingClaim[]>(`/listings/${listingId}/claims/match`, { method: "POST" }),
   getClaimsSummary: (listingId: number) =>
-    req<ClaimsSummary>(`/listings/${listingId}/claims`),
+    req<{ claims: ListingClaim[]; summary: ClaimsSummary }>(`/listings/${listingId}/claims`),
+  reextractEvidenceFields: (docId: number) =>
+    req<{ status: string; doc_id: number; message: string }>(`/evidence/${docId}/reextract`, { method: "POST" }),
   rewriteClaim: (claimId: number) =>
     req<ListingClaim>(`/claims/${claimId}/rewrite`, { method: "POST" }),
   acceptRewrite: (claimId: number) =>

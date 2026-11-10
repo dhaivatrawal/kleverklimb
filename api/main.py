@@ -620,6 +620,39 @@ def delete_evidence(doc_id: int, workspace_id: int):
         raise HTTPException(400, str(exc))
 
 
+@app.post("/api/evidence/{doc_id}/reextract")
+async def reextract_evidence_fields(doc_id: int, background_tasks: BackgroundTasks):
+    """
+    Re-run AI extraction on an existing document (even if already confirmed) and
+    re-confirm it with the fresh fields. Use this to fix a document that was
+    confirmed with wrong or empty claim_types_supported.
+    """
+    from app.db import EvidenceDocument
+    session = get_session()
+    doc = session.get(EvidenceDocument, doc_id)
+    session.close()
+    if doc is None:
+        raise HTTPException(404, "Evidence document not found")
+
+    async def _reextract_and_confirm(doc_id: int):
+        result = evidence_service.extract_fields(doc_id)
+        if "error" not in result:
+            # Re-confirm using the freshly extracted fields.
+            session2 = get_session()
+            doc2 = session2.get(EvidenceDocument, doc_id)
+            fields = doc2.extracted_json or {}
+            session2.close()
+            if fields:
+                evidence_service.confirm_document(doc_id, fields)
+
+    background_tasks.add_task(_reextract_and_confirm, doc_id)
+    return {
+        "status": "reextracting",
+        "doc_id": doc_id,
+        "message": "Re-extraction started. The document will be re-confirmed automatically.",
+    }
+
+
 @app.get("/api/evidence/{doc_id}")
 def get_evidence_doc(doc_id: int):
     """Get the current state of an evidence document (use to poll after extraction)."""
@@ -682,7 +715,10 @@ def match_claims(listing_id: int):
 @app.get("/api/listings/{listing_id}/claims")
 def get_claims(listing_id: int):
     try:
-        return evidence_service.claims_summary(listing_id)
+        return {
+            "claims": evidence_service.get_claims(listing_id),
+            "summary": evidence_service.claims_summary(listing_id),
+        }
     except ValueError as exc:
         raise HTTPException(404, str(exc))
 
