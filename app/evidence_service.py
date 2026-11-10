@@ -123,7 +123,7 @@ def extract_fields(doc_id: int) -> dict:
 def confirm_document(doc_id: int, fields: dict) -> dict:
     """
     Seller confirms the extracted fields (editing them first). Sets confirmed=1.
-    Validates expiry.
+    If claim_types_supported is not provided but extracted_json has it, use that.
     """
     session = get_session()
     doc = session.get(EvidenceDocument, doc_id)
@@ -131,13 +131,29 @@ def confirm_document(doc_id: int, fields: dict) -> dict:
         session.close()
         raise ValueError(f"Evidence document {doc_id} not found")
 
-    doc.doc_type = fields.get("doc_type") or doc.doc_type
-    doc.standard = fields.get("standard") or doc.standard
-    doc.issuer = fields.get("issuer") or doc.issuer
+    # Explicit None-checks instead of `or` so an empty list from extraction
+    # doesn't silently fall back to the old value.
+    if fields.get("doc_type") is not None:
+        doc.doc_type = fields["doc_type"]
+    if fields.get("standard") is not None:
+        doc.standard = fields["standard"]
+    if fields.get("issuer") is not None:
+        doc.issuer = fields["issuer"]
     doc.issued_on = _parse_date(fields.get("issued_on"))
     doc.expires_on = _parse_date(fields.get("expires_on"))
-    doc.scope = fields.get("scope") or doc.scope
-    doc.claim_types_supported = fields.get("claim_types_supported") or doc.claim_types_supported
+    if fields.get("scope") is not None:
+        doc.scope = fields["scope"]
+
+    # claim_types_supported: use the value from fields if present and non-empty,
+    # otherwise fall back to what extraction put in extracted_json.
+    new_types = fields.get("claim_types_supported")
+    if new_types:
+        doc.claim_types_supported = new_types
+    elif not doc.claim_types_supported:
+        # Fall back to extracted_json if flat column was never populated.
+        ej = doc.extracted_json or {}
+        doc.claim_types_supported = ej.get("claim_types_supported") or []
+
     doc.confirmed = 1
     session.commit()
     out = _doc_dict(doc)
@@ -241,6 +257,34 @@ def match_claims(listing_id: int) -> list[dict]:
         )
         .all()
     )
+
+    # For confirmed documents with an empty claim_types_supported, re-run extraction
+    # inline so stale docs (confirmed before the extraction prompt was improved) are
+    # automatically fixed.  This runs synchronously here, not in a background task.
+    for d in evidence_docs_raw:
+        if d.confirmed and not (d.claim_types_supported or []):
+            try:
+                abs_path = os.path.join(EVIDENCE_DIR, d.file_path)
+                raw_text = _read_file_text(abs_path)
+                from app.prompts.evidence import build_evidence_extract
+                prompt = build_evidence_extract(raw_text, os.path.basename(d.file_path))
+                import copy
+                raw_resp = ask(default_provider(), prompt, temperature=0.0)
+                new_fields = _parse_json(raw_resp, {})
+                if new_fields and isinstance(new_fields, dict):
+                    d.extracted_json = copy.deepcopy(new_fields)
+                    types = new_fields.get("claim_types_supported") or []
+                    if types:
+                        d.claim_types_supported = types
+                    if not d.doc_type and new_fields.get("doc_type"):
+                        d.doc_type = new_fields["doc_type"]
+                    if not d.standard and new_fields.get("standard"):
+                        d.standard = new_fields["standard"]
+                    if not d.scope and new_fields.get("scope"):
+                        d.scope = new_fields["scope"]
+                    session.commit()
+            except Exception:
+                pass  # never block matching because re-extraction failed
 
     # Build dict list for pure functions.
     def _doc_for_pure(d: EvidenceDocument) -> dict:

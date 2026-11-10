@@ -71,8 +71,8 @@ export default function EvidenceTab({
         if (doc.extracted_json && Object.keys(doc.extracted_json).length > 0) {
           clearInterval(pollRef.current!);
           setExtractingDocId(null);
-          // Auto-confirm using extracted fields
-          await api.confirmEvidence(docId);
+          // Confirm using the freshly extracted fields (which now include claim_types_supported).
+          await api.confirmEvidence(docId, doc.extracted_json as Record<string, unknown>);
           await refresh();
           setMsg("✓ Fields extracted and document confirmed — it now counts as evidence.");
         }
@@ -409,7 +409,26 @@ export default function EvidenceTab({
                   {d.expiry_status === "expired" && <span className="pill warn">⚠ Expired</span>}
                   {d.expiry_status === "warn" && <span className="pill warn">Expiring soon</span>}
                   {d.confirmed ? (
-                    <span className="pill">✓ Confirmed</span>
+                    <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                      <span className="pill">✓ Confirmed</span>
+                      {/* Re-extract button for confirmed docs that have missing/stale fields */}
+                      {(!d.claim_types_supported || d.claim_types_supported.length === 0) && (
+                        <button
+                          className="ghost mini"
+                          title="Re-extract fields with updated AI (fixes missing 'Supports' types)"
+                          onClick={async () => {
+                            setMsg("Re-extracting fields with updated AI…");
+                            try {
+                              await api.extractEvidenceFields(d.id);
+                              startPolling(d.id);
+                            } catch (e) { setMsg(String(e)); }
+                          }}
+                          disabled={extractingDocId === d.id}
+                        >
+                          {extractingDocId === d.id ? "Re-extracting…" : "🔄 Re-extract fields"}
+                        </button>
+                      )}
+                    </div>
                   ) : extractingDocId === d.id ? (
                     <span className="muted" style={{ fontSize: 13 }}>⏳ Extracting fields…</span>
                   ) : (
