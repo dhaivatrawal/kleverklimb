@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { api } from "../api/client";
 import type { ListingResult } from "../types";
 import SourceChip from "./SourceChip";
@@ -181,11 +181,33 @@ function SectionCard({
   const [instruction, setInstruction] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [prev, setPrev] = useState<string | null>(null); // for undo
+  const [prev, setPrev] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // Snapshot the value when editing begins so we can send a clean before→after diff.
+  const editStartRef = React.useRef<string>(value);
 
   const { words, chars } = useMemo(() => counts(value), [value]);
   const overHint = hint ? chars > hint : false;
+
+  function startEditing() {
+    editStartRef.current = value;
+    setEditing(true);
+  }
+
+  async function saveManualEdit(newVal: string) {
+    const before = editStartRef.current;
+    if (newVal === before) return;        // nothing changed — skip the API call
+    onChange(newVal);
+    await api.recordEdit(listingId, section, before, newVal);
+    editStartRef.current = newVal;        // prevent double-save on a second Done click
+  }
+
+  async function handleDone() {
+    setEditing(false);
+    // Always save on Done click — onBlur alone is unreliable when the Done
+    // button immediately takes focus from the input/textarea.
+    await saveManualEdit(value);
+  }
 
   async function runRefine(cmd: string) {
     const text = cmd.trim();
@@ -209,11 +231,6 @@ function SectionCard({
     }
   }
 
-  async function saveManualEdit(newVal: string) {
-    onChange(newVal);
-    await api.recordEdit(listingId, section, value, newVal);
-  }
-
   async function copy() {
     await navigator.clipboard.writeText(value);
     setCopied(true);
@@ -232,7 +249,7 @@ function SectionCard({
         <h4 style={{ margin: 0 }}>{label}</h4>
         <div style={{ display: "flex", gap: 8 }}>
           <button className="ghost mini" onClick={copy}>{copied ? "Copied ✓" : "⧉ Copy"}</button>
-          <button className="ghost mini" onClick={() => setEditing((e) => !e)}>
+          <button className="ghost mini" onClick={editing ? handleDone : startEditing}>
             {editing ? "Done" : "✎ Edit"}
           </button>
           <button className="mini" onClick={() => setRefineOpen((o) => !o)} disabled={busy}>
@@ -244,9 +261,9 @@ function SectionCard({
       <div style={{ marginTop: 10, opacity: busy ? 0.5 : 1, transition: "opacity .2s" }}>
         {editing ? (
           multiline ? (
-            <textarea value={value} onChange={(e) => onChange(e.target.value)} onBlur={(e) => saveManualEdit(e.target.value)} />
+            <textarea value={value} onChange={(e) => onChange(e.target.value)} />
           ) : (
-            <input value={value} onChange={(e) => onChange(e.target.value)} onBlur={(e) => saveManualEdit(e.target.value)} />
+            <input value={value} onChange={(e) => onChange(e.target.value)} />
           )
         ) : renderView ? (
           renderView(value)

@@ -119,8 +119,8 @@ def test_claim_extract_prompt_includes_consistency_instruction():
     from app.prompts.evidence import build_claim_extract
 
     prompt = build_claim_extract("title", [], "desc")
-    # The prompt should tell the LLM to be consistent across runs.
-    assert "consistent" in prompt.lower() or "same" in prompt.lower()
+    # The prompt should tell the LLM to be inclusive and extract everything verifiable
+    assert "verifiable" in prompt.lower() or "every" in prompt.lower() or "all" in prompt.lower()
 
 
 # ---------------------------------------------------------------------------

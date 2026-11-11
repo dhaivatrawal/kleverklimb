@@ -114,6 +114,22 @@ def extract_fields(doc_id: int) -> dict:
     import copy
     doc.extracted_json = copy.deepcopy(fields) or {}
     doc.prompt_version = ev_prompts.EVIDENCE_EXTRACT_VERSION
+    # Also write the flat columns immediately so the data is visible even
+    # before confirm_document is called, and so re-extraction is idempotent.
+    if fields.get("doc_type"):
+        doc.doc_type = fields["doc_type"]
+    if fields.get("standard"):
+        doc.standard = fields["standard"]
+    if fields.get("issuer"):
+        doc.issuer = fields["issuer"]
+    if fields.get("issued_on"):
+        doc.issued_on = _parse_date(fields["issued_on"])
+    if fields.get("expires_on"):
+        doc.expires_on = _parse_date(fields["expires_on"])
+    if fields.get("scope"):
+        doc.scope = fields["scope"]
+    if fields.get("claim_types_supported"):
+        doc.claim_types_supported = fields["claim_types_supported"]
     session.commit()
     out = _doc_dict(doc)
     session.close()
@@ -187,7 +203,7 @@ def extract_claims(listing_id: int) -> list[dict]:
     prompt = build_claim_extract(listing.title or "", bullets_text, listing.description or "")
 
     try:
-        raw = ask(default_provider(), prompt, temperature=0.0)
+        raw = ask(default_provider(), prompt, temperature=0.1)
         rows = _parse_json(raw, [])
     except Exception as exc:  # noqa: BLE001
         session.close()
