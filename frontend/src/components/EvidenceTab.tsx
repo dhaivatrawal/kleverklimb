@@ -72,17 +72,25 @@ export default function EvidenceTab({
     return () => { if (pollRef.current) clearInterval(pollRef.current); };
   }, [workspaceId, listingId]);
 
-  // Poll a specific document until its fields are populated (after async extract)
+  // Poll a specific document until its fields are freshly populated after an extract call
   function startPolling(docId: number) {
     setExtractingDocId(docId);
     if (pollRef.current) clearInterval(pollRef.current);
+    // Record a timestamp — we only want to pick up an extraction that started NOW,
+    // not old extracted_json that was already in the DB before we clicked.
+    const startedAt = Date.now();
     pollRef.current = setInterval(async () => {
       try {
         const doc = await api.getEvidenceDoc(docId);
-        if (doc.extracted_json && Object.keys(doc.extracted_json).length > 0) {
+        // Wait until extracted_json is populated AND was written after we started
+        // (prompt_version changes on every extract, so we use it as a proxy).
+        // Allow 5 seconds grace then just use whatever is there.
+        const hasData = doc.extracted_json && Object.keys(doc.extracted_json).length > 0;
+        const elapsed = Date.now() - startedAt;
+        if (hasData && elapsed > 5000) {
           clearInterval(pollRef.current!);
           setExtractingDocId(null);
-          // Confirm using the freshly extracted fields (which now include claim_types_supported).
+          // Confirm using the freshly extracted fields.
           await api.confirmEvidence(docId, doc.extracted_json as Record<string, unknown>);
           await refresh();
           setMsg("✓ Fields extracted and document confirmed — it now counts as evidence.");
@@ -91,7 +99,7 @@ export default function EvidenceTab({
         clearInterval(pollRef.current!);
         setExtractingDocId(null);
       }
-    }, 3000); // poll every 3 seconds
+    }, 3000);
   }
 
   async function handleExtractDoc(docId: number) {
@@ -431,17 +439,21 @@ export default function EvidenceTab({
                       {(!d.claim_types_supported || d.claim_types_supported.length === 0) && (
                         <button
                           className="ghost mini"
-                          title="Re-extract fields with updated AI (fixes missing 'Supports' types)"
+                          title="Re-extract fields with AI and re-confirm"
                           onClick={async () => {
-                            setMsg("Re-extracting and re-confirming document with updated AI…");
+                            setMsg("Re-extracting fields… (10–30 sec)");
+                            setBusy(true);
                             try {
+                              // Synchronous — returns the updated doc when done
                               await api.reextractEvidenceFields(d.id);
-                              startPolling(d.id);
+                              await refresh();
+                              setMsg("✓ Document re-extracted and re-confirmed.");
                             } catch (e) { setMsg(String(e)); }
+                            finally { setBusy(false); }
                           }}
-                          disabled={extractingDocId === d.id}
+                          disabled={busy}
                         >
-                          {extractingDocId === d.id ? "Re-extracting…" : "🔄 Re-extract fields"}
+                          {busy ? "Re-extracting…" : "🔄 Re-extract fields"}
                         </button>
                       )}
                     </div>

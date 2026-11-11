@@ -621,11 +621,11 @@ def delete_evidence(doc_id: int, workspace_id: int):
 
 
 @app.post("/api/evidence/{doc_id}/reextract")
-async def reextract_evidence_fields(doc_id: int, background_tasks: BackgroundTasks):
+async def reextract_evidence_fields(doc_id: int):
     """
     Re-run AI extraction on an existing document (even if already confirmed) and
-    re-confirm it with the fresh fields. Use this to fix a document that was
-    confirmed with wrong or empty claim_types_supported.
+    re-confirm it synchronously. Returns the updated document so the UI can
+    immediately show the new fields.
     """
     from app.db import EvidenceDocument
     session = get_session()
@@ -634,23 +634,20 @@ async def reextract_evidence_fields(doc_id: int, background_tasks: BackgroundTas
     if doc is None:
         raise HTTPException(404, "Evidence document not found")
 
-    async def _reextract_and_confirm(doc_id: int):
-        result = evidence_service.extract_fields(doc_id)
-        if "error" not in result:
-            # Re-confirm using the freshly extracted fields.
-            session2 = get_session()
-            doc2 = session2.get(EvidenceDocument, doc_id)
-            fields = doc2.extracted_json or {}
-            session2.close()
-            if fields:
-                evidence_service.confirm_document(doc_id, fields)
+    # Run extraction synchronously so we can return the result immediately.
+    result = evidence_service.extract_fields(doc_id)
+    if "error" in result:
+        raise HTTPException(500, f"Extraction failed: {result['error']}")
 
-    background_tasks.add_task(_reextract_and_confirm, doc_id)
-    return {
-        "status": "reextracting",
-        "doc_id": doc_id,
-        "message": "Re-extraction started. The document will be re-confirmed automatically.",
-    }
+    # Re-confirm using the freshly extracted fields.
+    s2 = get_session()
+    doc2 = s2.get(EvidenceDocument, doc_id)
+    fields = doc2.extracted_json or {}
+    s2.close()
+    if fields:
+        confirmed = evidence_service.confirm_document(doc_id, fields)
+        return confirmed
+    return result
 
 
 @app.get("/api/evidence/{doc_id}")

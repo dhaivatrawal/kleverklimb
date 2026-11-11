@@ -102,6 +102,23 @@ def extract_fields(doc_id: int) -> dict:
 
     abs_path = os.path.join(EVIDENCE_DIR, doc.file_path)
     raw_text = _read_file_text(abs_path)
+
+    # If file is missing (e.g. Render ephemeral disk was wiped), reconstruct
+    # usable text from whatever fields were previously extracted and stored.
+    if not raw_text and doc.extracted_json:
+        ej = doc.extracted_json
+        parts = []
+        if ej.get("standard"):   parts.append(f"Standards tested: {ej['standard']}")
+        if ej.get("scope"):       parts.append(f"Scope / Product: {ej['scope']}")
+        if ej.get("doc_type"):    parts.append(f"Document type: {ej['doc_type']}")
+        if ej.get("issuer"):      parts.append(f"Issuer: {ej['issuer']}")
+        if ej.get("issued_on"):   parts.append(f"Date of issue: {ej['issued_on']}")
+        raw_text = "\n".join(parts)
+
+    if not raw_text:
+        session.close()
+        return {"error": "No text could be extracted from the document file."}
+
     prompt = ev_prompts.build_evidence_extract(raw_text, os.path.basename(doc.file_path))
 
     try:
@@ -275,25 +292,36 @@ def match_claims(listing_id: int) -> list[dict]:
         .all()
     )
 
-    # For confirmed documents with an empty claim_types_supported, re-run extraction
-    # inline so stale docs are automatically fixed before matching.
-    # We refresh the ORM objects from DB after the commit to avoid stale reads.
+    # For confirmed documents with empty claim_types_supported, try to fix them.
+    # First attempt: re-run extraction if the file exists.
+    # Fallback: re-run the extraction prompt using text already in extracted_json.
     for d in evidence_docs_raw:
         if d.confirmed and not (d.claim_types_supported or []):
             try:
                 abs_path = os.path.join(EVIDENCE_DIR, d.file_path)
                 raw_text = _read_file_text(abs_path)
+
+                # If file is gone, reconstruct text from stored extracted_json fields
+                if not raw_text and d.extracted_json:
+                    ej = d.extracted_json
+                    parts = []
+                    if ej.get("standard"): parts.append(f"Standards tested: {ej['standard']}")
+                    if ej.get("scope"): parts.append(f"Scope / Product: {ej['scope']}")
+                    if ej.get("doc_type"): parts.append(f"Document type: {ej['doc_type']}")
+                    if ej.get("issuer"): parts.append(f"Issuer: {ej['issuer']}")
+                    raw_text = "\n".join(parts)
+
                 if not raw_text:
                     continue
+
                 from app.prompts.evidence import build_evidence_extract
-                prompt = build_evidence_extract(raw_text, os.path.basename(d.file_path))
-                import copy
+                prompt = build_evidence_extract(raw_text, d.original_filename if hasattr(d, 'original_filename') else os.path.basename(d.file_path))
+                import copy as _copy
                 raw_resp = ask(default_provider(), prompt, temperature=0.0)
                 new_fields = _parse_json(raw_resp, {})
                 if new_fields and isinstance(new_fields, dict):
                     types = new_fields.get("claim_types_supported") or []
                     if types:
-                        # Write via a fresh query to avoid SQLAlchemy stale-object issues.
                         with engine.begin() as conn:
                             from sqlalchemy import text as sql_text
                             import json as _json
@@ -316,8 +344,6 @@ def match_claims(listing_id: int) -> list[dict]:
                                     "id": d.id,
                                 },
                             )
-                        # Expire the in-memory object so the next attribute access
-                        # reloads from DB.
                         session.expire(d)
             except Exception:
                 pass  # never block matching because re-extraction failed
