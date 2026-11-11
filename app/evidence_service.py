@@ -103,8 +103,11 @@ def extract_fields(doc_id: int) -> dict:
     abs_path = os.path.join(EVIDENCE_DIR, doc.file_path)
     raw_text = _read_file_text(abs_path)
 
-    # If file is missing (e.g. Render ephemeral disk was wiped), reconstruct
-    # usable text from whatever fields were previously extracted and stored.
+    # If the physical file is gone (Render ephemeral disk wipe between deploys),
+    # use the raw_text we stored last time, then fall back to extracted_json fields.
+    if not raw_text and doc.raw_text:
+        raw_text = doc.raw_text
+
     if not raw_text and doc.extracted_json:
         ej = doc.extracted_json
         parts = []
@@ -131,6 +134,9 @@ def extract_fields(doc_id: int) -> dict:
     import copy
     doc.extracted_json = copy.deepcopy(fields) or {}
     doc.prompt_version = ev_prompts.EVIDENCE_EXTRACT_VERSION
+    # Persist the raw text so future re-extractions work even without the file.
+    if raw_text and not doc.raw_text:
+        doc.raw_text = raw_text[:40000]   # cap at 40k chars — plenty for any compliance doc
     # Also write the flat columns immediately so the data is visible even
     # before confirm_document is called, and so re-extraction is idempotent.
     if fields.get("doc_type"):
@@ -176,6 +182,10 @@ def confirm_document(doc_id: int, fields: dict) -> dict:
     doc.expires_on = _parse_date(fields.get("expires_on"))
     if fields.get("scope") is not None:
         doc.scope = fields["scope"]
+
+    # Store raw_text if provided (used as a durable fallback when the file is gone)
+    if fields.get("raw_text"):
+        doc.raw_text = fields["raw_text"][:40000]
 
     # claim_types_supported: use the value from fields if present and non-empty,
     # otherwise fall back to what extraction put in extracted_json.
@@ -301,7 +311,9 @@ def match_claims(listing_id: int) -> list[dict]:
                 abs_path = os.path.join(EVIDENCE_DIR, d.file_path)
                 raw_text = _read_file_text(abs_path)
 
-                # If file is gone, reconstruct text from stored extracted_json fields
+                # Fallback chain: stored raw_text → extracted_json fields
+                if not raw_text and d.raw_text:
+                    raw_text = d.raw_text
                 if not raw_text and d.extracted_json:
                     ej = d.extracted_json
                     parts = []
@@ -355,7 +367,6 @@ def match_claims(listing_id: int) -> list[dict]:
         if d.expires_on:
             expires = d.expires_on if isinstance(d.expires_on, dt_date) else None
         # Build a readable summary of the evidence to pass to the match prompt.
-        # This gives the LLM much more signal than just the 3 metadata fields.
         summary_parts: list[str] = []
         ej = d.extracted_json or {}
         if d.scope:
@@ -364,14 +375,17 @@ def match_claims(listing_id: int) -> list[dict]:
             summary_parts.append(f"Scope: {ej['scope']}")
         if ej.get("standard"):
             summary_parts.append(f"Standards tested: {ej['standard']}")
-        # Pull raw text from the stored file for richer context (first 800 chars).
-        abs_path = os.path.join(EVIDENCE_DIR, d.file_path)
-        try:
-            file_snippet = _read_file_text(abs_path)[:800]
-            if file_snippet:
-                summary_parts.append(f"Document text excerpt:\n{file_snippet}")
-        except Exception:
-            pass
+        # Use stored raw_text first (most informative), then fall back to file.
+        if d.raw_text:
+            summary_parts.append(f"Document text excerpt:\n{d.raw_text[:800]}")
+        else:
+            abs_path = os.path.join(EVIDENCE_DIR, d.file_path)
+            try:
+                file_snippet = _read_file_text(abs_path)[:800]
+                if file_snippet:
+                    summary_parts.append(f"Document text excerpt:\n{file_snippet}")
+            except Exception:
+                pass
         return {
             "id": d.id,
             "confirmed": bool(d.confirmed),
@@ -686,6 +700,7 @@ def _doc_dict(d: EvidenceDocument) -> dict:
         "claim_types_supported": d.claim_types_supported or [],
         "confirmed": bool(d.confirmed),
         "extracted_json": d.extracted_json or {},
+        "raw_text": d.raw_text or "",
         "prompt_version": d.prompt_version,
         "expiry_status": expiry_status(exp, today),
     }

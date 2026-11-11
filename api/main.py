@@ -650,27 +650,6 @@ async def reextract_evidence_fields(doc_id: int):
     return result
 
 
-@app.get("/api/evidence/{doc_id}/rawtext")
-def get_evidence_rawtext(doc_id: int):
-    """Debug: return the raw text extracted from the evidence file."""
-    from app.db import EvidenceDocument
-    from app.evidence_service import EVIDENCE_DIR, _read_file_text
-    session = get_session()
-    doc = session.get(EvidenceDocument, doc_id)
-    session.close()
-    if doc is None:
-        raise HTTPException(404, "Evidence document not found")
-    abs_path = os.path.join(EVIDENCE_DIR, doc.file_path)
-    text = _read_file_text(abs_path)
-    return {
-        "doc_id": doc_id,
-        "file_path": doc.file_path,
-        "file_exists": os.path.exists(abs_path),
-        "text_length": len(text),
-        "text_preview": text[:2000],
-    }
-
-
 @app.get("/api/evidence/{doc_id}")
 def get_evidence_doc(doc_id: int):
     """Get the current state of an evidence document (use to poll after extraction)."""

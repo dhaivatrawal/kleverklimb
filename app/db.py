@@ -330,6 +330,9 @@ class EvidenceDocument(Base):
     claim_types_supported = Column(JSON)         # list[str] of supported claim types
     confirmed = Column(Integer, default=0)       # 0 = unconfirmed, 1 = seller confirmed
     extracted_json = Column(JSON)                # fields extracted by evidence_extract_v1
+    raw_text = Column(Text)                      # full text extracted from the file (PDF/image)
+                                                 # stored so re-extraction works even if the file
+                                                 # is gone (e.g. Render ephemeral disk wipe)
     prompt_version = Column(String)
     created_at = Column(DateTime, default=datetime.utcnow)
 
@@ -668,6 +671,16 @@ def _run_lightweight_migrations():
         if claim_cols and col not in claim_cols:
             with engine.begin() as conn:
                 conn.execute(text(f"ALTER TABLE listing_claims ADD COLUMN {col} TEXT"))
+
+    # raw_text on evidence_documents: stores the full extracted file text so
+    # re-extraction works even after the physical file is gone.
+    try:
+        ev_cols = {c["name"] for c in inspector.get_columns("evidence_documents")}
+    except Exception:
+        ev_cols = set()
+    if ev_cols and "raw_text" not in ev_cols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE evidence_documents ADD COLUMN raw_text TEXT"))
 
     # Plan column on users (demo-mode billing; everything unlocked regardless).
     try:
