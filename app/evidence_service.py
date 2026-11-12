@@ -104,8 +104,9 @@ def extract_fields(doc_id: int) -> dict:
     raw_text = _read_file_text(abs_path)
 
     # If the physical file is gone (Render ephemeral disk wipe between deploys),
-    # use the raw_text we stored last time, then fall back to extracted_json fields.
-    if not raw_text and doc.raw_text:
+    # use the raw_text we stored last time — but only if it's real text, not
+    # cached binary garbage from before pymupdf was installed.
+    if not raw_text and doc.raw_text and not doc.raw_text.strip().startswith("%PDF"):
         raw_text = doc.raw_text
 
     if not raw_text and doc.extracted_json:
@@ -311,8 +312,8 @@ def match_claims(listing_id: int) -> list[dict]:
                 abs_path = os.path.join(EVIDENCE_DIR, d.file_path)
                 raw_text = _read_file_text(abs_path)
 
-                # Fallback chain: stored raw_text → extracted_json fields
-                if not raw_text and d.raw_text:
+                # Fallback chain: stored raw_text (if real text, not binary) → extracted_json fields
+                if not raw_text and d.raw_text and not d.raw_text.strip().startswith("%PDF"):
                     raw_text = d.raw_text
                 if not raw_text and d.extracted_json:
                     ej = d.extracted_json
@@ -376,8 +377,9 @@ def match_claims(listing_id: int) -> list[dict]:
         if ej.get("standard"):
             summary_parts.append(f"Standards tested: {ej['standard']}")
         # Use stored raw_text first (most informative), then fall back to file.
-        if d.raw_text:
-            summary_parts.append(f"Document text excerpt:\n{d.raw_text[:800]}")
+        stored_text = d.raw_text or ""
+        if stored_text and not stored_text.strip().startswith("%PDF"):
+            summary_parts.append(f"Document text excerpt:\n{stored_text[:800]}")
         else:
             abs_path = os.path.join(EVIDENCE_DIR, d.file_path)
             try:
