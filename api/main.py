@@ -594,22 +594,22 @@ async def upload_evidence(listing_id: int, workspace_id: int, file: UploadFile =
         raise HTTPException(400, str(exc))
 
 
-from fastapi import BackgroundTasks
-
-
 @app.post("/api/evidence/{doc_id}/extract")
-async def extract_evidence_fields(doc_id: int, background_tasks: BackgroundTasks):
-    """Start AI field extraction in background, return immediately."""
-    # Verify the document exists first
+def extract_evidence_fields(doc_id: int):
+    """
+    Run AI field extraction synchronously and return the updated document.
+    Synchronous so the UI gets the result immediately without polling.
+    """
     from app.db import EvidenceDocument
     session = get_session()
     doc = session.get(EvidenceDocument, doc_id)
     session.close()
     if doc is None:
         raise HTTPException(404, "Evidence document not found")
-    background_tasks.add_task(evidence_service.extract_fields, doc_id)
-    return {"status": "extracting", "doc_id": doc_id,
-            "message": "Extraction started. Reload the document in a few seconds to see the fields."}
+    result = evidence_service.extract_fields(doc_id)
+    if "error" in result:
+        raise HTTPException(500, f"Extraction failed: {result['error']}")
+    return result
 
 
 @app.delete("/api/evidence/{doc_id}")

@@ -592,8 +592,8 @@ def claims_summary(listing_id: int) -> dict:
 
 def delete_evidence(doc_id: int, workspace_id: int) -> dict:
     """
-    Delete an evidence document. Requires workspace_id to prevent one workspace
-    deleting another's documents. Also removes the physical file.
+    Delete an evidence document. Clears any claim references first to avoid
+    FK constraint violations on Postgres, then removes the physical file.
     """
     session = get_session()
     doc = session.get(EvidenceDocument, doc_id)
@@ -603,6 +603,12 @@ def delete_evidence(doc_id: int, workspace_id: int) -> dict:
     if doc.workspace_id != workspace_id:
         session.close()
         raise ValueError("You can only delete documents from your own workspace")
+
+    # Null out evidence_id on any claims that reference this document so the
+    # FK constraint doesn't block the delete (Postgres enforces this strictly).
+    session.query(ListingClaim).filter(
+        ListingClaim.evidence_id == doc_id
+    ).update({"evidence_id": None, "match_reason": None}, synchronize_session=False)
 
     # Remove physical file if it exists.
     abs_path = os.path.join(EVIDENCE_DIR, doc.file_path)

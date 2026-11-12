@@ -45,7 +45,6 @@ export default function EvidenceTab({
   const [msg, setMsg] = useState<string | null>(null);
   const [claimFilter, setClaimFilter] = useState<string>("all");
   const fileRef = useRef<HTMLInputElement>(null);
-  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   async function refresh() {
     const [result, e] = await Promise.all([
@@ -54,12 +53,8 @@ export default function EvidenceTab({
     ]);
     if (result) {
       setSummary(result.summary as ClaimsSummary);
-      // Only overwrite claims state from server if the user hasn't just run
-      // extract/match (those set state directly from their return value).
       setClaims((prev) => {
-        // If the server has claims and state is empty, load them.
         if (prev.length === 0 && result.claims.length > 0) return result.claims as ListingClaim[];
-        // If server has MORE claims than current state (re-extract happened), refresh.
         if (result.claims.length > prev.length) return result.claims as ListingClaim[];
         return prev;
       });
@@ -67,48 +62,27 @@ export default function EvidenceTab({
     setEvidence(e as EvidenceDocument[]);
   }
 
-  useEffect(() => {
-    refresh();
-    return () => { if (pollRef.current) clearInterval(pollRef.current); };
-  }, [workspaceId, listingId]);
-
-  // Poll a specific document until its fields are freshly populated after an extract call
-  function startPolling(docId: number) {
-    setExtractingDocId(docId);
-    if (pollRef.current) clearInterval(pollRef.current);
-    // Record a timestamp — we only want to pick up an extraction that started NOW,
-    // not old extracted_json that was already in the DB before we clicked.
-    const startedAt = Date.now();
-    pollRef.current = setInterval(async () => {
-      try {
-        const doc = await api.getEvidenceDoc(docId);
-        // Wait until extracted_json is populated AND was written after we started
-        // (prompt_version changes on every extract, so we use it as a proxy).
-        // Allow 5 seconds grace then just use whatever is there.
-        const hasData = doc.extracted_json && Object.keys(doc.extracted_json).length > 0;
-        const elapsed = Date.now() - startedAt;
-        if (hasData && elapsed > 5000) {
-          clearInterval(pollRef.current!);
-          setExtractingDocId(null);
-          // Confirm using the freshly extracted fields.
-          await api.confirmEvidence(docId, doc.extracted_json as Record<string, unknown>);
-          await refresh();
-          setMsg("✓ Fields extracted and document confirmed — it now counts as evidence.");
-        }
-      } catch {
-        clearInterval(pollRef.current!);
-        setExtractingDocId(null);
-      }
-    }, 3000);
-  }
+  useEffect(() => { refresh(); }, [workspaceId, listingId]);
 
   async function handleExtractDoc(docId: number) {
-    setMsg("Extracting fields with AI… this takes 10–30 seconds. The page will update automatically.");
+    setExtractingDocId(docId);
+    setMsg("Extracting fields with AI… (15–30 sec)");
     try {
-      await api.extractEvidenceFields(docId);
-      startPolling(docId);
+      // Synchronous — returns the fully populated doc when the AI is done.
+      const doc = await api.extractEvidenceFields(docId);
+      // Auto-confirm immediately with the fresh fields (includes claim_types_supported).
+      if (doc.extracted_json && Object.keys(doc.extracted_json).length > 0) {
+        await api.confirmEvidence(docId, doc.extracted_json as Record<string, unknown>);
+        await refresh();
+        setMsg("✓ Fields extracted and document confirmed — it now counts as evidence.");
+      } else {
+        await refresh();
+        setMsg("⚠ Extraction completed but no fields found. Check the document and try again.");
+      }
     } catch (e) {
-      setMsg(String(e));
+      setMsg(`Extraction failed: ${String(e)}`);
+    } finally {
+      setExtractingDocId(null);
     }
   }
 

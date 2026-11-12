@@ -257,7 +257,7 @@ export const api = {
       method: "DELETE",
     }),
   extractEvidenceFields: (docId: number) =>
-    req<{ status: string; doc_id: number; message: string }>(`/evidence/${docId}/extract`, { method: "POST" }),
+    req<EvidenceDocument>(`/evidence/${docId}/extract`, { method: "POST" }),
   getEvidenceDoc: (docId: number) =>
     req<EvidenceDocument>(`/evidence/${docId}`),
   confirmEvidence: (docId: number, fields?: Record<string, unknown>) =>
