@@ -12,3 +12,5 @@ bcrypt>=4.1
 psycopg2-binary>=2.9
 # ASGI multipart support for file uploads under FastAPI.
 python-multipart>=0.0.9
+# PDF text extraction — required for evidence document processing.
+pymupdf>=1.24

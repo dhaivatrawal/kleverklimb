@@ -649,16 +649,25 @@ def _read_file_text(path: str) -> str:
     try:
         if path.lower().endswith(".pdf"):
             try:
-                import pymupdf as fitz  # newer API
+                import pymupdf as fitz  # newer API (pymupdf >= 1.24)
             except ImportError:
-                import fitz  # legacy fitz
+                import fitz  # legacy package name
             doc = fitz.open(path)
-            return "\n".join(page.get_text() for page in doc)
-    except ImportError:
+            text = "\n".join(page.get_text() for page in doc)
+            # If the text starts with binary PDF markers the import silently
+            # failed and we got raw bytes decoded as UTF-8 — discard it.
+            if text.strip().startswith("%PDF"):
+                return ""
+            return text
+    except Exception:
         pass
     try:
         with open(path, "r", encoding="utf-8", errors="replace") as f:
-            return f.read()
+            text = f.read()
+        # Same guard: raw PDF binary decoded as text is useless
+        if text.strip().startswith("%PDF"):
+            return ""
+        return text
     except Exception:
         return ""
 
