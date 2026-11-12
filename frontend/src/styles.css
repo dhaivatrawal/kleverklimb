@@ -1400,3 +1400,16 @@ button:focus-visible { outline: 2px solid rgba(180,74,88,0.55); outline-offset: 
 /* Comparison table: keep the feature column visible while scrolling sideways. */
 .pr-table tbody th, .pr-table thead th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
 .pr-table thead th:first-child { background: var(--surface-2); }
+
+/* ---------- Modal (opt-in warning, etc.) ---------- */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.52); backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.modal-box {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); padding: 28px 28px 24px;
+  max-width: 480px; width: 100%; box-shadow: var(--shadow-lg);
+  animation: srcSlide .2s ease;
+}

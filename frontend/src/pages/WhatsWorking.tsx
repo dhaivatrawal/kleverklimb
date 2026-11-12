@@ -33,11 +33,41 @@ export default function WhatsWorking() {
 
   useEffect(() => { load(); }, [workspace?.id]);
 
-  async function toggleOptIn() {
+  const [showOptInWarning, setShowOptInWarning] = useState(false);
+  const [showOptOutWarning, setShowOptOutWarning] = useState(false);
+
+  async function confirmOptIn() {
     if (!workspace || !data) return;
+    setShowOptInWarning(false);
     setOptInBusy(true);
     try {
-      await api.poolingOptIn(workspace.id, !data.pooling_opt_in);
+      await api.poolingOptIn(workspace.id, true);
+      await load();
+    } finally {
+      setOptInBusy(false);
+    }
+  }
+
+  async function toggleOptIn() {
+    if (!workspace || !data) return;
+
+    if (!data.pooling_opt_in) {
+      // Turning ON — show the commitment warning first
+      setShowOptInWarning(true);
+      return;
+    }
+
+    // Turning OFF — check if insights are locked (meaning they've benefited)
+    if (data.pooled_locked === false) {
+      // Insights are unlocked — show the hard "contact us to undo" warning
+      setShowOptOutWarning(true);
+      return;
+    }
+
+    // Insights still locked (they haven't accessed anything yet) — allow opt-out freely
+    setOptInBusy(true);
+    try {
+      await api.poolingOptIn(workspace.id, false);
       await load();
     } finally {
       setOptInBusy(false);
@@ -274,6 +304,59 @@ export default function WhatsWorking() {
       )}
 
       {!data && !loading && <p className="muted">No data yet.</p>}
+
+      {/* ---- Opt-in commitment warning ---- */}
+      {showOptInWarning && (
+        <div className="modal-overlay" role="dialog" aria-modal="true">
+          <div className="modal-box">
+            <h3 style={{ margin: "0 0 10px" }}>Contribute your data?</h3>
+            <p style={{ fontSize: 14, color: "var(--ink-2)", margin: "0 0 10px" }}>
+              You're about to share your anonymised sales and listing-change data
+              with the KleverKlimb pool. This unlocks category-wide insights —
+              patterns from other opted-in sellers in your category.
+            </p>
+            <p style={{ fontSize: 13, color: "var(--warn)", margin: "0 0 18px" }}>
+              <strong>Important:</strong> once you have accessed category insights,
+              withdrawing your contribution requires contacting us at{" "}
+              <a href="mailto:therawal13@gmail.com">therawal13@gmail.com</a>.
+              Only your own sales figures and listing text are ever shared —
+              never your personal information or business details.
+            </p>
+            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
+              <button className="ghost" onClick={() => setShowOptInWarning(false)}>
+                Cancel
+              </button>
+              <button onClick={confirmOptIn} disabled={optInBusy}>
+                {optInBusy ? "Enabling…" : "Yes, contribute & unlock insights"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ---- Opt-out blocked warning (insights already accessed) ---- */}
+      {showOptOutWarning && (
+        <div className="modal-overlay" role="dialog" aria-modal="true">
+          <div className="modal-box">
+            <h3 style={{ margin: "0 0 10px" }}>Withdrawing contribution</h3>
+            <p style={{ fontSize: 14, color: "var(--ink-2)", margin: "0 0 10px" }}>
+              You have already accessed category insights using contributed data.
+              To keep the pool fair, withdrawing your contribution once you have
+              seen the insights requires a manual request.
+            </p>
+            <p style={{ fontSize: 13, margin: "0 0 18px" }}>
+              Please email us at{" "}
+              <a href="mailto:therawal13@gmail.com" style={{ fontWeight: 600 }}>
+                therawal13@gmail.com
+              </a>{" "}
+              and we will process your withdrawal within 2 working days.
+            </p>
+            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
+              <button onClick={() => setShowOptOutWarning(false)}>OK, got it</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
