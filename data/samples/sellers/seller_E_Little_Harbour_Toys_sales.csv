@@ -1,0 +1,553 @@
+date,marketplace,sku,listing_title,units,revenue_gbp,sessions
+2026-07-01,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,19
+2026-07-01,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-01,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,7
+2026-07-01,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,35
+2026-07-01,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-01,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,11
+2026-07-02,Amazon UK,LH-BOAT-01,Bath Boat Set,5,69.95,74
+2026-07-02,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-02,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,18
+2026-07-02,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,23
+2026-07-02,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-07-02,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,22
+2026-07-03,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,24
+2026-07-03,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-07-03,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,7
+2026-07-03,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,4
+2026-07-03,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-07-03,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,6
+2026-07-04,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,20
+2026-07-04,eBay UK,LH-BOAT-01,Bath Boat Set,2,27.98,
+2026-07-04,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,13
+2026-07-04,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,20
+2026-07-04,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-04,Etsy,LH-PULL-02,Pull Along Dog,2,36.98,23
+2026-07-05,Amazon UK,LH-BOAT-01,Bath Boat Set,4,55.96,51
+2026-07-05,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-05,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,25
+2026-07-05,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,25
+2026-07-05,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-05,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,18
+2026-07-06,Amazon UK,LH-BOAT-01,Bath Boat Set,5,69.95,55
+2026-07-06,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-06,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,7
+2026-07-06,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,8
+2026-07-06,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-07-06,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,4
+2026-07-07,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,51
+2026-07-07,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-07,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,7
+2026-07-07,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,13
+2026-07-07,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-07,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,5
+2026-07-08,Amazon UK,LH-BOAT-01,Bath Boat Set,7,97.93,93
+2026-07-08,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-07-08,Etsy,LH-BOAT-01,Bath Boat Set,4,55.96,52
+2026-07-08,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,13
+2026-07-08,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-08,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,11
+2026-07-09,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,50
+2026-07-09,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-07-09,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,5
+2026-07-09,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,33
+2026-07-09,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-07-09,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,14
+2026-07-10,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,36
+2026-07-10,eBay UK,LH-BOAT-01,Bath Boat Set,3,41.97,
+2026-07-10,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,8
+2026-07-10,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,25
+2026-07-10,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-10,Etsy,LH-PULL-02,Pull Along Dog,2,36.98,27
+2026-07-11,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,45
+2026-07-11,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-11,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,24
+2026-07-11,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,24
+2026-07-11,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-11,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,9
+2026-07-12,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,31
+2026-07-12,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-12,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,16
+2026-07-12,Amazon UK,LH-PULL-02,Pull Along Dog,3,55.47,50
+2026-07-12,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-07-12,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,5
+2026-07-13,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,17
+2026-07-13,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-13,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,20
+2026-07-13,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,11
+2026-07-13,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-13,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,21
+2026-07-14,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,24
+2026-07-14,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-14,Etsy,LH-BOAT-01,Bath Boat Set,3,41.97,48
+2026-07-14,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,38
+2026-07-14,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-07-14,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,21
+2026-07-15,Amazon UK,LH-BOAT-01,Bath Boat Set,0,0.00,12
+2026-07-15,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-15,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,20
+2026-07-15,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,18
+2026-07-15,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-15,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,21
+2026-07-16,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,21
+2026-07-16,eBay UK,LH-BOAT-01,Bath Boat Set,2,27.98,
+2026-07-16,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,18
+2026-07-16,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,10
+2026-07-16,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-16,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,28
+2026-07-17,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,43
+2026-07-17,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-07-17,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,12
+2026-07-17,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,17
+2026-07-17,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-17,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,15
+2026-07-18,Amazon UK,LH-BOAT-01,Bath Boat Set,4,55.96,55
+2026-07-18,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-07-18,Etsy,LH-BOAT-01,Bath Boat Set,3,41.97,42
+2026-07-18,Amazon UK,LH-PULL-02,Pull Along Dog,4,73.96,62
+2026-07-18,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-07-18,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,4
+2026-07-19,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,45
+2026-07-19,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-19,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,17
+2026-07-19,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,23
+2026-07-19,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-19,Etsy,LH-PULL-02,Pull Along Dog,2,36.98,36
+2026-07-20,Amazon UK,LH-BOAT-01,Bath Boat Set,0,0.00,8
+2026-07-20,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-07-20,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,25
+2026-07-20,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,13
+2026-07-20,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-20,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,9
+2026-07-21,Amazon UK,LH-BOAT-01,Bath Boat Set,0,0.00,10
+2026-07-21,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-07-21,Etsy,LH-BOAT-01,Bath Boat Set,2,27.98,24
+2026-07-21,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,25
+2026-07-21,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-07-21,Etsy,LH-PULL-02,Pull Along Dog,2,36.98,40
+2026-07-22,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,22
+2026-07-22,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-22,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,15
+2026-07-22,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,13
+2026-07-22,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-22,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,22
+2026-07-23,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,30
+2026-07-23,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-23,Etsy,LH-BOAT-01,Bath Boat Set,2,27.98,34
+2026-07-23,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,26
+2026-07-23,eBay UK,LH-PULL-02,Pull Along Dog,2,36.98,
+2026-07-23,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,9
+2026-07-24,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,41
+2026-07-24,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-24,Etsy,LH-BOAT-01,Bath Boat Set,2,27.98,22
+2026-07-24,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,22
+2026-07-24,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-24,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,8
+2026-07-25,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,26
+2026-07-25,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-25,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,25
+2026-07-25,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,14
+2026-07-25,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-25,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,11
+2026-07-26,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,44
+2026-07-26,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-26,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,25
+2026-07-26,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,24
+2026-07-26,eBay UK,LH-PULL-02,Pull Along Dog,2,36.98,
+2026-07-26,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,11
+2026-07-27,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,23
+2026-07-27,eBay UK,LH-BOAT-01,Bath Boat Set,2,27.98,
+2026-07-27,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,13
+2026-07-27,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,31
+2026-07-27,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-07-27,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,15
+2026-07-28,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,20
+2026-07-28,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-28,Etsy,LH-BOAT-01,Bath Boat Set,3,41.97,50
+2026-07-28,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,35
+2026-07-28,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-28,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,9
+2026-07-29,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,35
+2026-07-29,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-07-29,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,5
+2026-07-29,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,11
+2026-07-29,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-29,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,11
+2026-07-30,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,27
+2026-07-30,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-07-30,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,8
+2026-07-30,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,27
+2026-07-30,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-30,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,8
+2026-07-31,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,45
+2026-07-31,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-07-31,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,7
+2026-07-31,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,24
+2026-07-31,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-07-31,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,16
+2026-08-01,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,35
+2026-08-01,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-08-01,Etsy,LH-BOAT-01,Bath Boat Set,2,27.98,32
+2026-08-01,Amazon UK,LH-PULL-02,Pull Along Dog,4,73.96,53
+2026-08-01,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-08-01,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,5
+2026-08-02,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,35
+2026-08-02,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-08-02,Etsy,LH-BOAT-01,Bath Boat Set,2,27.98,29
+2026-08-02,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,14
+2026-08-02,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-02,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,12
+2026-08-03,Amazon UK,LH-BOAT-01,Bath Boat Set,4,55.96,50
+2026-08-03,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-08-03,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,3
+2026-08-03,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,18
+2026-08-03,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-03,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,4
+2026-08-04,Amazon UK,LH-BOAT-01,Bath Boat Set,0,0.00,4
+2026-08-04,eBay UK,LH-BOAT-01,Bath Boat Set,2,27.98,
+2026-08-04,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,17
+2026-08-04,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,11
+2026-08-04,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-04,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,10
+2026-08-05,Amazon UK,LH-BOAT-01,Bath Boat Set,0,0.00,13
+2026-08-05,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-08-05,Etsy,LH-BOAT-01,Bath Boat Set,2,27.98,37
+2026-08-05,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,21
+2026-08-05,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-05,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,26
+2026-08-06,Amazon UK,LH-BOAT-01,Bath Boat Set,0,0.00,8
+2026-08-06,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-08-06,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,25
+2026-08-06,Amazon UK,LH-PULL-02,Pull Along Dog,3,55.47,49
+2026-08-06,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-06,Etsy,LH-PULL-02,Pull Along Dog,2,36.98,24
+2026-08-07,Amazon UK,LH-BOAT-01,Bath Boat Set,0,0.00,5
+2026-08-07,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-08-07,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,19
+2026-08-07,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,34
+2026-08-07,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-07,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,5
+2026-08-08,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,19
+2026-08-08,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-08-08,Etsy,LH-BOAT-01,Bath Boat Set,2,27.98,24
+2026-08-08,Amazon UK,LH-PULL-02,Pull Along Dog,4,73.96,52
+2026-08-08,eBay UK,LH-PULL-02,Pull Along Dog,2,36.98,
+2026-08-08,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,4
+2026-08-09,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,35
+2026-08-09,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-08-09,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,11
+2026-08-09,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,9
+2026-08-09,eBay UK,LH-PULL-02,Pull Along Dog,2,36.98,
+2026-08-09,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,8
+2026-08-10,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,15
+2026-08-10,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-08-10,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,3
+2026-08-10,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,32
+2026-08-10,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-10,Etsy,LH-PULL-02,Pull Along Dog,2,36.98,33
+2026-08-11,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,26
+2026-08-11,eBay UK,LH-BOAT-01,Bath Boat Set,3,41.97,
+2026-08-11,Etsy,LH-BOAT-01,Bath Boat Set,2,27.98,27
+2026-08-11,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,30
+2026-08-11,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-11,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,6
+2026-08-12,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,24
+2026-08-12,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-08-12,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,25
+2026-08-12,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,36
+2026-08-12,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-08-12,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,5
+2026-08-13,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,24
+2026-08-13,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-08-13,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,15
+2026-08-13,Amazon UK,LH-PULL-02,Pull Along Dog,3,55.47,40
+2026-08-13,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-13,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,5
+2026-08-14,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,28
+2026-08-14,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-08-14,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,21
+2026-08-14,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,11
+2026-08-14,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-08-14,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,15
+2026-08-15,Amazon UK,LH-BOAT-01,Bath Boat Set,4,55.96,66
+2026-08-15,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-08-15,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,13
+2026-08-15,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,16
+2026-08-15,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-15,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,4
+2026-08-16,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,16
+2026-08-16,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-08-16,Etsy,LH-BOAT-01,Bath Boat Set,3,41.97,44
+2026-08-16,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,19
+2026-08-16,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-16,Etsy,LH-PULL-02,Pull Along Dog,2,36.98,33
+2026-08-17,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,22
+2026-08-17,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-08-17,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,7
+2026-08-17,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,31
+2026-08-17,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-17,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,27
+2026-08-18,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,25
+2026-08-18,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-08-18,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,10
+2026-08-18,Amazon UK,LH-PULL-02,Pull Along Dog,3,55.47,35
+2026-08-18,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-08-18,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,9
+2026-08-19,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,36
+2026-08-19,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-08-19,Etsy,LH-BOAT-01,Bath Boat Set,4,55.96,63
+2026-08-19,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,10
+2026-08-19,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-08-19,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,13
+2026-08-20,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,42
+2026-08-20,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-08-20,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,7
+2026-08-20,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,23
+2026-08-20,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-20,Etsy,LH-PULL-02,Pull Along Dog,2,36.98,31
+2026-08-21,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,26
+2026-08-21,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-08-21,Etsy,LH-BOAT-01,Bath Boat Set,3,41.97,42
+2026-08-21,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,14
+2026-08-21,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-08-21,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,5
+2026-08-22,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,31
+2026-08-22,eBay UK,LH-BOAT-01,Bath Boat Set,3,41.97,
+2026-08-22,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,26
+2026-08-22,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,28
+2026-08-22,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-08-22,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,11
+2026-08-23,Amazon UK,LH-BOAT-01,Bath Boat Set,7,97.93,103
+2026-08-23,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-08-23,Etsy,LH-BOAT-01,Bath Boat Set,3,41.97,34
+2026-08-23,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,9
+2026-08-23,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-08-23,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,4
+2026-08-24,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,25
+2026-08-24,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-08-24,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,26
+2026-08-24,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,25
+2026-08-24,eBay UK,LH-PULL-02,Pull Along Dog,2,36.98,
+2026-08-24,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,4
+2026-08-25,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,30
+2026-08-25,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-08-25,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,6
+2026-08-25,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,40
+2026-08-25,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-25,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,3
+2026-08-26,Amazon UK,LH-BOAT-01,Bath Boat Set,4,55.96,63
+2026-08-26,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-08-26,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,13
+2026-08-26,Amazon UK,LH-PULL-02,Pull Along Dog,3,55.47,36
+2026-08-26,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-08-26,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,17
+2026-08-27,Amazon UK,LH-BOAT-01,Bath Boat Set,0,0.00,4
+2026-08-27,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-08-27,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,24
+2026-08-27,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,5
+2026-08-27,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-08-27,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,5
+2026-08-28,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,20
+2026-08-28,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-08-28,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,10
+2026-08-28,Amazon UK,LH-PULL-02,Pull Along Dog,3,55.47,47
+2026-08-28,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-28,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,10
+2026-08-29,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,28
+2026-08-29,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-08-29,Etsy,LH-BOAT-01,Bath Boat Set,2,27.98,26
+2026-08-29,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,11
+2026-08-29,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-29,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,13
+2026-08-30,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,51
+2026-08-30,eBay UK,LH-BOAT-01,Bath Boat Set,2,27.98,
+2026-08-30,Etsy,LH-BOAT-01,Bath Boat Set,3,41.97,46
+2026-08-30,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,27
+2026-08-30,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-08-30,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,10
+2026-08-31,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,25
+2026-08-31,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-08-31,Etsy,LH-BOAT-01,Bath Boat Set,3,41.97,38
+2026-08-31,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,13
+2026-08-31,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-08-31,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,14
+2026-09-01,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,42
+2026-09-01,eBay UK,LH-BOAT-01,Bath Boat Set,2,27.98,
+2026-09-01,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,9
+2026-09-01,Amazon UK,LH-PULL-02,Pull Along Dog,3,55.47,35
+2026-09-01,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-09-01,Etsy,LH-PULL-02,Pull Along Dog,2,36.98,32
+2026-09-02,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,28
+2026-09-02,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-09-02,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,3
+2026-09-02,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,15
+2026-09-02,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-02,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,14
+2026-09-03,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,51
+2026-09-03,eBay UK,LH-BOAT-01,Bath Boat Set,4,55.96,
+2026-09-03,Etsy,LH-BOAT-01,Bath Boat Set,2,27.98,26
+2026-09-03,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,7
+2026-09-03,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-03,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,19
+2026-09-04,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,55
+2026-09-04,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-09-04,Etsy,LH-BOAT-01,Bath Boat Set,3,41.97,48
+2026-09-04,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,18
+2026-09-04,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-09-04,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,20
+2026-09-05,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,24
+2026-09-05,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-09-05,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,21
+2026-09-05,Amazon UK,LH-PULL-02,Pull Along Dog,3,55.47,35
+2026-09-05,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-05,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,20
+2026-09-06,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,49
+2026-09-06,eBay UK,LH-BOAT-01,Bath Boat Set,2,27.98,
+2026-09-06,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,13
+2026-09-06,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,30
+2026-09-06,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-09-06,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,15
+2026-09-07,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,49
+2026-09-07,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-09-07,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,22
+2026-09-07,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,7
+2026-09-07,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-07,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,8
+2026-09-08,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,13
+2026-09-08,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-09-08,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,13
+2026-09-08,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,26
+2026-09-08,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-09-08,Etsy,LH-PULL-02,Pull Along Dog,3,55.47,47
+2026-09-09,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,26
+2026-09-09,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-09-09,Etsy,LH-BOAT-01,Bath Boat Set,2,27.98,24
+2026-09-09,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,7
+2026-09-09,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-09,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,12
+2026-09-10,Amazon UK,LH-BOAT-01,Bath Boat Set,4,55.96,46
+2026-09-10,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-09-10,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,24
+2026-09-10,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,25
+2026-09-10,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-09-10,Etsy,LH-PULL-02,Pull Along Dog,2,36.98,35
+2026-09-11,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,21
+2026-09-11,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-09-11,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,17
+2026-09-11,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,18
+2026-09-11,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-11,Etsy,LH-PULL-02,Pull Along Dog,2,36.98,32
+2026-09-12,Amazon UK,LH-BOAT-01,Bath Boat Set,4,55.96,60
+2026-09-12,eBay UK,LH-BOAT-01,Bath Boat Set,2,27.98,
+2026-09-12,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,12
+2026-09-12,Amazon UK,LH-PULL-02,Pull Along Dog,3,55.47,37
+2026-09-12,eBay UK,LH-PULL-02,Pull Along Dog,2,36.98,
+2026-09-12,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,15
+2026-09-13,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,15
+2026-09-13,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-09-13,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,15
+2026-09-13,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,31
+2026-09-13,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-09-13,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,21
+2026-09-14,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,27
+2026-09-14,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-09-14,Etsy,LH-BOAT-01,Bath Boat Set,3,41.97,43
+2026-09-14,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,6
+2026-09-14,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-14,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,14
+2026-09-15,Amazon UK,LH-BOAT-01,Bath Boat Set,4,55.96,56
+2026-09-15,eBay UK,LH-BOAT-01,Bath Boat Set,2,27.98,
+2026-09-15,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,12
+2026-09-15,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,34
+2026-09-15,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-09-15,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,10
+2026-09-16,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,43
+2026-09-16,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-09-16,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,28
+2026-09-16,Amazon UK,LH-PULL-02,Pull Along Dog,3,55.47,34
+2026-09-16,eBay UK,LH-PULL-02,Pull Along Dog,2,36.98,
+2026-09-16,Etsy,LH-PULL-02,Pull Along Dog,2,36.98,27
+2026-09-17,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,19
+2026-09-17,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-09-17,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,17
+2026-09-17,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,13
+2026-09-17,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-17,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,5
+2026-09-18,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,37
+2026-09-18,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-09-18,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,25
+2026-09-18,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,13
+2026-09-18,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-09-18,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,4
+2026-09-19,Amazon UK,LH-BOAT-01,Bath Boat Set,3,41.97,38
+2026-09-19,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-09-19,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,5
+2026-09-19,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,13
+2026-09-19,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-19,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,12
+2026-09-20,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,26
+2026-09-20,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-09-20,Etsy,LH-BOAT-01,Bath Boat Set,2,27.98,35
+2026-09-20,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,21
+2026-09-20,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-20,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,13
+2026-09-21,Amazon UK,LH-BOAT-01,Bath Boat Set,4,55.96,55
+2026-09-21,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-09-21,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,19
+2026-09-21,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,38
+2026-09-21,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-21,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,15
+2026-09-22,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,26
+2026-09-22,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-09-22,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,7
+2026-09-22,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,15
+2026-09-22,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-22,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,13
+2026-09-23,Amazon UK,LH-BOAT-01,Bath Boat Set,0,0.00,11
+2026-09-23,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-09-23,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,24
+2026-09-23,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,25
+2026-09-23,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-23,Etsy,LH-PULL-02,Pull Along Dog,2,36.98,34
+2026-09-24,Amazon UK,LH-BOAT-01,Bath Boat Set,2,27.98,32
+2026-09-24,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-09-24,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,14
+2026-09-24,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,12
+2026-09-24,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-24,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,9
+2026-09-25,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,25
+2026-09-25,eBay UK,LH-BOAT-01,Bath Boat Set,3,41.97,
+2026-09-25,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,22
+2026-09-25,Amazon UK,LH-PULL-02,Pull Along Dog,0,0.00,12
+2026-09-25,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-25,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,3
+2026-09-26,Amazon UK,LH-BOAT-01,Bath Boat Set,0,0.00,12
+2026-09-26,eBay UK,LH-BOAT-01,Bath Boat Set,4,55.96,
+2026-09-26,Etsy,LH-BOAT-01,Bath Boat Set,1,13.99,21
+2026-09-26,Amazon UK,LH-PULL-02,Pull Along Dog,4,73.96,53
+2026-09-26,eBay UK,LH-PULL-02,Pull Along Dog,2,36.98,
+2026-09-26,Etsy,LH-PULL-02,Pull Along Dog,2,36.98,41
+2026-09-27,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,23
+2026-09-27,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-09-27,Etsy,LH-BOAT-01,Bath Boat Set,2,27.98,37
+2026-09-27,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,19
+2026-09-27,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-09-27,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,4
+2026-09-28,Amazon UK,LH-BOAT-01,Bath Boat Set,1,13.99,13
+2026-09-28,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-09-28,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,4
+2026-09-28,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,26
+2026-09-28,eBay UK,LH-PULL-02,Pull Along Dog,0,0.00,
+2026-09-28,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,13
+2026-09-29,Amazon UK,LH-BOAT-01,Bath Boat Set,5,69.95,61
+2026-09-29,eBay UK,LH-BOAT-01,Bath Boat Set,0,0.00,
+2026-09-29,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,9
+2026-09-29,Amazon UK,LH-PULL-02,Pull Along Dog,1,18.49,23
+2026-09-29,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-09-29,Etsy,LH-PULL-02,Pull Along Dog,1,18.49,24
+2026-09-30,Amazon UK,LH-BOAT-01,Bath Boat Set,5,69.95,61
+2026-09-30,eBay UK,LH-BOAT-01,Bath Boat Set,1,13.99,
+2026-09-30,Etsy,LH-BOAT-01,Bath Boat Set,0,0.00,9
+2026-09-30,Amazon UK,LH-PULL-02,Pull Along Dog,2,36.98,31
+2026-09-30,eBay UK,LH-PULL-02,Pull Along Dog,1,18.49,
+2026-09-30,Etsy,LH-PULL-02,Pull Along Dog,0,0.00,4

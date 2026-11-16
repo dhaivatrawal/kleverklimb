@@ -1,0 +1,553 @@
+date,marketplace,sku,listing_title,units,revenue_gbp,sessions
+2026-07-01,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,30
+2026-07-01,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-07-01,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,18
+2026-07-01,Amazon UK,BK-ABA-02,Bead Abacus,4,63.96,50
+2026-07-01,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-07-01,Etsy,BK-ABA-02,Bead Abacus,0,0.00,12
+2026-07-02,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,17
+2026-07-02,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-07-02,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,3
+2026-07-02,Amazon UK,BK-ABA-02,Bead Abacus,3,47.97,30
+2026-07-02,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-02,Etsy,BK-ABA-02,Bead Abacus,1,15.99,16
+2026-07-03,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,15
+2026-07-03,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-07-03,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,27
+2026-07-03,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,15
+2026-07-03,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-03,Etsy,BK-ABA-02,Bead Abacus,1,15.99,26
+2026-07-04,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,47
+2026-07-04,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-07-04,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,32
+2026-07-04,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,18
+2026-07-04,eBay UK,BK-ABA-02,Bead Abacus,2,31.98,
+2026-07-04,Etsy,BK-ABA-02,Bead Abacus,1,15.99,21
+2026-07-05,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,34
+2026-07-05,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-07-05,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,22
+2026-07-05,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,33
+2026-07-05,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-05,Etsy,BK-ABA-02,Bead Abacus,0,0.00,10
+2026-07-06,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,25
+2026-07-06,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-07-06,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,14
+2026-07-06,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,17
+2026-07-06,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-07-06,Etsy,BK-ABA-02,Bead Abacus,0,0.00,5
+2026-07-07,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,28
+2026-07-07,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-07-07,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,24
+2026-07-07,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,19
+2026-07-07,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-07-07,Etsy,BK-ABA-02,Bead Abacus,1,15.99,19
+2026-07-08,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,31
+2026-07-08,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-07-08,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,12
+2026-07-08,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,30
+2026-07-08,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-07-08,Etsy,BK-ABA-02,Bead Abacus,0,0.00,7
+2026-07-09,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,24
+2026-07-09,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-07-09,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,7
+2026-07-09,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,17
+2026-07-09,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-07-09,Etsy,BK-ABA-02,Bead Abacus,0,0.00,4
+2026-07-10,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,5,64.95,66
+2026-07-10,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-07-10,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,16
+2026-07-10,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,13
+2026-07-10,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-07-10,Etsy,BK-ABA-02,Bead Abacus,0,0.00,6
+2026-07-11,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,41
+2026-07-11,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-07-11,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,35
+2026-07-11,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,14
+2026-07-11,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-07-11,Etsy,BK-ABA-02,Bead Abacus,1,15.99,12
+2026-07-12,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,4,51.96,66
+2026-07-12,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-07-12,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,22
+2026-07-12,Amazon UK,BK-ABA-02,Bead Abacus,4,63.96,52
+2026-07-12,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-12,Etsy,BK-ABA-02,Bead Abacus,0,0.00,8
+2026-07-13,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,38
+2026-07-13,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-07-13,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,15
+2026-07-13,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,34
+2026-07-13,eBay UK,BK-ABA-02,Bead Abacus,2,31.98,
+2026-07-13,Etsy,BK-ABA-02,Bead Abacus,0,0.00,10
+2026-07-14,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,40
+2026-07-14,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-07-14,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,12
+2026-07-14,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,30
+2026-07-14,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-07-14,Etsy,BK-ABA-02,Bead Abacus,0,0.00,3
+2026-07-15,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,36
+2026-07-15,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-07-15,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,25
+2026-07-15,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,3
+2026-07-15,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-07-15,Etsy,BK-ABA-02,Bead Abacus,1,15.99,15
+2026-07-16,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,26
+2026-07-16,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-07-16,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,7
+2026-07-16,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,5
+2026-07-16,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-07-16,Etsy,BK-ABA-02,Bead Abacus,0,0.00,13
+2026-07-17,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,18
+2026-07-17,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-07-17,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,42
+2026-07-17,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,14
+2026-07-17,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-17,Etsy,BK-ABA-02,Bead Abacus,1,15.99,24
+2026-07-18,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,22
+2026-07-18,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-07-18,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,23
+2026-07-18,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,25
+2026-07-18,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-07-18,Etsy,BK-ABA-02,Bead Abacus,0,0.00,11
+2026-07-19,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,27
+2026-07-19,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-07-19,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,3
+2026-07-19,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,17
+2026-07-19,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-19,Etsy,BK-ABA-02,Bead Abacus,2,31.98,32
+2026-07-20,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,7
+2026-07-20,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-07-20,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,8
+2026-07-20,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,5
+2026-07-20,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-20,Etsy,BK-ABA-02,Bead Abacus,2,31.98,31
+2026-07-21,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,27
+2026-07-21,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-07-21,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,12
+2026-07-21,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,31
+2026-07-21,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-21,Etsy,BK-ABA-02,Bead Abacus,1,15.99,25
+2026-07-22,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,4,51.96,46
+2026-07-22,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-07-22,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,21
+2026-07-22,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,19
+2026-07-22,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-07-22,Etsy,BK-ABA-02,Bead Abacus,0,0.00,11
+2026-07-23,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,24
+2026-07-23,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-07-23,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,25
+2026-07-23,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,18
+2026-07-23,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-23,Etsy,BK-ABA-02,Bead Abacus,0,0.00,3
+2026-07-24,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,13
+2026-07-24,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-07-24,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,3
+2026-07-24,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,18
+2026-07-24,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-24,Etsy,BK-ABA-02,Bead Abacus,1,15.99,25
+2026-07-25,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,28
+2026-07-25,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-07-25,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,15
+2026-07-25,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,27
+2026-07-25,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-25,Etsy,BK-ABA-02,Bead Abacus,0,0.00,7
+2026-07-26,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,29
+2026-07-26,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-07-26,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,27
+2026-07-26,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,14
+2026-07-26,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-26,Etsy,BK-ABA-02,Bead Abacus,1,15.99,16
+2026-07-27,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,24
+2026-07-27,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-07-27,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,17
+2026-07-27,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,41
+2026-07-27,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-27,Etsy,BK-ABA-02,Bead Abacus,1,15.99,22
+2026-07-28,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,19
+2026-07-28,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-07-28,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,32
+2026-07-28,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,32
+2026-07-28,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-28,Etsy,BK-ABA-02,Bead Abacus,0,0.00,4
+2026-07-29,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,30
+2026-07-29,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-07-29,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,20
+2026-07-29,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,28
+2026-07-29,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-29,Etsy,BK-ABA-02,Bead Abacus,0,0.00,13
+2026-07-30,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,21
+2026-07-30,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-07-30,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,21
+2026-07-30,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,18
+2026-07-30,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-30,Etsy,BK-ABA-02,Bead Abacus,0,0.00,7
+2026-07-31,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,42
+2026-07-31,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-07-31,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,13
+2026-07-31,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,4
+2026-07-31,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-07-31,Etsy,BK-ABA-02,Bead Abacus,0,0.00,11
+2026-08-01,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,4,51.96,62
+2026-08-01,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-08-01,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,18
+2026-08-01,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,27
+2026-08-01,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-01,Etsy,BK-ABA-02,Bead Abacus,0,0.00,4
+2026-08-02,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,22
+2026-08-02,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-02,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,10
+2026-08-02,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,20
+2026-08-02,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-08-02,Etsy,BK-ABA-02,Bead Abacus,1,15.99,20
+2026-08-03,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,35
+2026-08-03,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-03,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,13
+2026-08-03,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,6
+2026-08-03,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-03,Etsy,BK-ABA-02,Bead Abacus,0,0.00,13
+2026-08-04,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,42
+2026-08-04,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-04,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,11
+2026-08-04,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,28
+2026-08-04,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-04,Etsy,BK-ABA-02,Bead Abacus,0,0.00,12
+2026-08-05,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,46
+2026-08-05,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-05,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,19
+2026-08-05,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,26
+2026-08-05,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-05,Etsy,BK-ABA-02,Bead Abacus,0,0.00,12
+2026-08-06,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,34
+2026-08-06,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-06,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,10
+2026-08-06,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,8
+2026-08-06,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-06,Etsy,BK-ABA-02,Bead Abacus,0,0.00,14
+2026-08-07,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,23
+2026-08-07,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-07,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,28
+2026-08-07,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,11
+2026-08-07,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-08-07,Etsy,BK-ABA-02,Bead Abacus,1,15.99,16
+2026-08-08,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,4,51.96,46
+2026-08-08,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-08-08,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,18
+2026-08-08,Amazon UK,BK-ABA-02,Bead Abacus,4,63.96,53
+2026-08-08,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-08-08,Etsy,BK-ABA-02,Bead Abacus,1,15.99,25
+2026-08-09,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,39
+2026-08-09,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-09,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,18
+2026-08-09,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,32
+2026-08-09,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-08-09,Etsy,BK-ABA-02,Bead Abacus,0,0.00,7
+2026-08-10,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,6,77.94,79
+2026-08-10,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-08-10,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,46
+2026-08-10,Amazon UK,BK-ABA-02,Bead Abacus,3,47.97,49
+2026-08-10,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-10,Etsy,BK-ABA-02,Bead Abacus,1,15.99,21
+2026-08-11,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,44
+2026-08-11,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-08-11,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,16
+2026-08-11,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,24
+2026-08-11,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-08-11,Etsy,BK-ABA-02,Bead Abacus,0,0.00,9
+2026-08-12,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,4,51.96,42
+2026-08-12,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-08-12,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,3
+2026-08-12,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,23
+2026-08-12,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-08-12,Etsy,BK-ABA-02,Bead Abacus,1,15.99,15
+2026-08-13,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,13
+2026-08-13,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-08-13,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,16
+2026-08-13,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,28
+2026-08-13,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-13,Etsy,BK-ABA-02,Bead Abacus,0,0.00,12
+2026-08-14,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,5,64.95,62
+2026-08-14,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-08-14,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,28
+2026-08-14,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,22
+2026-08-14,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-08-14,Etsy,BK-ABA-02,Bead Abacus,0,0.00,15
+2026-08-15,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,11
+2026-08-15,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-15,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,9
+2026-08-15,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,25
+2026-08-15,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-15,Etsy,BK-ABA-02,Bead Abacus,0,0.00,13
+2026-08-16,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,38
+2026-08-16,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-08-16,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,22
+2026-08-16,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,16
+2026-08-16,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-16,Etsy,BK-ABA-02,Bead Abacus,2,31.98,36
+2026-08-17,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,28
+2026-08-17,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-08-17,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,3
+2026-08-17,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,21
+2026-08-17,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-08-17,Etsy,BK-ABA-02,Bead Abacus,0,0.00,5
+2026-08-18,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,39
+2026-08-18,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-08-18,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,14
+2026-08-18,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,31
+2026-08-18,eBay UK,BK-ABA-02,Bead Abacus,2,31.98,
+2026-08-18,Etsy,BK-ABA-02,Bead Abacus,0,0.00,15
+2026-08-19,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,5,64.95,59
+2026-08-19,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-19,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,26
+2026-08-19,Amazon UK,BK-ABA-02,Bead Abacus,3,47.97,40
+2026-08-19,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-19,Etsy,BK-ABA-02,Bead Abacus,1,15.99,24
+2026-08-20,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,53
+2026-08-20,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-08-20,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,14
+2026-08-20,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,31
+2026-08-20,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-20,Etsy,BK-ABA-02,Bead Abacus,0,0.00,6
+2026-08-21,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,42
+2026-08-21,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-21,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,35
+2026-08-21,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,20
+2026-08-21,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-08-21,Etsy,BK-ABA-02,Bead Abacus,0,0.00,6
+2026-08-22,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,4,51.96,70
+2026-08-22,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-22,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,13
+2026-08-22,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,33
+2026-08-22,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-22,Etsy,BK-ABA-02,Bead Abacus,0,0.00,11
+2026-08-23,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,5,64.95,68
+2026-08-23,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-23,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,17
+2026-08-23,Amazon UK,BK-ABA-02,Bead Abacus,5,79.95,70
+2026-08-23,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-23,Etsy,BK-ABA-02,Bead Abacus,0,0.00,13
+2026-08-24,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,33
+2026-08-24,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,
+2026-08-24,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,24
+2026-08-24,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,23
+2026-08-24,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-24,Etsy,BK-ABA-02,Bead Abacus,0,0.00,7
+2026-08-25,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,5,64.95,77
+2026-08-25,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-25,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,26
+2026-08-25,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,16
+2026-08-25,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-08-25,Etsy,BK-ABA-02,Bead Abacus,0,0.00,7
+2026-08-26,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,5
+2026-08-26,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-08-26,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,4
+2026-08-26,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,24
+2026-08-26,eBay UK,BK-ABA-02,Bead Abacus,2,31.98,
+2026-08-26,Etsy,BK-ABA-02,Bead Abacus,0,0.00,15
+2026-08-27,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,27
+2026-08-27,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-27,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,35
+2026-08-27,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,38
+2026-08-27,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-27,Etsy,BK-ABA-02,Bead Abacus,0,0.00,3
+2026-08-28,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,29
+2026-08-28,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-28,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,5
+2026-08-28,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,27
+2026-08-28,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-08-28,Etsy,BK-ABA-02,Bead Abacus,0,0.00,13
+2026-08-29,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,31
+2026-08-29,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,4,51.96,
+2026-08-29,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,22
+2026-08-29,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,32
+2026-08-29,eBay UK,BK-ABA-02,Bead Abacus,3,47.97,
+2026-08-29,Etsy,BK-ABA-02,Bead Abacus,0,0.00,3
+2026-08-30,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,7,90.93,108
+2026-08-30,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-30,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,31
+2026-08-30,Amazon UK,BK-ABA-02,Bead Abacus,3,47.97,45
+2026-08-30,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-08-30,Etsy,BK-ABA-02,Bead Abacus,1,15.99,24
+2026-08-31,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,4,51.96,52
+2026-08-31,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-08-31,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,6
+2026-08-31,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,28
+2026-08-31,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-08-31,Etsy,BK-ABA-02,Bead Abacus,0,0.00,15
+2026-09-01,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,46
+2026-09-01,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-09-01,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,3
+2026-09-01,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,28
+2026-09-01,eBay UK,BK-ABA-02,Bead Abacus,2,31.98,
+2026-09-01,Etsy,BK-ABA-02,Bead Abacus,0,0.00,12
+2026-09-02,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,15
+2026-09-02,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-09-02,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,11
+2026-09-02,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,9
+2026-09-02,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-02,Etsy,BK-ABA-02,Bead Abacus,0,0.00,4
+2026-09-03,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,22
+2026-09-03,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-09-03,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,6
+2026-09-03,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,14
+2026-09-03,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-03,Etsy,BK-ABA-02,Bead Abacus,0,0.00,7
+2026-09-04,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,44
+2026-09-04,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-09-04,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,28
+2026-09-04,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,16
+2026-09-04,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-04,Etsy,BK-ABA-02,Bead Abacus,0,0.00,12
+2026-09-05,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,4,51.96,44
+2026-09-05,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-09-05,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,20
+2026-09-05,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,24
+2026-09-05,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-09-05,Etsy,BK-ABA-02,Bead Abacus,0,0.00,13
+2026-09-06,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,6,77.94,82
+2026-09-06,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-09-06,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,9
+2026-09-06,Amazon UK,BK-ABA-02,Bead Abacus,3,47.97,39
+2026-09-06,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-06,Etsy,BK-ABA-02,Bead Abacus,0,0.00,9
+2026-09-07,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,26
+2026-09-07,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-09-07,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,14
+2026-09-07,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,17
+2026-09-07,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-07,Etsy,BK-ABA-02,Bead Abacus,0,0.00,10
+2026-09-08,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,8
+2026-09-08,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-09-08,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,5
+2026-09-08,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,24
+2026-09-08,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-08,Etsy,BK-ABA-02,Bead Abacus,0,0.00,6
+2026-09-09,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,45
+2026-09-09,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-09-09,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,5,64.95,76
+2026-09-09,Amazon UK,BK-ABA-02,Bead Abacus,3,47.97,47
+2026-09-09,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-09,Etsy,BK-ABA-02,Bead Abacus,0,0.00,5
+2026-09-10,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,38
+2026-09-10,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-09-10,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,4
+2026-09-10,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,9
+2026-09-10,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-09-10,Etsy,BK-ABA-02,Bead Abacus,0,0.00,7
+2026-09-11,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,23
+2026-09-11,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-09-11,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,4
+2026-09-11,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,3
+2026-09-11,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-11,Etsy,BK-ABA-02,Bead Abacus,1,15.99,15
+2026-09-12,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,39
+2026-09-12,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-09-12,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,23
+2026-09-12,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,22
+2026-09-12,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-12,Etsy,BK-ABA-02,Bead Abacus,0,0.00,9
+2026-09-13,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,40
+2026-09-13,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-09-13,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,35
+2026-09-13,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,15
+2026-09-13,eBay UK,BK-ABA-02,Bead Abacus,2,31.98,
+2026-09-13,Etsy,BK-ABA-02,Bead Abacus,1,15.99,25
+2026-09-14,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,37
+2026-09-14,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-09-14,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,49
+2026-09-14,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,17
+2026-09-14,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-14,Etsy,BK-ABA-02,Bead Abacus,0,0.00,15
+2026-09-15,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,16
+2026-09-15,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-09-15,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,32
+2026-09-15,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,37
+2026-09-15,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-15,Etsy,BK-ABA-02,Bead Abacus,2,31.98,41
+2026-09-16,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,7
+2026-09-16,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-09-16,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,23
+2026-09-16,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,19
+2026-09-16,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-09-16,Etsy,BK-ABA-02,Bead Abacus,0,0.00,3
+2026-09-17,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,27
+2026-09-17,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-09-17,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,23
+2026-09-17,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,26
+2026-09-17,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-17,Etsy,BK-ABA-02,Bead Abacus,2,31.98,24
+2026-09-18,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,21
+2026-09-18,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-09-18,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,29
+2026-09-18,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,10
+2026-09-18,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-09-18,Etsy,BK-ABA-02,Bead Abacus,0,0.00,4
+2026-09-19,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,6,77.94,74
+2026-09-19,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-09-19,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,18
+2026-09-19,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,26
+2026-09-19,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-19,Etsy,BK-ABA-02,Bead Abacus,1,15.99,24
+2026-09-20,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,4,51.96,54
+2026-09-20,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,
+2026-09-20,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,20
+2026-09-20,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,30
+2026-09-20,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-20,Etsy,BK-ABA-02,Bead Abacus,0,0.00,7
+2026-09-21,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,33
+2026-09-21,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-09-21,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,13
+2026-09-21,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,7
+2026-09-21,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-21,Etsy,BK-ABA-02,Bead Abacus,2,31.98,25
+2026-09-22,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,42
+2026-09-22,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-09-22,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,18
+2026-09-22,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,36
+2026-09-22,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-22,Etsy,BK-ABA-02,Bead Abacus,0,0.00,5
+2026-09-23,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,15
+2026-09-23,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-09-23,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,9
+2026-09-23,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,14
+2026-09-23,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-23,Etsy,BK-ABA-02,Bead Abacus,1,15.99,24
+2026-09-24,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,22
+2026-09-24,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,
+2026-09-24,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,21
+2026-09-24,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,23
+2026-09-24,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-24,Etsy,BK-ABA-02,Bead Abacus,0,0.00,7
+2026-09-25,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,4,51.96,62
+2026-09-25,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-09-25,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,15
+2026-09-25,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,33
+2026-09-25,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-25,Etsy,BK-ABA-02,Bead Abacus,0,0.00,13
+2026-09-26,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,37
+2026-09-26,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-09-26,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,28
+2026-09-26,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,16
+2026-09-26,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-09-26,Etsy,BK-ABA-02,Bead Abacus,0,0.00,6
+2026-09-27,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,28
+2026-09-27,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-09-27,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,31
+2026-09-27,Amazon UK,BK-ABA-02,Bead Abacus,0,0.00,11
+2026-09-27,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-09-27,Etsy,BK-ABA-02,Bead Abacus,1,15.99,12
+2026-09-28,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,3
+2026-09-28,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-09-28,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,12
+2026-09-28,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,31
+2026-09-28,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-09-28,Etsy,BK-ABA-02,Bead Abacus,1,15.99,15
+2026-09-29,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,27
+2026-09-29,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,2,25.98,
+2026-09-29,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,13
+2026-09-29,Amazon UK,BK-ABA-02,Bead Abacus,1,15.99,21
+2026-09-29,eBay UK,BK-ABA-02,Bead Abacus,0,0.00,
+2026-09-29,Etsy,BK-ABA-02,Bead Abacus,0,0.00,6
+2026-09-30,Amazon UK,BK-PUZ-01,Farm Animal Peg Puzzle,3,38.97,40
+2026-09-30,eBay UK,BK-PUZ-01,Farm Animal Peg Puzzle,0,0.00,
+2026-09-30,Etsy,BK-PUZ-01,Farm Animal Peg Puzzle,1,12.99,16
+2026-09-30,Amazon UK,BK-ABA-02,Bead Abacus,2,31.98,33
+2026-09-30,eBay UK,BK-ABA-02,Bead Abacus,1,15.99,
+2026-09-30,Etsy,BK-ABA-02,Bead Abacus,1,15.99,16
