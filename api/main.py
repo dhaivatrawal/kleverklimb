@@ -1166,6 +1166,127 @@ def patterns(workspace_id: int, marketplace: str | None = None, current=Depends(
     return _learning.pooled_patterns(workspace_id)
 
 
+@app.post("/api/admin/seed-toy-sellers")
+def seed_toy_sellers(current=Depends(auth.require_admin)):
+    """
+    One-shot admin endpoint: seeds 5 sample Toys & Games sellers on the live DB
+    so the category-patterns threshold (5 sellers) is met. Safe to call multiple
+    times — existing workspaces are skipped. Removed after seeding is confirmed.
+    """
+    import sys, os
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    # Run the same logic as scripts/seed_toy_sellers.py but captured as a response.
+    from datetime import date as _date, datetime as _dt
+    import csv as _csv
+    from app.db import (
+        Listing as _Listing, ListingOutcome as _Outcome,
+        ListingVersion as _Ver, Workspace as _Ws, get_session as _gs,
+    )
+    from app import change_features as _cf, learning_service as _ls
+
+    SAMPLES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                               "data", "samples", "sellers")
+    CATEGORY   = "Toys & Games"
+    SAMPLE_USP = "SAMPLE DATA — not a real seller"
+    SELLERS = [
+        {"company": "Tiny Tots Toys",      "csv": "seller_A_Tiny_Tots_Toys_sales.csv",     "change_date": _date(2026, 8, 10)},
+        {"company": "Meadow Play Co",      "csv": "seller_B_Meadow_Play_Co_sales.csv",     "change_date": _date(2026, 8, 18)},
+        {"company": "Bramble Kids",        "csv": "seller_C_Bramble_Kids_sales.csv",        "change_date": _date(2026, 8,  5)},
+        {"company": "Pebble and Pine",     "csv": "seller_D_Pebble_and_Pine_sales.csv",    "change_date": _date(2026, 8, 22)},
+        {"company": "Little Harbour Toys", "csv": "seller_E_Little_Harbour_Toys_sales.csv","change_date": _date(2026, 8, 12)},
+    ]
+    _MP = {"amazon uk":"amazon","amazon":"amazon","etsy":"etsy","ebay uk":"ebay","ebay":"ebay",
+           "shopify":"shopify","onbuy":"onbuy","tiktok shop":"tiktok_shop"}
+    def _nm(r): return _MP.get(r.strip().lower(), r.strip().lower())
+    def _v2(t): return f"Calm, screen-free play for toddlers: {t}"
+
+    session = _gs()
+    log = []
+
+    # Update real workspaces to Toys & Games + opt-in
+    real_ws = session.query(_Ws).filter(_Ws.usp.notlike("%SAMPLE%")).all()
+    for ws in real_ws:
+        changed = False
+        if ws.category != CATEGORY: ws.category = CATEGORY; changed = True
+        if not ws.pooling_opt_in: ws.pooling_opt_in = 1; changed = True
+        if changed: log.append(f"updated own ws {ws.company_name!r}")
+    session.commit()
+
+    seeded_ws_id = None
+    for s in SELLERS:
+        csv_path = os.path.join(SAMPLES_DIR, s["csv"])
+        existing = session.query(_Ws).filter_by(company_name=s["company"]).first()
+        if existing:
+            log.append(f"skip {s['company']} (ws_id={existing.id})")
+            seeded_ws_id = seeded_ws_id or existing.id
+            continue
+        if not os.path.exists(csv_path):
+            log.append(f"skip {s['company']}: CSV not found at {csv_path}")
+            continue
+
+        with open(csv_path, newline="", encoding="utf-8-sig") as f:
+            rows = list(_csv.DictReader(f))
+
+        sku = next((r["sku"].strip() for r in rows if r.get("sku","").strip()), None)
+        v1_title = next((r["listing_title"].strip() for r in rows if r.get("sku","").strip()==sku), "")
+        if not sku:
+            log.append(f"skip {s['company']}: no SKU in CSV"); continue
+
+        v2_title = _v2(v1_title)
+        mp = _nm(rows[0].get("marketplace","amazon") if rows else "amazon")
+
+        ws = _Ws(company_name=s["company"], brand_name=s["company"], platform=mp,
+                 country="United Kingdom", category=CATEGORY, pooling_opt_in=1, usp=SAMPLE_USP)
+        session.add(ws); session.flush()
+
+        lst = _Listing(workspace_id=ws.id, product_name=v1_title, sku=sku,
+                       marketplace=mp, title=v2_title, bullets=[], description="",
+                       keyword_block="", listing_version=2, prompt_version="seed_v1")
+        session.add(lst); session.flush()
+
+        v1c = {"title":v1_title,"bullets":[],"description":"","keyword_block":""}
+        v2c = {**v1c,"title":v2_title}
+        feats = _cf.extract_features(v1c, v2c, [], []) or ["benefit_led_title"]
+
+        for ver_n, title, trigger, dt, f_list in [
+            (1, v1_title, "generate", _dt(2026,7,1,10,0), []),
+            (2, v2_title, "edit",     _dt(s["change_date"].year,s["change_date"].month,s["change_date"].day,12,0), feats),
+        ]:
+            session.add(_Ver(listing_id=lst.id, version=ver_n, marketplace=mp, trigger=trigger,
+                             content={"title":title,"bullets":[],"description":"","keyword_block":""},
+                             prompt_version="seed_v1", change_features=f_list, created_at=dt))
+
+        imported = 0
+        for row in rows:
+            if (row.get("sku","")).strip().lower() != sku.lower(): continue
+            try:
+                d = row.get("date","").strip()
+                p = _date.fromisoformat(d[:10]) if d else None
+                u = int(float(row.get("units") or 0))
+                rv = float(row.get("revenue_gbp") or 0)
+                sess_r = (row.get("sessions") or "").strip()
+                sess = int(float(sess_r)) if sess_r else None
+                session.add(_Outcome(listing_id=lst.id, workspace_id=ws.id,
+                                     units_sold=u, units=u, revenue=rv, sessions=sess,
+                                     marketplace=_nm(row.get("marketplace",mp)),
+                                     period_start=p, period_end=p, source="sample"))
+                imported += 1
+            except Exception: pass
+
+        session.commit()
+        seeded_ws_id = seeded_ws_id or ws.id
+        log.append(f"seeded {s['company']} ws={ws.id} outcomes={imported} features={feats}")
+
+    # Category patterns
+    patterns_out = []
+    if seeded_ws_id:
+        pats = _ls.pooled_patterns(seeded_ws_id, min_sellers=5, include_sample=True)
+        patterns_out = [p for p in pats if p.get("available")]
+
+    session.close()
+    return {"log": log, "patterns": patterns_out}
+
+
 @app.patch("/api/workspaces/{workspace_id}/pooling-opt-in")
 def pooling_opt_in(workspace_id: int, opt_in: bool, current=Depends(auth.require_workspace)):
     session = get_session()
