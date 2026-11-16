@@ -388,9 +388,26 @@ def build_patterns_block(patterns: list[dict]) -> str:
     return "\n".join(lines)
 
 
-# ---------------------------------------------------------------------------
-# B6 — What's working
-# ---------------------------------------------------------------------------
+# Human-readable labels for change features shown to sellers.
+FEATURE_LABELS: dict[str, str] = {
+    "benefit_led_title":           "Lead your title with a clear benefit",
+    "keyword_in_first_60_chars":   "Put your main keyword in the first 60 characters of your title",
+    "size_guide_in_top_bullets":   "Add a size guide to your bullet points",
+    "gift_messaging":              "Mention gifting occasions (birthday, Christmas, etc.)",
+    "price_in_title":              "Include your price in the title",
+    "title_length_band:medium":    "Aim for a medium-length title (60–120 characters)",
+    "title_length_band:long":      "Aim for a longer title (120+ characters)",
+    "title_length_band:short":     "Shorten your title to under 60 characters",
+    "description_length_band:medium": "Write a fuller description (50–150 words)",
+    "description_length_band:long":   "Write a detailed description (150+ words)",
+    "bullet_count:5":              "Use 5 bullet points",
+    "bullet_count:4":              "Use 4 bullet points",
+}
+
+
+def _feature_label(feature: str) -> str:
+    """Return a seller-facing label for an internal change feature id."""
+    return FEATURE_LABELS.get(feature, feature.replace("_", " ").replace(":", ": ").capitalize())
 
 def whats_working(workspace_id: int) -> dict:
     """Full data for the What's Working page."""
@@ -440,14 +457,21 @@ def whats_working(workspace_id: int) -> dict:
     # in, we withhold the pooled patterns and tell them how to unlock them.
     if opted_in:
         pooled = pooled_patterns(workspace_id, include_sample=True)
+        # Add human-readable label to each pattern so the UI doesn't need a map.
+        for p in pooled:
+            p["label"] = _feature_label(p["change_feature"])
         pooled_locked = False
-        # Next steps draw on pooled patterns, so also gate them.
         top = top_patterns_for_prompt(workspace_id, None, 5)
-        next_steps = [
-            f"Try '{p['change_feature'].replace('_',' ')}' "
-            f"(expected {p.get('effect',p.get('mean_effect',0))*100:+.0f}%, {p.get('source','?')} data)"
-            for p in top if p.get("effect", p.get("mean_effect", 0)) > 0
-        ][:5]
+        next_steps = []
+        for p in top:
+            effect = p.get("effect", p.get("mean_effect", 0))
+            if effect > 0:
+                label = _feature_label(p["change_feature"])
+                src = "across similar sellers" if p.get("source") == "pooled" else "from your own history"
+                next_steps.append(
+                    f"{label} — sellers who do this see around {effect*100:+.0f}% more sales {src}."
+                )
+        next_steps = next_steps[:5]
     else:
         pooled = []
         pooled_locked = True

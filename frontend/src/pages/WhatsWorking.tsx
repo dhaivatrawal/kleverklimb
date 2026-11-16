@@ -6,12 +6,22 @@ import type { WhatsWorking as WW } from "../types";
 import CsvImport from "../components/CsvImport";
 import { CHART_COLORS, axisColors } from "../components/Charts";
 
-const CONF_STYLE: Record<string, React.CSSProperties> = {
-  not_enough_data: { background: "var(--surface-3)", color: "var(--muted)" },
-  low: { background: "color-mix(in srgb, var(--warn) 16%, transparent)", color: "var(--warn)" },
-  medium: { background: "var(--ok-soft)", color: "var(--ok)" },
-  high: { background: "var(--ok-soft)", color: "var(--ok)", fontWeight: 700 },
+// Map internal feature IDs to seller-facing labels (mirrors backend FEATURE_LABELS).
+const FEATURE_LABELS: Record<string, string> = {
+  benefit_led_title:              "Lead your title with a clear benefit",
+  keyword_in_first_60_chars:      "Put your main keyword in the first 60 characters of your title",
+  size_guide_in_top_bullets:      "Add a size guide to your bullet points",
+  gift_messaging:                 "Mention gifting occasions (birthday, Christmas, etc.)",
+  price_in_title:                 "Include your price in the title",
+  "title_length_band:medium":     "Use a medium-length title (60–120 characters)",
+  "title_length_band:long":       "Use a longer title (120+ characters)",
+  "title_length_band:short":      "Shorten your title to under 60 characters",
+  "description_length_band:medium": "Write a fuller description (50–150 words)",
+  "description_length_band:long":   "Write a detailed description (150+ words)",
 };
+function featureLabel(f: string): string {
+  return FEATURE_LABELS[f] ?? f.replace(/_/g, " ").replace(/:/, ": ");
+}
 
 export default function WhatsWorking() {
   const { workspace } = useWorkspace();
@@ -163,69 +173,70 @@ export default function WhatsWorking() {
 
           {/* Changes timeline */}
           <div className="card pad-lg" style={{ marginBottom: 20 }}>
-            <h2>Changes timeline</h2>
+            <h2>Your listing changes</h2>
+            <p className="muted" style={{ marginTop: 2, marginBottom: 14 }}>
+              Every time you edit a listing, we measure the sales difference in the two weeks
+              before and after. The more sales data you have, the higher the confidence.
+            </p>
             {data.timeline.length === 0 ? (
-              <p className="muted">No changes with outcome data yet. Import sales data to see attribution.</p>
+              <p className="muted">No listing changes tracked yet. Import your sales data and edit a listing to start seeing results.</p>
             ) : (
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Product</th>
-                      <th>Marketplace</th>
-                      <th>Change</th>
-                      <th>Before</th>
-                      <th>After</th>
-                      <th>Effect</th>
-                      <th>Confidence</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.timeline.slice(0, 50).map((row, i) => (
-                      <tr key={i}>
-                        <td className="muted">{row.created_at?.slice(0, 10) ?? "—"}</td>
-                        <td>{row.product_name ?? `Listing ${row.listing_id}`}</td>
-                        <td className="muted">{row.marketplace ?? "—"}</td>
-                        <td>
-                          {row.change_features.slice(0, 2).map((f) => (
-                            <span key={f} className="pill grey" style={{ marginRight: 4, fontSize: 11 }}>
-                              {f.replace(/_/g, " ")}
-                            </span>
-                          ))}
-                        </td>
-                        <td>{row.before_units}</td>
-                        <td>{row.after_units}</td>
-                        <td>
-                          {row.own_effect != null ? (
-                            <span style={{ color: row.own_effect >= 0 ? "var(--ok)" : "var(--danger)", fontWeight: 600 }}>
-                              {row.own_effect >= 0 ? "+" : ""}{(row.own_effect * 100).toFixed(0)}%
-                            </span>
-                          ) : "—"}
-                        </td>
-                        <td>
-                          <span style={{ ...CONF_STYLE[row.confidence] ?? {}, padding: "2px 8px", borderRadius: 999, fontSize: 12 }}>
-                            {row.confidence.replace(/_/g, " ")}
+              <div style={{ display: "grid", gap: 10 }}>
+                {data.timeline.slice(0, 20).map((row, i) => {
+                  const effect = row.own_effect;
+                  const hasEffect = effect != null;
+                  const positive = hasEffect && effect! >= 0;
+                  return (
+                    <div key={i} style={{
+                      border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px",
+                      background: hasEffect
+                        ? positive ? "color-mix(in srgb, var(--ok) 5%, transparent)"
+                                   : "color-mix(in srgb, var(--danger) 5%, transparent)"
+                        : "var(--surface-2)",
+                    }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+                        <div>
+                          <strong style={{ fontSize: 14 }}>{row.product_name ?? `Listing ${row.listing_id}`}</strong>
+                          <span className="muted" style={{ fontSize: 12, marginLeft: 10 }}>{row.created_at?.slice(0, 10)}</span>
+                          <span className="muted" style={{ fontSize: 12, marginLeft: 8 }}>{row.marketplace}</span>
+                        </div>
+                        {hasEffect ? (
+                          <span style={{ fontWeight: 700, fontSize: 15, color: positive ? "var(--ok)" : "var(--danger)" }}>
+                            {positive ? "+" : ""}{(effect! * 100).toFixed(0)}% sales
                           </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                        ) : (
+                          <span className="muted" style={{ fontSize: 12 }}>Not enough data yet</span>
+                        )}
+                      </div>
+                      <div style={{ marginTop: 8, display: "flex", gap: 6, flexWrap: "wrap" }}>
+                        {row.change_features.map((f) => (
+                          <span key={f} className="pill grey" style={{ fontSize: 11 }}>{featureLabel(f)}</span>
+                        ))}
+                      </div>
+                      {hasEffect && (
+                        <p className="muted" style={{ fontSize: 12, margin: "6px 0 0" }}>
+                          {row.before_units} units in the 2 weeks before · {row.after_units} units in the 2 weeks after
+                          {row.confidence === "low" ? " · low confidence (small sample)" : ""}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
 
           {/* Pooled patterns */}
           <div className="card pad-lg">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
               <div>
-                <h2 style={{ margin: 0 }}>Category patterns</h2>
-                <p className="muted" style={{ marginTop: 4 }}>
-                  Based on anonymised data from opted-in sellers in {workspace.category ?? "this category"}.
+                <h2 style={{ margin: 0 }}>What works across {workspace.category ?? "your category"}</h2>
+                <p className="muted" style={{ marginTop: 4, maxWidth: 520, fontSize: 13 }}>
+                  Real patterns from opted-in sellers in your category — not generic advice.
+                  Each insight shows a listing change that consistently led to more sales.
                 </p>
               </div>
-              <div style={{ textAlign: "right" }}>
+              <div style={{ textAlign: "right", flexShrink: 0 }}>
                 <label style={{ display: "block", fontSize: 13, fontWeight: 600 }}>
                   <input
                     type="checkbox"
@@ -237,26 +248,19 @@ export default function WhatsWorking() {
                   Contribute my anonymised data
                 </label>
                 <p className="muted" style={{ fontSize: 11, marginTop: 2 }}>
-                  Only aggregate patterns are shared — never your listings or sales figures.
+                  Only totals are shared — never your listings or figures.
                 </p>
               </div>
             </div>
 
             {data.pooled_locked ? (
-              <div
-                style={{
-                  marginTop: 16, padding: "20px", textAlign: "center",
-                  background: "var(--surface-2)", border: "1px dashed var(--line)",
-                  borderRadius: 12,
-                }}
-              >
+              <div style={{ marginTop: 16, padding: 20, textAlign: "center", background: "var(--surface-2)", border: "1px dashed var(--line)", borderRadius: 12 }}>
                 <div style={{ fontSize: 28, marginBottom: 6 }}>🔒</div>
-                <strong>Category insights are locked</strong>
+                <strong>Unlock category insights</strong>
                 <p className="muted" style={{ maxWidth: 440, margin: "6px auto 12px", fontSize: 13 }}>
-                  These cross-seller patterns come from sellers who share their anonymised
-                  results. To see what's working across {workspace.category ?? "your category"},
-                  switch on "Contribute my anonymised data" above — you unlock the shared
-                  insights by contributing to them.
+                  You unlock these insights by contributing your anonymised data to the pool.
+                  Tick "Contribute my anonymised data" above to see what's working for other
+                  {workspace.category ? ` ${workspace.category}` : ""} sellers.
                 </p>
                 <button className="secondary" onClick={toggleOptIn} disabled={optInBusy}>
                   {optInBusy ? "Enabling…" : "Contribute & unlock insights"}
@@ -264,38 +268,41 @@ export default function WhatsWorking() {
               </div>
             ) : data.pooled_patterns.length === 0 ? (
               <p className="muted" style={{ marginTop: 16 }}>
-                No category patterns yet — they appear once at least 5 contributing sellers
-                in your category have data.
+                No cross-seller patterns found yet — they appear once enough sellers in your
+                category have recorded outcomes after making listing changes.
               </p>
             ) : (
-              <div className="table-wrap" style={{ marginTop: 16 }}>
-                <table>
-                  <thead>
-                    <tr><th>Change</th><th>Marketplace</th><th>Effect</th><th>Sellers</th></tr>
-                  </thead>
-                  <tbody>
-                    {data.pooled_patterns.map((p, i) => (
-                      <tr key={i}>
-                        <td>{p.change_feature.replace(/_/g, " ")}</td>
-                        <td className="muted">{p.marketplace ?? "all"}</td>
-                        <td>
-                          {p.available ? (
-                            <span style={{ color: (p.mean_effect ?? 0) >= 0 ? "var(--ok)" : "var(--danger)", fontWeight: 600 }}>
-                              {(p.mean_effect ?? 0) >= 0 ? "+" : ""}{((p.mean_effect ?? 0) * 100).toFixed(0)}%
-                            </span>
-                          ) : (
-                            <span className="muted" style={{ fontSize: 12 }}>{p.message}</span>
-                          )}
-                        </td>
-                        <td className="muted">{p.n_sellers ?? "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className="disclaimer" style={{ padding: "8px 16px" }}>
-                  Adjusted estimate: own data combined with category mean using empirical Bayes
-                  shrinkage (adjusted = (n × own + k × category) / (n + k)).
-                  Requires ≥5 sellers to show; hidden otherwise.
+              <div style={{ display: "grid", gap: 12, marginTop: 16 }}>
+                {data.pooled_patterns.map((p, i) => {
+                  const effect = p.mean_effect ?? 0;
+                  const label = (p as {label?: string}).label ?? featureLabel(p.change_feature);
+                  return (
+                    <div key={i} style={{
+                      border: "1px solid var(--line)", borderRadius: 12, padding: "16px 18px",
+                      background: "color-mix(in srgb, var(--ok) 5%, transparent)",
+                      display: "flex", gap: 16, alignItems: "flex-start",
+                    }}>
+                      <div style={{ fontSize: 22, flexShrink: 0, lineHeight: 1.3 }}>💡</div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 6 }}>
+                          <strong style={{ fontSize: 14 }}>{label}</strong>
+                          <span style={{ fontWeight: 700, fontSize: 15, color: "var(--ok)", whiteSpace: "nowrap" }}>
+                            +{(effect * 100).toFixed(0)}% avg sales
+                          </span>
+                        </div>
+                        <p className="muted" style={{ fontSize: 13, margin: 0 }}>
+                          Sellers on <strong>{p.marketplace}</strong> who made this change saw an average{" "}
+                          <strong style={{ color: "var(--ok)" }}>+{(effect * 100).toFixed(0)}%</strong> in sales
+                          in the two weeks after. Based on <strong>{p.n_sellers} sellers</strong> in {workspace.category ?? "your category"}.
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+                <p className="muted" style={{ fontSize: 12 }}>
+                  Estimates combine the category average with your own data using statistical shrinkage.
+                  Results need data from at least 5 sellers to show and are hidden otherwise.
+                  This is not a guarantee of results.
                 </p>
               </div>
             )}
