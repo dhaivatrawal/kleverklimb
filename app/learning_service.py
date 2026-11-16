@@ -354,7 +354,7 @@ def top_patterns_for_prompt(workspace_id: int, marketplace: str | None, n: int =
         for feat, effects in own.items()
     ]
 
-    pooled = [p for p in pooled_patterns(workspace_id) if p.get("available") and p.get("mean_effect", 0) > 0]
+    pooled = [p for p in pooled_patterns(workspace_id, include_sample=True) if p.get("available") and p.get("mean_effect", 0) > 0]
     if marketplace:
         pooled = [p for p in pooled if p.get("marketplace") == marketplace]
 
@@ -439,7 +439,7 @@ def whats_working(workspace_id: int) -> dict:
     # contributing their anonymised data. If the current workspace hasn't opted
     # in, we withhold the pooled patterns and tell them how to unlock them.
     if opted_in:
-        pooled = pooled_patterns(workspace_id)
+        pooled = pooled_patterns(workspace_id, include_sample=True)
         pooled_locked = False
         # Next steps draw on pooled patterns, so also gate them.
         top = top_patterns_for_prompt(workspace_id, None, 5)
