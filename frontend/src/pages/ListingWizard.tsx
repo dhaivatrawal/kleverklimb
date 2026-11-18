@@ -88,16 +88,16 @@ export default function ListingWizard() {
 
   function loadDemo() {
     setForm({
-      product_name: "Merino Wool Hiking Socks",
-      whats_special: "80% merino wool, blister-resistant flat seam, machine washable, cushioned sole",
-      who_for: "UK winter hikers and ramblers",
+      product_name: "Little Oak Wooden Stacking Toy, 7 rings",
+      whats_special: "Beech wood with water-based paint, passes EN 71-1/71-2/71-3 toy safety tests, UKCA and CE marked, suitable for 12 months and over, no sharp edges",
+      who_for: "Parents of toddlers aged 12 months to 3 years",
       price: PRICE_OPTIONS[1],
       vibe: VIBE_OPTIONS[0],
-      brand: workspace?.brand_name ?? "Trex",
-      sku: "TRX-SOCK-001",
-      search_terms: "hiking socks, merino socks, walking socks",
-      safety_certs: "",
-      competitors: "Darn Tough, Bridgedale, Smartwool",
+      brand: workspace?.brand_name ?? "Little Oak Toys",
+      sku: "LO-STACK-01",
+      search_terms: "wooden stacking toy, stacking rings toddler, montessori toy 1 year old, wooden toys for toddlers",
+      safety_certs: "EN 71-1:2014+A1:2018, EN 71-2:2020, EN 71-3:2019+A1:2021 — all PASS. UKCA marked. CE marked.",
+      competitors: "Melissa & Doug, Hape, Plan Toys",
     });
     setDemoUsed(true);
   }
@@ -245,14 +245,14 @@ export default function ListingWizard() {
         <textarea
           value={form.whats_special}
           onChange={(e) => set("whats_special", e.target.value)}
-          placeholder="e.g. Made from merino wool, blister-resistant, machine washable…"
+          placeholder="e.g. Made from beech wood, EN 71 safety tested, suitable for 12 months+"
         />
 
         <label>Who is this product for? <span className="opt">(optional)</span></label>
         <textarea
           value={form.who_for}
           onChange={(e) => set("who_for", e.target.value)}
-          placeholder="e.g. winter hikers, ramblers, outdoor enthusiasts…"
+          placeholder="e.g. parents of toddlers aged 1-3, nursery and gift buyers"
         />
 
         <div className="row">
@@ -285,11 +285,11 @@ export default function ListingWizard() {
 
         <label>Search words buyers type to find products like yours <span className="opt">(optional)</span></label>
         <input value={form.search_terms} onChange={(e) => set("search_terms", e.target.value)}
-          placeholder="e.g. merino hiking socks, blister-resistant walking socks" />
+          placeholder="e.g. wooden stacking toy, toddler stacking rings, montessori toy" />
 
         <label>Known competitors for this product <span className="opt">(optional)</span></label>
         <input value={form.competitors || ""} onChange={(e) => set("competitors", e.target.value)}
-          placeholder="e.g. Darn Tough, Bridgedale, Smartwool — shapes competitor discovery" />
+          placeholder="e.g. Melissa & Doug, Hape, Plan Toys — shapes competitor discovery" />
         <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
           These are product-level, not brand-level. The AI uses them when discovering competitors in your analysis.
         </p>
