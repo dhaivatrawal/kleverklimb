@@ -4,11 +4,29 @@ import { useAuth } from "../AuthContext";
 import BrandPanel from "../components/BrandPanel";
 import { PLANS, TRIAL_DAYS, isPlanId } from "../pricing";
 
+/** Pings the API health endpoint. Returns true once the server is awake. */
+function useServerWakeUp() {
+  const [awake, setAwake] = useState<boolean | null>(null);
+  const BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:8000/api";
+  useState(() => {
+    const t0 = Date.now();
+    const ping = () =>
+      fetch(`${BASE}/health`, { cache: "no-store" })
+        .then((r) => r.ok && setAwake(true))
+        .catch(() => setTimeout(ping, 3000));
+    ping();
+    // After 8 seconds without a response, show the wake-up notice
+    setTimeout(() => setAwake((prev) => (prev === null ? false : prev)), 8000);
+  });
+  return awake;
+}
+
 export default function Login() {
   const { login, register } = useAuth();
   const nav = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
+  const serverAwake = useServerWakeUp();
 
   // /signup opens in "create account" mode; ?plan=<id> records the chosen plan.
   const onSignup = location.pathname === "/signup";
@@ -56,6 +74,20 @@ export default function Login() {
         <div className="onb-mobile-brand">Klever<span>Klimb</span></div>
 
         <div className="onb-card" style={{ maxWidth: 420 }}>
+        {serverAwake === false && (
+          <div style={{
+            background: "color-mix(in srgb, var(--gold) 14%, transparent)",
+            border: "1px solid var(--gold)", borderRadius: 10,
+            padding: "10px 14px", marginBottom: 16, fontSize: 13,
+            display: "flex", gap: 10, alignItems: "flex-start",
+          }}>
+            <span style={{ fontSize: 18, flexShrink: 0 }}>⏳</span>
+            <span>
+              <strong>Server is waking up</strong> — this is a free-tier demo, so the
+              first load takes about 30 seconds. The page will work normally once it's ready.
+            </span>
+          </div>
+        )}
         <h2 className="oc-title">
           {mode === "login" ? "Sign in" : "Create your account"}
         </h2>
